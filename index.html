@@ -737,7 +737,7 @@ const SY_LS='pos_std_sync',SY_DBN='pos_std_sync_q';
 const SY={bulk:false,db:null,busy:false,timer:null,applying:false,pend:0,last:'',err:'',sharedJSON:''};
 const SY_STORES=['items','customers','suppliers','invoices','purchases','ledger','expenses','whmoves'];
 const SY_SHARED=['whs','nextMv','shop','phone','addr','footer','users','auth','defPtype','allowNeg','rcCode','rcPhone','rcBal','rcBar','rcUser','rcBig','rcCopies','nextInv','nextRet','nextPur','nextCode','partsRef','refRaw','lblDesigns','lblActive','labelPrice','labelShop','labelPriceType','labelMode','inqBuy','inqWhole','inqBar','inqEye','puAfter','puWhole','puRetail','puRound'];
-const syMP=()=>{try{return !!(MP&&MP.sess&&MP.sess.at&&MP.lic&&MP.lic.plan==='gold'&&!MP.lic.blocked&&N(MP.lic.max_dev||MP.lic.max_devices||1)>1);}catch(e){return false;}};
+const syMP=()=>{try{return !!(MP&&MP.sess&&MP.sess.at&&MP.lic&&MP.lic.plan==='gold'&&!MP.lic.blocked&&(N(MP.lic.max_dev||0)>1||N(MP.lic.max_mobile)+N(MP.lic.max_pc)>1));}catch(e){return false;}};
 let MP_SYF=false;const mpSyMarked=()=>{try{return MP_SYF||!!localStorage.getItem('mpsync_'+MP.sess.uid);}catch(e){return false;}};
 const syCfg=()=>{if(syMP()&&mpSyMarked())return{url:MPC.url,key:MPC.key,tok:MP.sess.at,exp:MP.sess.exp+60000,email:MP.sess.email,mp:true};try{return JSON.parse(localStorage.getItem(SY_LS)||'null');}catch{return null;}};
 const sySetCfg=c=>{try{c?localStorage.setItem(SY_LS,JSON.stringify(c)):localStorage.removeItem(SY_LS);}catch{}};
@@ -2900,7 +2900,7 @@ function mpDev(){let d=null;try{d=localStorage.getItem(MPK.d);if(!d){d=(crypto.r
 function mpDevName(){const u=navigator.userAgent;let m=u.match(/Android [\d.]+; ([^;)]+?)(?: Build|\))/);if(m&&m[1]&&!/^K$/.test(m[1]))return '📱 '+m[1].trim();if(/Android/.test(u))return '📱 أندرويد';if(/iPhone|iPad/.test(u))return '📱 آيفون';if(/Windows/.test(u))return '💻 كمبيوتر ويندوز';if(/Mac/.test(u))return '💻 ماك';return '💻 جهاز';}
 function mpNow(){const l=MP.lic;return Math.max(Date.now(),l&&l.maxSeen||0);}
 function mpSaveLic(acc,serverNow){const o=Object.assign({},MP.lic||{},acc||{});const sn=serverNow?new Date(serverNow).getTime():0;o.maxSeen=Math.max(o.maxSeen||0,Date.now(),sn);o.checked=new Date().toISOString();MP.lic=o;mpLS(MPK.l,o);mpPaint();return o;}
-function mpState(){const l=MP.lic;if(!l||!MP.sess)return'none';if(l.blocked==='device')return'device';if(l.plan==='off')return'off';if(l.plan==='gold')return'gold';const left=(new Date(l.trial_ends)-mpNow())/864e5;return left>0?'trial':'expired';}
+function mpState(){const l=MP.lic;if(!l||!MP.sess)return'none';if(l.blocked==='device'||l.blocked==='edition')return'device';if(l.plan==='off')return'off';if(l.plan==='gold')return'gold';const left=(new Date(l.trial_ends)-mpNow())/864e5;return left>0?'trial':'expired';}
 function mpDaysLeft(){const l=MP.lic;if(!l)return 0;return Math.max(0,Math.ceil((new Date(l.trial_ends)-mpNow())/864e5));}
 function mpPageOK(pg){if(pg==='pup')pg='purch';const s=mpState();if(s==='gold')return true;if(MP_FREE_ALWAYS.includes(pg))return true;if(s==='trial')return MP_TRIAL_PAGES.includes(pg);return false;}
 // ---- الاتصال بالسيرفر ----
@@ -2916,8 +2916,8 @@ const mpRpc=(fn,args={})=>mpReq('/rest/v1/rpc/'+fn,{method:'POST',body:args});
 function mpErrAr(e){const m=String(e&&e.message||e||'');if(/Failed to fetch|NetworkError|Load failed/i.test(m))return'مفيش إنترنت — أول تسجيل محتاج نت';if(/Invalid login|invalid_credentials/i.test(m))return'الإيميل أو كلمة السر غلط';if(/already registered|already been registered|exists/i.test(m))return'الإيميل ده متسجل قبل كده — ادخل من «دخول»';if(/Password should|weak|at least 6/i.test(m))return'كلمة السر لازم 6 حروف أو أرقام على الأقل';if(/valid email|invalid email|Unable to validate email/i.test(m))return'اكتب إيميل صحيح';if(/Email not confirmed/i.test(m))return'لازم تأكد الإيميل الأول من الرسالة اللي وصلتك';if(/rate limit|too many/i.test(m))return'محاولات كتير — استنى دقيقة وجرب تاني';return m;}
 // ---- الدخول / التسجيل ----
 async function mpAfterAuth(shop,phone){
-  const r=await mpRpc('mp_login',{p_device:mpDev(),p_device_name:mpDevName(),p_shop:shop||null,p_phone:phone||null});
-  if(!r.ok&&r.error==='other_device'){mpSaveLic({blocked:'device',device_name:r.device_name,devices:r.devices,max:r.max,email:MP.sess.email},r.now);return r;}
+  const r=await mpRpc('mp_login',{p_device:mpDev(),p_device_name:mpDevName(),p_shop:shop||null,p_phone:phone||null,p_edition:MP_ED});
+  if(!r.ok&&(r.error==='other_device'||r.error==='edition_off')){mpSaveLic({blocked:r.error==='edition_off'?'edition':'device',device_name:r.device_name,devices:r.devices,max:r.max,email:MP.sess.email},r.now);return r;}
   const acc=Object.assign({},r.acc);acc.blocked=null;mpSaveLic(acc,r.now);
   if(shop&&(!S.set.shop||S.set.shop==='اسم المحل')){S.set.shop=shop;if(phone&&!S.set.phone)S.set.phone=phone;try{await saveSet();}catch{}const bn=$('#brandName');if(bn)bn.textContent=shop;}
   return r;}
@@ -2944,11 +2944,20 @@ function mpAuthScreen(mode='reg',msg=''){return new Promise(res=>{
       else j=await mpReq('/auth/v1/token?grant_type=password',{method:'POST',body:{email:em,password:pw},auth:false});
       mpSetSess(j);if(!MP.sess.email)MP.sess.email=em;mpLS(MPK.s,MP.sess);
       const r=await mpAfterAuth(shop,ph);d.remove();
-      if(!r.ok&&r.error==='other_device'){await mpDeviceScreen();return res(false);}
+      if(!r.ok&&(r.error==='other_device'||r.error==='edition_off')){await mpDeviceScreen();return res(false);}
       res(true);
     }catch(x){E.textContent='⚠️ '+mpErrAr(x);B.disabled=false;B.textContent=old;}};
   };draw();document.body.appendChild(d);});}
 function mpDeviceScreen(){return new Promise(res=>{document.querySelector('.mp-ov')?.remove();const l=MP.lic||{};const d=document.createElement('div');d.className='mp-ov';
+  if(l.blocked==='edition'){const pc=MP_ED==='pc',nm=pc?'💻 نسخة الكمبيوتر':'📱 نسخة الموبايل',oth=pc?'الموبايل':'الكمبيوتر';
+   d.innerHTML=`<div class="mp-hero" style="padding-bottom:60px"><div class="mp-logo">M</div><h1>M Power POS</h1></div><div class="mp-card" style="text-align:center"><div style="font-size:52px">${pc?'💻':'📱'}</div><h3>${nm} مش مفعّلة على حسابك</h3>
+   <p class="muted" style="margin:8px 0 12px;line-height:1.8">الحساب <b dir="ltr">${esc(l.email||MP.sess?.email||'')}</b> متفعّل على نسخة ${oth} بس.</p>
+   <div class="note" style="text-align:right;line-height:1.9">ضيف ${nm} لحسابك بـ <b>500 ج بس</b> (كمبيوتر + موبايل = 2000 ج)، وتبقى الداتا واحدة ومتزامنة بين الجهازين.</div>
+   <a class="btn green full" style="margin-top:12px;text-decoration:none" target="_blank" href="https://wa.me/${MPC.wa}?text=${encodeURIComponent('السلام عليكم 👋\nعايز أضيف '+(pc?'نسخة الكمبيوتر':'نسخة الموبايل')+' لحسابي على M Power POS (+500 ج)\n📧 الإيميل: '+(l.email||MP.sess?.email||''))}">💬 فعّلها عن طريق واتساب</a>
+   <button class="btn ghost full" style="margin-top:8px" id="mpRetry">🔄 جرّب تاني</button><button class="btn ghost full" style="margin-top:8px" id="mpOther">دخول بإيميل تاني</button></div><div class="mp-foot" dir="ltr">⚡ M Power Software</div>`;
+   document.body.appendChild(d);
+   d.querySelector('#mpRetry').onclick=async()=>{try{const r=await mpAfterAuth();if(r.ok){d.remove();res(true);location.reload();}else toast('لسه ما اتفعّلتش');}catch(e){toast('⚠️ '+mpErrAr(e));}};
+   d.querySelector('#mpOther').onclick=()=>{mpClear();d.remove();location.reload();};return;}
   d.innerHTML=`<div class="mp-hero" style="padding-bottom:60px"><div class="mp-logo">M</div><h1>M Power POS</h1></div><div class="mp-card" style="text-align:center"><div style="font-size:52px">📱</div><h3>${N(l.max)>1?'الحساب وصل لأقصى عدد أجهزة ('+N(l.max)+')':'الحساب ده شغال على جهاز تاني'}</h3>
   <p class="muted" style="margin:8px 0 12px;line-height:1.8">الحساب <b dir="ltr">${esc(l.email||MP.sess?.email||'')}</b> مفتوح دلوقتي على:<br>${Array.isArray(l.devices)&&l.devices.length?l.devices.map(x=>'<b>'+esc(x.name||'جهاز')+'</b>').join('<br>'):'<b>'+esc(l.device_name||'جهاز تاني')+'</b>'}</p>
   <div class="note" style="text-align:right;line-height:1.8">${N(l.max)>1?'عدد الأجهزة المسموح بيه للحساب ده '+N(l.max)+'.':'النسخة بتشتغل على جهاز واحد بس.'} اخرج من الجهاز التاني الأول (حسابي ← تسجيل خروج)، أو لو الموبايل ضاع أو اتفرمت كلّمنا وهنحوّلها على الجهاز ده.</div>
@@ -2962,14 +2971,14 @@ function mpClear(){MP.sess=null;MP.lic=null;mpLS(MPK.s,null);mpLS(MPK.l,null);}
 async function mpGate(){
   MP.sess=mpLS(MPK.s);MP.lic=mpLS(MPK.l);
   if(!MP.sess||!MP.lic){const ok=await mpAuthScreen(MP.sess?'in':'reg');if(!ok)return false;}
-  else if(MP.lic.blocked==='device'){if(navigator.onLine){try{const r=await mpRpc('mp_status',{p_device:mpDev()});if(r.ok){mpSaveLic(Object.assign({},r.acc,{blocked:null}),r.now);}}catch{}}
-    if(MP.lic.blocked==='device'){await mpDeviceScreen();return false;}}
+  else if(MP.lic.blocked==='device'||MP.lic.blocked==='edition'){if(navigator.onLine){try{const r=await mpRpc('mp_status',{p_device:mpDev(),p_edition:MP_ED});if(r.ok){mpSaveLic(Object.assign({},r.acc,{blocked:null}),r.now);}}catch{}}
+    if(MP.lic.blocked==='device'||MP.lic.blocked==='edition'){await mpDeviceScreen();return false;}}
   mpPaint();if(!S.items.length&&!S.invoices.length&&!S.purchases.length)setTimeout(()=>mpOfferRestore(true),1200);setTimeout(()=>mpCheck(),2500);setInterval(()=>mpCheck(),30*60*1000);setInterval(()=>mpAutoBackup(),10*60*1000);
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')mpAutoBackup(true);});
   addEventListener('online',()=>setTimeout(()=>{mpCheck();mpAutoBackup();},3000));
   return true;}
-async function mpCheck(){if(!navigator.onLine||!MP.sess)return;try{const r=await mpRpc('mp_status',{p_device:mpDev()});
-    if(!r.ok&&r.error==='other_device'){mpSaveLic({blocked:'device',device_name:r.device_name,devices:r.devices,max:r.max},r.now);await mpDeviceScreen();return;}
+async function mpCheck(){if(!navigator.onLine||!MP.sess)return;try{const r=await mpRpc('mp_status',{p_device:mpDev(),p_edition:MP_ED});
+    if(!r.ok&&(r.error==='other_device'||r.error==='edition_off')){mpSaveLic({blocked:r.error==='edition_off'?'edition':'device',device_name:r.device_name,devices:r.devices,max:r.max},r.now);await mpDeviceScreen();return;}
     if(r.ok){const was=mpState();mpSaveLic(Object.assign({},r.acc,{blocked:null}),r.now);const now=mpState();if(was!=='gold'&&now==='gold')mpCongrats();if(was!==now)go();setTimeout(()=>mpSyncInit(),800);setTimeout(()=>mpPushCheck(),1500);}
   }catch(e){if(e.status===401||e.status===400){/* محتاج يدخل تاني */}}}
 // ===== مزامنة تلقائية بين أجهزة المحل (جولد) =====
