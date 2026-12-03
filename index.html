@@ -509,7 +509,7 @@ body.dsk .page-h{display:none}
   </header>
   <aside class="side" id="side">
     <nav id="nav"></nav>
-    <div class="side-foot"><div id="curUser" style="color:#f6b26b;font-weight:700;margin-bottom:6px"></div><button class="btn sm ghost" id="logoutBtn" onclick="logout()" style="color:#cfd9ea;border-color:#2c4a75;display:none;margin-bottom:8px">🚪 تسجيل خروج</button><br>إدارة الحسابات والمخازن<br><small>الإصدار 5.2</small><div class="emp-sig"><b dir="ltr">M Power Software</b><div>برنامج M Power POS</div><div dir="ltr">© M Power Software</div></div></div>
+    <div class="side-foot"><div id="curUser" style="color:#f6b26b;font-weight:700;margin-bottom:6px"></div><button class="btn sm ghost" id="logoutBtn" onclick="logout()" style="color:#cfd9ea;border-color:#2c4a75;display:none;margin-bottom:8px">🚪 تسجيل خروج</button><br>إدارة الحسابات والمخازن<br><small>الإصدار 5.7</small><div class="emp-sig"><b dir="ltr">M Power Software</b><div>برنامج M Power POS</div><div dir="ltr">© M Power Software</div></div></div>
   </aside>
   <div class="scrim" id="scrim"></div>
   <main id="view"><div class="empty" style="padding:60px 20px;font-size:17px">⏳ جاري فتح البرنامج...<br><small style="color:#f28c28;font-weight:700" dir="ltr">M Power Software</small></div></main>
@@ -635,7 +635,22 @@ const isEAN=b=>/^\d{8,14}$/.test(String(b||'').trim());
 // سعر القطاعي لازم يبقى الأعلى: لو الجملة أعلى من القطاعي يبقى اتبدلوا وقت النقل من برنامج قديم
 async function migPrices(){const ch=[];for(const it of S.items){if(N(it.whole)>N(it.retail)){const w=it.whole;it.whole=it.retail;it.retail=w;ch.push(it);}}
   if(ch.length){for(let i=0;i<ch.length;i+=500)await DB.putMany('items',ch.slice(i,i+500));try{syMany('items',ch);}catch{}}return ch.length;}
-async function migPartNo(){const ch=[];for(const it of S.items){const ab=it.altBars||[];if(!ab.length||ab.every(isEAN))continue;const pn=ab.filter(b=>!isEAN(b)).map(b=>String(b).trim().replace(/\s+/g,' ')).filter(Boolean);it.altBars=ab.filter(isEAN);if(pn.length){const cur=String(it.partNo||'').trim();const add=pn.filter(x=>!cur.split(' / ').includes(x));it.partNo=[cur,...add].filter(Boolean).join(' / ');}ch.push(it);}
+// باركود فيه كذا كود مفصولين بفاصلة (جاي من البرنامج القديم): الكبير يبقى باركود الصنف والباقي باركودات مصنع
+const barToks=v=>String(v??'').split(/[,،;؛|\n\r\t]+/).flatMap(x=>{x=x.trim();return /^[\d\s]+$/.test(x)?x.split(/\s+/):[x];}).map(x=>x.trim()).filter(x=>x&&x!=='0');
+function splitBars(it){const bt=barToks(it.barcode),at=(it.altBars||[]).flatMap(barToks);
+  const main=bt.length?bt.reduce((a,b)=>b.length>a.length?b:a):'';const rest=[...new Set([...bt,...at])].filter(x=>x!==main);
+  const ch=String(it.barcode||'')!==main||JSON.stringify(it.altBars||[])!==JSON.stringify(rest);if(ch){it.barcode=main;it.altBars=rest;}return ch;}
+async function migBars(){const codes=new Map(S.items.map(i=>[norm(i.code),i]));const ch=[];let setCh=0;
+  for(const it of S.items){let c=false;const ct=barToks(it.code);
+    if(ct.length>1){const big=ct.reduce((a,b)=>b.length>a.length?b:a);let nc=[...ct].sort((a,b)=>a.length-b.length).find(x=>{const o=codes.get(norm(x));return !o||o===it;});
+      if(!nc){nc=String(S.set.nextCode||1);S.set.nextCode=N(nc)+1;setCh=1;}
+      if(codes.get(norm(it.code))===it)codes.delete(norm(it.code));it.code=nc;codes.set(norm(nc),it);
+      const cur=barToks(it.barcode);if(!cur.length)it.barcode=big;
+      it.altBars=[...new Set([...(it.altBars||[]),...ct.filter(x=>x!==nc&&x!==it.barcode)])];c=true;}
+    if(splitBars(it))c=true;if(c)ch.push(it);}
+  if(setCh)try{saveSet();}catch{}
+  if(ch.length){for(let i=0;i<ch.length;i+=500)await DB.putMany('items',ch.slice(i,i+500));try{syMany('items',ch);}catch{}}return ch.length;}
+async function migPartNo(){const ch=[];for(const it of S.items){const isBT=b=>/^\d{1,14}$/.test(String(b||'').trim());const ab=it.altBars||[];if(!ab.length||ab.every(isBT))continue;const pn=ab.filter(b=>!isBT(b)).map(b=>String(b).trim().replace(/\s+/g,' ')).filter(Boolean);it.altBars=ab.filter(isBT);if(pn.length){const cur=String(it.partNo||'').trim();const add=pn.filter(x=>!cur.split(' / ').includes(x));it.partNo=[cur,...add].filter(Boolean).join(' / ');}ch.push(it);}
   if(ch.length){for(let i=0;i<ch.length;i+=500)await DB.putMany('items',ch.slice(i,i+500));try{syMany('items',ch);}catch{}}return ch.length;}
 function waPhone(p){p=String(p||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g,'');if(!p)return'';if(p.startsWith('00'))p=p.slice(2);if(p.startsWith('0'))p='2'+p;else if(p.length===10&&p.startsWith('1'))p='20'+p;return p;}
 
@@ -649,7 +664,7 @@ async function loadAll(){
   for(const k of ['items','customers','suppliers','invoices','purchases','ledger','expenses','whmoves']) S[k]=await DB.all(k);
   S.set=Object.assign({},DEF,(await DB.get('meta','settings'))?.value||{});
   S.held=(await DB.get('meta','held'))?.value||[];
-  DV++;fixNumbering();await migPartNo();await migPrices();audSnapAll();
+  DV++;fixNumbering();await migBars();await migPartNo();await migPrices();audSnapAll();
 }
 const AUD_NAME='pos_std_audit';
 // ================= سجل المراقبة (مين عمل إيه وإمتى) =================
@@ -881,7 +896,7 @@ let BALC={v:-1,m:null,l:null};
 const bal=(party,id)=>{if(BALC.v!==DV||BALC.l!==S.ledger||BALC.n!==S.ledger.length){const m=new Map();for(const e of S.ledger){const k=e.party+'|'+e.pid;m.set(k,(m.get(k)||0)+N(e.amt));}BALC={v:DV,m,l:S.ledger,n:S.ledger.length};}return r2(BALC.m.get(party+'|'+id)||0);};
 const isLow=i=>N(i.qty)<=0||(N(i.min)>0&&N(i.qty)<=N(i.min));
 const priceOf=(it,pt)=>pt==='whole'&&N(it.whole)>0?N(it.whole):N(it.retail);
-function findByCode0(c){c=String(c||'').trim();if(!c)return null;const n=norm(c);return S.items.find(i=>(i.barcode&&String(i.barcode)===c)||norm(i.code)===n)||S.items.find(i=>(i.altBars||[]).includes(c))||S.items.find(i=>i.partNo&&norm(i.partNo)===n)||null;}
+function findByCode0(c){c=String(c||'').trim();if(!c)return null;const n=norm(c);return S.items.find(i=>(i.barcode&&String(i.barcode)===c)||norm(i.code)===n)||S.items.find(i=>(i.altBars||[]).includes(c))||S.items.find(i=>i.partNo&&String(i.partNo).split(' / ').some(x=>norm(x)===n))||null;}
 const AR_KB={'ض':'q','ص':'w','ث':'e','ق':'r','ف':'t','غ':'y','ع':'u','ه':'i','خ':'o','ح':'p','ش':'a','س':'s','ي':'d','ب':'f','ل':'g','ا':'h','ت':'j','ن':'k','م':'l','ئ':'z','ء':'x','ؤ':'c','ر':'v','ى':'n','ة':'m','ظ':'/','ط':"'",'ذ':'`','د':']','ج':'[','و':',','ز':'.','ك':';'};
 function codeVariants(c){c=String(c||'').trim().replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d));const v=[c];
   if(/[؀-ۿ]/.test(c))v.push(c.replace(/لا/g,'b').replace(/./g,ch=>AR_KB[ch]||ch));
@@ -894,15 +909,23 @@ function findByCode(c){const v=codeVariants(c);for(const x of v){const it=findBy
 const normQ=s=>norm(String(s??'').normalize('NFKC').replace(/[\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFEFF]/g,'').replace(/ک/g,'ك').replace(/[یى]/g,'ي').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)));
 function searchItems(q,limit=15){
   q=normQ(q);if(!q)return[];const w=q.split(/\s+/).filter(Boolean);
-  const sp=s=>' '+s.replace(/([a-z0-9])(?=[\u0600-\u06FF])|([\u0600-\u06FF])(?=[a-z0-9])/g,'$1$2 ');
+  const sp=s=>' '+s.replace(/([a-z0-9])(?=[؀-ۿ])|([؀-ۿ])(?=[a-z0-9])/g,'$1$2 ').replace(/[-_/.,()]+/g,' ');
   const sc=[];
-  for(const i of S.items){const code=normQ(i.code);
-    if(String(i.barcode||'')===q||code===q||(i.altBars||[]).includes(q)){sc.push([0,i]);continue;}
-    const nm=normQ(i.name),h=nm+' '+code+' '+normQ((i.barcode||'')+' '+(i.group||'')+' '+(i.loc||'')+' '+(i.partNo||'')+' '+(i.altBars||[]).join(' '));
+  for(const i of S.items){const code=normQ(i.code),bar=normQ(i.barcode||''),alts=(i.altBars||[]).map(normQ);
+    const nm=normQ(i.name),h=nm+' '+code+' '+bar+' '+normQ((i.group||'')+' '+(i.loc||'')+' '+(i.partNo||''))+' '+alts.join(' ');
     if(!w.every(x=>h.includes(x)))continue;
-    const ws=sp(nm);sc.push([nm.startsWith(q)?1:ws.includes(' '+w[0])?2:3,i]);}
-  return sc.sort((a,b)=>a[0]-b[0]||String(a[1].name).length-String(b[1].name).length).slice(0,limit).map(x=>x[1]);
+    const ws=sp(nm),codes=[code,bar,...alts].filter(Boolean);let r;
+    if(codes.includes(q))r=0;                                   // الكود أو الباركود بالظبط
+    else if(nm===q)r=1;                                         // الاسم بالظبط
+    else if(nm.startsWith(q))r=2;                               // الاسم بيبدأ بالكلام كله
+    else if(codes.some(c=>c.startsWith(q)))r=3;                 // كود بيبدأ بالرقم
+    else if(w.every(x=>ws.includes(' '+x)))r=4;                 // كل كلمة في أول كلمة من الاسم
+    else if(ws.includes(' '+w[0]))r=5;
+    else r=6;                                                   // موجود في أي حتة
+    sc.push([r,(r===3?Math.min(...codes.filter(c=>c.startsWith(q)).map(c=>c.length)):nm.length),i]);}
+  return sc.sort((a,b)=>a[0]-b[0]||a[1]-b[1]||String(a[2].name).localeCompare(String(b[2].name),'ar')).slice(0,limit).map(x=>x[2]);
 }
+
 function cashBalance(from,to){ // حركة الخزينة
   const inR=d=>(!from||d>=from)&&(!to||d<=to);let s=0;
   S.invoices.forEach(i=>{if(inR(i.date))s+=i.kind==='sale'?N(i.paid):-N(i.paid)});
@@ -1764,7 +1787,7 @@ function pgPurchDsk(){document.body.classList.add('m-pur','dsk');
   bindSearch('pcQ','pcRes',it=>pcAddQ(it,1,null),i=>N(i.buy));dkBindEntry('p',pcAddQ,i=>N(i.buy));drawPC();btPaint();setTimeout(()=>{dkFit();$('#pCode')?.focus();},30);}
 function drawPCDsk(){const n=pc.lines.length;
   $('#pcBox').innerHTML=!n?'<div class="empty">🚚 اكتب الكود في السطر اللي فوق أو امسح الباركود</div>':pc.lines.map((l,i)=>{const it=item(l.iid),bc=l.bar||itemBar(it)||l.code;return`<div class="dk-row${l.iid===PC_LAST?' last':''}"><span class="muted">${n-i}</span><span class="dk-code"><bdi>${esc(bc||'')}</bdi>${bc?'<button type="button" class="dk-cp" title="نسخ الكود" onclick="copyText(this.previousElementSibling.textContent)">📋</button>':''}</span><span class="dk-name"><b>${esc(l.name)}</b>${multiWh()&&pc.wh!=='main'?` <small class="muted">في ${esc(whName(pc.wh))}: ${f(whQty(it,pc.wh))}</small>`:''}</span><span class="muted">${f(it?.qty)}</span>
-  <input class="cellinp" inputmode="decimal" value="${l.qty}" oninput="pcUpd(${i},'qty',this.value)" onfocus="this.select()"><input class="cellinp" inputmode="decimal" value="${l.buy}" oninput="pcUpd(${i},'buy',this.value)" onfocus="this.select()"><input class="cellinp" inputmode="decimal" value="${N(l.disc)||''}" placeholder="0" oninput="pcUpd(${i},'disc',this.value)" onfocus="this.select()"><b id="pt${i}">${f(N(l.qty)*lnNet(l))}</b><button class="btn xs red" onclick="pc.lines.splice(${i},1);drawPC()">✕</button></div>`;}).join('');
+  <input class="cellinp" inputmode="decimal" value="${l.qty}" oninput="pcUpd(${i},'qty',this.value)" onfocus="this.select()"><input class="cellinp" inputmode="decimal" value="${l.buy}" oninput="pcUpd(${i},'buy',this.value)" onfocus="this.select()"><input class="cellinp" inputmode="decimal" value="${N(l.disc)||''}" placeholder="0" oninput="pcUpd(${i},'disc',this.value)" onfocus="this.select()"><b id="pt${i}">${f(N(l.qty)*lnNet(l))}</b><button class="btn xs red" onclick="pcDelLine(${i})">✕</button></div>`;}).join('');
   const s=supp(pc.sid),pcs=pc.lines.reduce((a,l)=>a+N(l.qty),0),lbl=$('#pcLbl')?$('#pcLbl').checked:true;
   $('#dkBar').innerHTML=`<span id="dkNo" class="dk-no pur">${pc.editId?'تعديل ':''}مشتريات <b>${curNo()}</b></span><div class="dk-seg"><button class="on">+ فاتورة جديدة</button><button onclick="location.hash='purch/list'">📋 الفواتير (${S.purchases.length})</button></div>
    ${whSel(pc.wh,"pc.wh=this.value;S.set.purWh=this.value;saveSet();drawPC()",'🏬 يدخل مخزن')}
@@ -2127,11 +2150,11 @@ function itScanBar(idx){altRead();const keep={};['fName','fBar','fGrp','fUBig','
     if(code){if(idx==null)$('#fBar').value=code;else window._itAlt[idx]=code;}altDraw();});}
 function imgToData(file,max=480){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.8));};im.onerror=rej;im.src=r.result;};r.onerror=rej;r.readAsDataURL(file);});}
 async function saveItem(id){
-  const name=val('fName'),bar=val('fBar');
+  const name=val('fName');let bar=val('fBar');
   if(!name)return toast('اكتب اسم الصنف');
   if(!val('fRet'))return toast('اكتب سعر البيع قطاعي');
   const old=id?item(id):null,code=old?old.code:String(S.set.nextCode);
-  altRead();const alts=[...new Set((window._itAlt||[]).map(x=>String(x).trim()).filter(x=>x&&x!==bar))];
+  altRead();if(barToks(bar).length>1){const t={barcode:bar,altBars:window._itAlt||[]};splitBars(t);bar=t.barcode;window._itAlt=t.altBars;}const alts=[...new Set((window._itAlt||[]).map(x=>String(x).trim()).filter(x=>x&&x!==bar))];
   const usedBy=c=>S.items.find(i=>i.id!==id&&(String(i.barcode)===c||norm(i.code)===norm(c)||(i.altBars||[]).includes(c)));
   for(const c of [bar,...alts].filter(Boolean)){const u=usedBy(c);if(u)return toast(`الباركود ${c} مستخدم للصنف «${u.name}»`,4500);}
   const it=old||{id:uid(),created:new Date().toISOString(),qty:0};
@@ -2230,11 +2253,12 @@ function pgPurch(tab){
   <div class="card" id="pcBox"></div></div><div><div class="card" id="pcSum"></div></div></div>`;
   bindSearch('pcQ','pcRes',pcAdd,i=>N(i.buy));drawPC();btPaint();
 }
-function pcAdd(it){if($('#dkBar'))return pcAddQ(it,1,null);const e=pc.lines.find(l=>l.iid===it.id);if(e)e.qty=N(e.qty)+1;else pc.lines.push({iid:it.id,code:it.code,bar:itemBar(it),name:it.name,qty:1,buy:N(it.buy),disc:0,retail:N(it.retail),whole:N(it.whole)});drawPC();}
+function pcDelLine(i){const l=pc.lines[i];if(!l)return;confirmBox('هل إنت متأكد إنك عايز تحذف الصنف <b>'+esc(l.name)+'</b> من فاتورة الشراء؟',()=>{closeModal();pc.lines.splice(i,1);try{draftSave();}catch(e){}drawPC();},'نعم، احذف');}
+function pcAdd(it){if($('#dkBar'))return pcAddQ(it,1,null);const e=pc.lines.find(l=>l.iid===it.id);if(e)e.qty=N(e.qty)+1;else pc.lines.unshift({iid:it.id,code:it.code,bar:itemBar(it),name:it.name,qty:1,buy:N(it.buy),disc:0,retail:N(it.retail),whole:N(it.whole)});drawPC();}
 function drawPC(){if($('#dkBar'))return drawPCDsk();
   $('#pcBox').innerHTML=!pc.lines.length?'<div class="empty">🚚 ضيف الأصناف اللي اشتريتها</div>':`<div class="tbl-wrap"><table class="tbl resp compact pc-tbl"><thead><tr><th>باركود الصنف</th><th>اسم الصنف</th><th>الكمية</th><th>السعر</th><th>خصم %</th><th>الإجمالي</th></tr></thead><tbody>
   ${pc.lines.map((l,i)=>{const bc=l.bar||itemBar(item(l.iid))||l.code;return`<tr><td data-label="الباركود"><span class="bc-cell"><span>${esc(bc)}</span><button type="button" class="cp-btn" title="نسخ الباركود" onclick="copyText(this.previousElementSibling.textContent)">📋</button></span>${item(l.iid)?.partNo?`<span class="pn-chip" title="نسخ رقم القطعة" onclick="copyText(this.querySelector('bdi').textContent)">PN <bdi dir="ltr">${esc(item(l.iid).partNo)}</bdi> 📋</span>`:''}</td>
-  <td data-label="الصنف"><div class="cart-item-head"><span><b>${esc(l.name)}</b><br><small>رصيد ${f(item(l.iid)?.qty)}${multiWh()&&pc.wh!=='main'?' · في '+esc(whName(pc.wh))+': '+f(whQty(item(l.iid),pc.wh)):''}</small></span><button class="btn xs red" onclick="pc.lines.splice(${i},1);drawPC()">✕</button></div></td>
+  <td data-label="الصنف"><div class="cart-item-head"><span><b>${esc(l.name)}</b><br><small>رصيد ${f(item(l.iid)?.qty)}${multiWh()&&pc.wh!=='main'?' · في '+esc(whName(pc.wh))+': '+f(whQty(item(l.iid),pc.wh)):''}</small></span><button class="btn xs red" onclick="pcDelLine(${i})">✕</button></div></td>
   <td data-label="الكمية"><div class="qty"><input inputmode="decimal" value="${l.qty}" oninput="pcUpd(${i},'qty',this.value)" onfocus="this.select()"></div></td>
   <td data-label="السعر"><input class="cellinp" inputmode="decimal" value="${l.buy}" oninput="pcUpd(${i},'buy',this.value)" onfocus="this.select()"></td>
   <td data-label="خصم %"><input class="cellinp" inputmode="decimal" value="${N(l.disc)||''}" placeholder="0" oninput="pcUpd(${i},'disc',this.value)" onfocus="this.select()"></td>
@@ -2302,7 +2326,7 @@ function pgInq(){INQ.eye=false;
   if(matchMedia('(min-width:901px)').matches)$('#iqQ').focus();
 }
 function drawInq(){
-  const q=val('iqQ');const ex=findByCode(q);const l=ex?[ex]:searchItems(q,100);
+  const q=val('iqQ');const ex=findByCode(q);const l=searchItems(q,100);if(ex&&!l.includes(ex))l.unshift(ex);
   $('#iqRes').innerHTML=!q?'<div class="empty">🔍 ابدأ اكتب</div>':!l.length?'<div class="empty">مفيش صنف بالاسم أو الكود ده</div>':l.map(it=>`<div class="inq-card"><div class="cart-item-head"><div><b style="font-size:17px">${esc(it.name)}</b><br><small>كود ${esc(it.code)}${it.barcode&&(S.set.inqBar!==false||INQ.eye)?' · '+esc(it.barcode):''}${it.group?' · '+esc(it.group):''}${it.partNo?' · موديل '+esc(it.partNo):''}${it.origin?' · '+esc(it.origin):''}</small>${it.active===false?' <span class="pill r">غير نشط</span>':''}<br>
   <span class="loc-banner ${it.loc?'':'missing'}">📍 ${it.loc?'المكان: '+esc(it.loc):'المكان مش متسجل'}</span></div>
   <div class="inq-actions"><button class="btn sm pri" onclick="cart.kind='sale';addToCart(item('${it.id}'));location.hash='pos'">🛒 بيع</button><button class="btn sm ghost" onclick="location.hash='move/${it.id}'">🔄 حركة</button><button class="btn sm ghost" onclick="itemForm('${it.id}',()=>drawInq())">✏️ تعديل</button></div></div>
