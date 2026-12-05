@@ -582,7 +582,7 @@ div:has(> .xbtn:not(.dk)){flex-wrap:wrap}.xbtn:not(.dk){flex:1 1 100%;padding:10
   </header>
   <aside class="side" id="side">
     <nav id="nav"></nav>
-    <div class="side-foot"><div id="curUser" style="color:#f6b26b;font-weight:700;margin-bottom:6px"></div><button class="btn sm ghost" id="logoutBtn" onclick="logout()" style="color:#cfd9ea;border-color:#2c4a75;display:none;margin-bottom:8px">🚪 تسجيل خروج</button><br>إدارة الحسابات والمخازن<br><small>الإصدار 7.2</small><div class="emp-sig"><b dir="ltr">M Power Software</b><div>برنامج M Power POS</div><div dir="ltr">© M Power Software</div></div></div>
+    <div class="side-foot"><div id="curUser" style="color:#f6b26b;font-weight:700;margin-bottom:6px"></div><button class="btn sm ghost" id="logoutBtn" onclick="logout()" style="color:#cfd9ea;border-color:#2c4a75;display:none;margin-bottom:8px">🚪 تسجيل خروج</button><br>إدارة الحسابات والمخازن<br><small>الإصدار 7.3</small><div class="emp-sig"><b dir="ltr">M Power Software</b><div>برنامج M Power POS</div><div dir="ltr">© M Power Software</div></div></div>
   </aside>
   <div class="scrim" id="scrim"></div>
   <main id="view"><div class="empty" style="padding:60px 20px;font-size:17px">⏳ جاري فتح البرنامج...<br><small style="color:#f28c28;font-weight:700" dir="ltr">M Power Software</small></div></main>
@@ -661,11 +661,14 @@ div:has(> .xbtn:not(.dk)){flex-wrap:wrap}.xbtn:not(.dk){flex:1 1 100%;padding:10
 })();
 
 // ================= قاعدة البيانات =================
+function idbOpenSafe(n,v){const P={};const go=ver=>{const r=ver?indexedDB.open(n,ver):indexedDB.open(n);
+  r.onupgradeneeded=e=>{P.result=r.result;P.onupgradeneeded&&P.onupgradeneeded(e);};r.onsuccess=e=>{P.result=r.result;P.onsuccess&&P.onsuccess(e);};r.onblocked=e=>{P.onblocked&&P.onblocked(e);};
+  r.onerror=e=>{if(ver&&r.error&&r.error.name==='VersionError'){try{e.preventDefault();}catch(x){}return go(0);}P.error=r.error;P.onerror&&P.onerror(e);};};go(v);return P;}
 const DB = (() => {
   let db;
   const STORES = ['items','customers','suppliers','invoices','purchases','ledger','expenses','whmoves','att','chat','meta'];
   const open = () => new Promise((res,rej)=>{
-    const r=indexedDB.open('pos_standard_v1',5);
+    const r=idbOpenSafe('pos_standard_v1',5);
     r.onupgradeneeded=()=>{const d=r.result; STORES.forEach(s=>{if(!d.objectStoreNames.contains(s))d.createObjectStore(s,{keyPath:s==='meta'?'key':'id'});});};
     const to=setTimeout(()=>rej(new Error('قاعدة البيانات مش بترد. اقفل أي تاب تانية فاتح فيها البرنامج، وحدّث الصفحة')),8000);
     r.onsuccess=()=>{clearTimeout(to);db=r.result;db.onversionchange=()=>{db.close();location.reload();};res();}; r.onerror=()=>{clearTimeout(to);rej(r.error||new Error('المتصفح رفض التخزين — لو فاتح في وضع التصفح المتخفي (Incognito) افتح في Chrome العادي'));};
