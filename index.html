@@ -566,6 +566,7 @@ div:has(> .xbtn:not(.dk)){flex-wrap:wrap}.xbtn:not(.dk){flex:1 1 100%;padding:10
 .xsrch{position:relative}.xbtn.dk{position:absolute;left:6px;top:50%;transform:translateY(-50%);z-index:3;padding:6px 12px;font-size:14px}.xsrch input{padding-left:150px!important}
 .xtag{display:inline-block;background:#fff3e3;color:#b45309;border:1px solid #f5c68f;border-radius:8px;padding:0 7px;font-size:11px;font-weight:800}
 [data-lp]{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:pointer}[data-lp].lp-on{background:#fff3e3;border-radius:8px;transition:background .3s}
+.dk-sel.m{width:30px;height:30px;margin:0}tr.sel-row td{background:#eaf2ff!important}
 </style>
 </head>
 <body>
@@ -583,7 +584,7 @@ div:has(> .xbtn:not(.dk)){flex-wrap:wrap}.xbtn:not(.dk){flex:1 1 100%;padding:10
   </header>
   <aside class="side" id="side">
     <nav id="nav"></nav>
-    <div class="side-foot"><div id="curUser" style="color:#f6b26b;font-weight:700;margin-bottom:6px"></div><button class="btn sm ghost" id="logoutBtn" onclick="logout()" style="color:#cfd9ea;border-color:#2c4a75;display:none;margin-bottom:8px">🚪 تسجيل خروج</button><br>إدارة الحسابات والمخازن<br><small>الإصدار 7.4</small><div class="emp-sig"><b dir="ltr">M Power Software</b><div>برنامج M Power POS</div><div dir="ltr">© M Power Software</div></div></div>
+    <div class="side-foot"><div id="curUser" style="color:#f6b26b;font-weight:700;margin-bottom:6px"></div><button class="btn sm ghost" id="logoutBtn" onclick="logout()" style="color:#cfd9ea;border-color:#2c4a75;display:none;margin-bottom:8px">🚪 تسجيل خروج</button><br>إدارة الحسابات والمخازن<br><small>الإصدار 7.5</small><div class="emp-sig"><b dir="ltr">M Power Software</b><div>برنامج M Power POS</div><div dir="ltr">© M Power Software</div></div></div>
   </aside>
   <div class="scrim" id="scrim"></div>
   <main id="view"><div class="empty" style="padding:60px 20px;font-size:17px">⏳ جاري فتح البرنامج...<br><small style="color:#f28c28;font-weight:700" dir="ltr">M Power Software</small></div></main>
@@ -2197,10 +2198,10 @@ function renderCart(){
   if($('#dkBar')){renderCartDsk(box);return renderSum();}
   box.innerHTML=!cart.lines.length?`<div class="empty">🛒 الفاتورة فاضية — ابحث عن صنف أو امسح الباركود</div>`:
   `<div class="tbl-wrap"><table class="tbl resp compact"><thead><tr><th>الصنف</th><th>الكمية</th><th>سعر البيع</th><th>الإجمالي</th></tr></thead><tbody>
-  ${cart.lines.map((l,i)=>{const it=item(l.iid);return`<tr><td data-label="الصنف"><div class="cart-item-head"><span ${l.x?'':`data-lp="${l.iid}" data-lpk="s" title="ضغطة طويلة: بيانات الصنف"`}><b>${esc(l.name)}</b><br>${l.x?'<small class="xtag">➕ بند إضافي</small>':`<small>${esc(l.code)} · رصيد ${it?f(it.qty):'-'}</small>`}${it?.partNo?`<br><span class="pn-chip" title="نسخ رقم القطعة" onclick="event.stopPropagation();copyText(this.querySelector('bdi').textContent)">PN <bdi dir="ltr">${esc(it.partNo)}</bdi> 📋</span>`:''}</span><button class="btn xs red" onclick="delLine(${i})">✕</button></div></td>
+  ${cart.lines.map((l,i)=>{const it=item(l.iid);return`<tr class="${l._sel?'sel-row':''}"><td data-label="الصنف"><div class="cart-item-head"><span ${l.x?'':`data-lp="${l.iid}" data-lpk="s" title="ضغطة طويلة: بيانات الصنف"`}><b>${esc(l.name)}</b><br>${l.x?'<small class="xtag">➕ بند إضافي</small>':`<small>${esc(l.code)} · رصيد ${it?f(it.qty):'-'}</small>`}${it?.partNo?`<br><span class="pn-chip" title="نسخ رقم القطعة" onclick="event.stopPropagation();copyText(this.querySelector('bdi').textContent)">PN <bdi dir="ltr">${esc(it.partNo)}</bdi> 📋</span>`:''}</span><span style="display:flex;gap:6px;align-items:center"><button type="button" class="dk-sel m${l._sel?' on':''}" title="اختار الصنف عشان تنقله لفاتورة تانية" onclick="selTgl(${i})">${l._sel?'✔':''}</button><button class="btn xs red" onclick="delLine(${i})">✕</button></span></div></td>
   <td data-label="الكمية"><div class="qty"><button onclick="stepLine(${i},-1)">−</button><input inputmode="decimal" value="${l.qty}" oninput="updLine(${i},'qty',this.value)" onfocus="this.select()"><button onclick="stepLine(${i},1)">+</button></div></td>
   <td data-label="سعر البيع"><div class="lossbox"><input class="cellinp${lossOf(l)?' loss':''}" inputmode="decimal" value="${l.price}" ${priceLocked()?'readonly title="🔒 السعر مقفول"':''} oninput="updLine(${i},'price',this.value)" onfocus="this.select()">${lossW(l,i)}</div></td>
-  <td data-label="الإجمالي" class="num"><b id="lt${i}">${f(N(l.qty)*N(l.price))}</b></td></tr>`;}).join('')}</tbody></table></div>`;
+  <td data-label="الإجمالي" class="num"><b id="lt${i}">${f(N(l.qty)*N(l.price))}</b></td></tr>`;}).join('')}</tbody></table></div>`+selBar();
   renderSum();
 }
 // ===== تحذير سعر البيع أقل من سعر الشراء =====
@@ -2448,7 +2449,7 @@ function pgInvoices(){
   <select class="inp" id="ivK"><option value="">الكل</option><option value="sale">بيع</option><option value="return">مرتجع</option></select><a href="#anal/sale" class="btn navy" style="text-decoration:none">📈 تحليل الفواتير</a><a href="#pos" class="btn pri" style="text-decoration:none">+ فاتورة جديدة</a></div><div class="card" id="ivList"></div>`;
   $('#ivK').value=invF.kind;
   const draw=()=>{invF={q:val('ivQ'),from:val('ivF'),to:val('ivT'),kind:val('ivK')};const q=norm(invF.q);
-    const l=S.invoices.filter(i=>(!invF.kind||i.kind===invF.kind)&&(!invF.from||i.date>=invF.from)&&(!invF.to||i.date<=invF.to)&&(!q||String(i.no)===q||norm(i.cname).includes(q)||i.lines.some(x=>norm(x.name).includes(q)))).sort((a,b)=>b.created.localeCompare(a.created));
+    const l=S.invoices.filter(i=>(!invF.kind||i.kind===invF.kind)&&(!invF.from||i.date>=invF.from)&&(!invF.to||i.date<=invF.to)&&(!q||String(i.no)===q||norm(i.cname).includes(q)||i.lines.some(x=>norm(x.name).includes(q)))).sort((a,b)=>(N(b.no)-N(a.no))||((a.kind==='return')-(b.kind==='return'))||String(b.created||'').localeCompare(String(a.created||'')));
     const s=l.reduce((a,i)=>a+(i.kind==='sale'?i.net:-i.net),0);$('#invSum').textContent=`${l.length} فاتورة · الصافي ${fm(s)}`;$('#ivList').innerHTML=invTable(l.slice(0,300));};
   ['ivQ','ivF','ivT','ivK'].forEach(id=>$('#'+id).oninput=draw);draw();
 }
@@ -2692,7 +2693,7 @@ async function savePurch(){const RET=pcRet(),PK=RET?'pret':'pur',SG=RET?-1:1;if(
   labelFrom='';if(RET)return pgPurch();if(S.set.puAfter!==false&&p.lines.some(l=>item(l.iid)))return puOpen(p,PRE,wantLbl);if(wantLbl){labelList=pcLabelList(p.lines,p.sname);location.hash='labels';}else pgPurch();
 }
 function pgPurchList(){
-  const l=[...S.purchases].sort((a,b)=>b.created.localeCompare(a.created));
+  const l=[...S.purchases].sort((a,b)=>(N(b.no)-N(a.no))||((a.kind==='return')-(b.kind==='return'))||String(b.created||'').localeCompare(String(a.created||'')));
   view().innerHTML=`<div class="page-h"><h2>فواتير المشتريات</h2><small>${l.length} فاتورة · ${fm(l.reduce((s,p)=>s+pSg(p)*p.total,0))}</small></div>
   <div class="tabs"><button onclick="pc=newPC();location.hash='purch'">🚚 شراء</button><button onclick="pc=newPC('ret');location.hash='purch'">↩️ مرتجع للمورد</button><button class="on">📋 فواتير المشتريات</button><button onclick="location.hash='anal/pur'">📈 تحليل الفواتير</button></div>
   <div class="card"><table class="tbl resp"><thead><tr><th>رقم</th><th>التاريخ</th><th>المورد</th><th>فاتورة المورد</th><th>الإجمالي</th><th>المتبقي</th></tr></thead><tbody>
