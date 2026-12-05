@@ -575,6 +575,18 @@ div:has(> .xbtn:not(.dk)){flex-wrap:wrap}.xbtn:not(.dk){flex:1 1 100%;padding:10
 .lh-pan.dk{margin:0 8px 6px;border-top:0;border-radius:0 0 10px 10px}
 .lh-t{font-weight:800;color:#1d4f91;margin-bottom:4px}.lh-r{display:flex;align-items:center;gap:8px;padding:4px 0;border-top:1px dashed #d6e4f7}.lh-r:first-of-type{border-top:0}
 .lh-r .pr{font-weight:900;color:#c96a0a;font-size:15px;min-width:54px}.lh-r small{flex:1;color:#5b6b82}.lh-r .btn{padding:3px 10px;font-size:12px}
+.st-ed{display:inline-block;background:#eaf2ff;color:#1d4f91;border:1px solid #9cc0f0;border-radius:8px;padding:0 7px;font-size:11px;font-weight:800;margin-inline-start:4px}
+.stk-list{margin:0;padding:0 22px 0 0;line-height:1.9}.stk-list li{border-bottom:1px dashed #fcd9a8;padding:6px 0}
+.dk-tbl.pur .dk-row{grid-template-columns:40px 120px minmax(60px,1fr) 50px 64px 84px 52px 52px 118px 34px!important}
+@media (max-width:980px){.dk-tbl.pur .dk-row{grid-template-columns:28px 104px minmax(80px,1fr) 42px 56px 70px 44px 44px 100px 30px!important}}
+.addin{border-color:#9cc0f0!important;background:#f3f8ff!important}
+.pba{display:flex;flex-direction:column;gap:1px;font-size:11px;color:#5b6b82;line-height:1.35;font-weight:600}.pba:empty{display:none}.pba s{color:#b45309}.pba b{color:#1d4f91}
+.pbt{display:flex;flex-direction:column;align-items:flex-start}
+.pba.tot{background:#f5f9ff;border:1px solid #d6e4f7;border-radius:10px;padding:6px 10px;margin:6px 0;font-size:12.5px}
+.dtg{min-width:38px;height:36px;border-radius:9px;border:1.5px solid #f5b56a;background:#fff3e3;color:#b45309;font-weight:900;cursor:pointer;flex:none}
+.rb-t{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}.rb-t th,.rb-t td{padding:5px 6px;border-bottom:1px solid #e6edf6;text-align:right}.rb-t th{background:#f1f5fb;color:#1d4f91}.rb-t td.n{text-align:left;font-variant-numeric:tabular-nums}
+.rb-sum{background:#effaf3;border:1px solid #b7e4c7;border-radius:12px;padding:10px 12px;margin-top:10px;line-height:1.9}.rb-sum b{color:#1e7d46;font-size:17px}
+.seg2{display:flex;gap:6px}.seg2 button{flex:1;padding:9px;border-radius:10px;border:1.5px solid #cfd8e6;background:#fff;font-weight:800;cursor:pointer}.seg2 button.on{border-color:#1d4f91;background:#eaf2ff;color:#1d4f91}
 </style>
 </head>
 <body>
@@ -592,7 +604,7 @@ div:has(> .xbtn:not(.dk)){flex-wrap:wrap}.xbtn:not(.dk){flex:1 1 100%;padding:10
   </header>
   <aside class="side" id="side">
     <nav id="nav"></nav>
-    <div class="side-foot"><div id="curUser" style="color:#f6b26b;font-weight:700;margin-bottom:6px"></div><button class="btn sm ghost" id="logoutBtn" onclick="logout()" style="color:#cfd9ea;border-color:#2c4a75;display:none;margin-bottom:8px">🚪 تسجيل خروج</button><br>إدارة الحسابات والمخازن<br><small>الإصدار 7.7</small><div class="emp-sig"><b dir="ltr">M Power Software</b><div>برنامج M Power POS</div><div dir="ltr">© M Power Software</div></div></div>
+    <div class="side-foot"><div id="curUser" style="color:#f6b26b;font-weight:700;margin-bottom:6px"></div><button class="btn sm ghost" id="logoutBtn" onclick="logout()" style="color:#cfd9ea;border-color:#2c4a75;display:none;margin-bottom:8px">🚪 تسجيل خروج</button><br>إدارة الحسابات والمخازن<br><small>الإصدار 8.0</small><div class="emp-sig"><b dir="ltr">M Power Software</b><div>برنامج M Power POS</div><div dir="ltr">© M Power Software</div></div></div>
   </aside>
   <div class="scrim" id="scrim"></div>
   <main id="view"><div class="empty" style="padding:60px 20px;font-size:17px">⏳ جاري فتح البرنامج...<br><small style="color:#f28c28;font-weight:700" dir="ltr">M Power Software</small></div></main>
@@ -1173,9 +1185,11 @@ function invoiceHTML(inv,fmt,isPurch=false){
     <div class="a4t"><span>${ttl}</span></div>
     <div class="a4m"><div><small>تاريخ الفاتورة</small><b>${ltr((inv.date||'').split('-').reverse().join('/'))}</b></div><div><small>النوع</small><b class="${cash?'':'cr'}">${kindLbl}</b></div><div><small>رقم الفاتورة</small><b class="no">${inv.no}</b></div></div>
     <div class="a4c"><div><span>${isPurch?'المورد':'الاسم'} /</span> <b>${esc(who[1])}</b></div>${!isPurch&&inv.cphone?`<div><span>الموبايل /</span> <b><bdi>${esc(inv.cphone)}</bdi></b></div>`:''}${isPurch&&inv.supInv?`<div><span>فاتورة المورد /</span> <b>${esc(inv.supInv)}</b></div>`:''}<div><span>العملة /</span> <b>جنيه</b></div></div>
-    <table class="a4i"><thead><tr><th class="n">#</th><th>البيان</th><th class="n">العدد</th><th class="n">السعر</th><th class="n">الإجمالي</th></tr></thead><tbody>
+    ${isPurch&&(inv.lines.some(l=>N(l.disc)||N(l.add))||N(inv.addP)||N(inv.discAmt))?`<table class="a4i pba4"><thead><tr><th class="n">#</th><th>البيان</th><th class="n">العدد</th><th class="n">السعر قبل</th><th class="n">خصم</th><th class="n">إضافة</th><th class="n">السعر بعد</th><th class="n">إجمالي قبل</th><th class="n">إجمالي بعد</th></tr></thead><tbody>
+    ${inv.lines.map((l,i)=>{const lb=N(l.listBuy??l.buy);return`<tr><td class="n">${i+1}</td><td>${esc(l.name)}${l.code?`<small>${esc(l.code)}</small>`:''}</td><td class="n">${f(l.qty)}</td><td class="n">${f(lb)}</td><td class="n">${N(l.disc)?f(l.disc)+'%':'-'}</td><td class="n">${N(l.add)?f(l.add)+'%':'-'}</td><td class="n b">${f(l.buy)}</td><td class="n">${f(N(l.qty)*lb)}</td><td class="n b">${f(N(l.qty)*N(l.buy))}</td></tr>`;}).join('')}</tbody>
+    <tfoot><tr><td colspan="3" class="cnt">عدد الأصناف ${inv.lines.length} · عدد القطع ${f(cnt)}</td><td colspan="4" class="n">الإجمالي قبل</td><td class="n">${f(N(inv.pre)||inv.lines.reduce((a,l)=>a+N(l.qty)*N(l.listBuy??l.buy),0))}</td><td class="n b">${f(inv.total)}</td></tr>${N(inv.addP)?`<tr><td colspan="8" class="n">منها إضافة ${f(inv.addP)}% على الفاتورة</td><td class="n b">${f(inv.addAmt)}</td></tr>`:''}${N(inv.discAmt)?`<tr><td colspan="8" class="n">منها خصم ${inv.dT==='p'?f(inv.dV)+'% ':''}على الفاتورة</td><td class="n b">−${f(inv.discAmt)}</td></tr>`:''}</tfoot></table>`:`<table class="a4i"><thead><tr><th class="n">#</th><th>البيان</th><th class="n">العدد</th><th class="n">السعر</th><th class="n">الإجمالي</th></tr></thead><tbody>
     ${inv.lines.map((l,i)=>`<tr><td class="n">${i+1}</td><td>${esc(l.name)}${l.code?`<small>${esc(l.code)}</small>`:''}</td><td class="n">${f(l.qty)} ${esc(l.unit||'')}</td><td class="n">${f(pr(l))}</td><td class="n b">${f(N(l.qty)*N(pr(l)))}</td></tr>`).join('')}</tbody>
-    <tfoot><tr><td colspan="2" class="cnt">عدد الأصناف ${inv.lines.length} · عدد القطع ${f(cnt)}</td><td colspan="2" class="n">الإجمالي${!isPurch&&N(inv.disc)?` <small>(قبل الخصم)</small>`:''}</td><td class="n b">${f(inv.total)}</td></tr>${!isPurch&&N(inv.disc)?`<tr><td colspan="4" class="n">الخصم</td><td class="n b">${f(inv.disc)}</td></tr>`:''}</tfoot></table>
+    <tfoot><tr><td colspan="2" class="cnt">عدد الأصناف ${inv.lines.length} · عدد القطع ${f(cnt)}</td><td colspan="2" class="n">الإجمالي${!isPurch&&N(inv.disc)?` <small>(قبل الخصم)</small>`:''}</td><td class="n b">${f(inv.total)}</td></tr>${!isPurch&&N(inv.disc)?`<tr><td colspan="4" class="n">الخصم</td><td class="n b">${f(inv.disc)}</td></tr>`:''}</tfoot></table>`}
     <table class="a4b"><thead><tr>${cells.map(c=>`<th>${c[0]}</th>`).join('')}</tr></thead><tbody><tr>${cells.map((c,i)=>`<td class="${i===cells.length-1?'last':''}">${f(c[1])}</td>`).join('')}</tr></tbody></table>
     <div class="sig"><div>توقيع المستلم: ..................</div><div>الختم: ..................</div></div>${S.set.footer?`<div class="foot">${esc(S.set.footer)}</div>`:''}</div>`;
   }
@@ -2044,7 +2058,7 @@ function pgHome(){
 // ================= نقطة البيع =================
 let cart=newCart();
 function newCart(kind='sale'){return{kind,wh:(S.set&&S.set.posWh&&WHS().some(w=>w.id===S.set.posWh))?S.set.posWh:'main',lines:[],cid:null,ptype:(S.set&&S.set.defPtype)||'retail',disc:0,paid:null,note:'',refNo:null};}
-function totals(c=cart){const total=r2(c.lines.reduce((s,l)=>s+N(l.qty)*N(l.price),0));const disc=r2(c.disc);const net=r2(total-disc);const paid=c.paid==null?net:r2(c.paid);return{total,disc,net,paid,rem:r2(net-paid)};}
+function totals(c=cart){const total=r2(c.lines.reduce((s,l)=>s+N(l.qty)*N(l.price),0));const disc=c.dPct?r2(total*Math.min(100,N(c.dPct))/100):r2(c.disc);const net=r2(total-disc);const paid=c.paid==null?net:r2(c.paid);return{total,disc,net,paid,rem:r2(net-paid)};}
 // ================= شكل الكمبيوتر (نقطة البيع + المشتريات) =================
 const DSK_MQ=matchMedia('(min-width:760px) and (hover:hover) and (pointer:fine)');const isDesk=()=>DSK_MQ.matches;
 try{DSK_MQ.addEventListener('change',()=>{if(CUR==='pos'||CUR==='purch')go();});}catch(e){}
@@ -2127,6 +2141,7 @@ async function splitSave(mode){const sel=cart.lines.filter(l=>l._sel);if(!sel.le
   const base=JSON.parse(JSON.stringify(cart)),keep=base.lines.filter(l=>!l._sel).map(l=>{delete l._sel;return l;});
   const nc=newCart(base.kind);Object.assign(nc,{cid:base.cid,ptype:base.ptype,wh:base.wh,date:base.date,lines:sel.map(l=>{const x={...l};delete x._sel;return x;}),paid:mode==='credit'?0:null});
   if(mode!=='hold'&&!LOSS_OK){const tmp=cart;cart=nc;const q=lossAsk("splitSave('"+mode+"')");cart=tmp;if(q)return;}
+  if(mode!=='hold'&&!STK_OK){const tmp=cart;cart=nc;const q=S.set.allowNeg&&stkOver().length&&stkAsk("splitSave('"+mode+"')");cart=tmp;if(q)return;}
   try{closeModal();}catch(e){}
   if(mode==='hold'){S.held.push({id:uid(),at:today()+' '+nowT(),cart:nc});await saveHeld();cart=Object.assign(base,{lines:keep,paid:null,disc:0});try{draftSave&&draftSave();}catch(e){}pgPos();return toast('⏸️ '+sel.length+' صنف اتنقلوا لفاتورة معلّقة');}
   const n0=S.invoices.length;cart=nc;await saveInvoice(false);
@@ -2146,7 +2161,7 @@ function renderSumDsk(){const c=cust(cart.cid),sale=cart.kind==='sale';
    <button class="btn pri" onclick="saveInvoice(true)">🖨️ حفظ وطباعة <small>F9</small></button><button class="btn blue" onclick="saveInvoice(false)">💾 حفظ <small>F10</small></button>
    <button class="btn ghost" onclick="invSearch('sale')">✏️ تعديل فاتورة</button><button class="btn ghost" onclick="holdCart()">⏸️ تعليق</button><button class="btn ghost" style="color:var(--red)" onclick="clearCart()">🗑️ مسح</button><button class="dk-who" onclick="pickCustomer()">👤 <b>${c?esc(c.name):'عميل نقدي'}</b>${c?` <small class="${bal('c',c.id)>0?'neg':''}">${fm(bal('c',c.id))}</small>`:' <small>اختار عميل</small>'}</button>`;
   $('#posBot').innerHTML=`<span>الإجمالي (<span id="sCnt"></span> صنف) <b id="sTot"></b></span>
-   <label>خصم <input inputmode="decimal" id="sDisc" class="inp" value="${cart.disc||''}" placeholder="0" oninput="cart.disc=N(this.value);refreshSum()"></label>
+   <label>خصم <input inputmode="decimal" id="sDisc" class="inp" value="${cart.dPct!=null?(cart.dPct||''):(cart.disc||'')}" placeholder="0" oninput="sDiscIn(this.value)"><button type="button" class="dtg" title="خصم بالجنيه أو بالنسبة %" onclick="sDiscT(this)">${cart.dPct!=null?'%':'ج'}</button></label>
    <label id="sPaidRow">${sale?'المدفوع':'المرتجع نقداً'} <input inputmode="decimal" id="sPaid" class="inp" placeholder="0" value="${cart.paid??''}" oninput="cart.paid=this.value===''?(cart.kind==='sale'?0:null):N(this.value);refreshSum()" onfocus="this.select()"></label>
    <span><span id="sRemL"></span> <b id="sRem"></b></span><div class="dk-net">الصافي <b id="sNet"></b></div>`;
   $('#dkDrw').innerHTML=dkDrawer('العميل',c?c.name:'عميل نقدي',`<button class="cust-btn" onclick="pickCustomer()"><span>👤 ${c?esc(c.name):'عميل نقدي'}</span><small>${c?'رصيده: '+fm(bal('c',c.id)):'اختيار عميل'}</small></button>${histBox('c',cart.cid)}${btBar('cash')}`);
@@ -2158,12 +2173,12 @@ function pgPurchDsk(){document.body.classList.add('m-pur','dsk');
   ${pc.editId?`<div class="edit-bar">✏️ بتعدّل فاتورة المشتريات رقم ${pc.editNo} — عدّل الأصناف ودوس «حفظ»<button class="btn sm ghost" onclick="pc=newPC();pgPurch();toast('اتلغى التعديل')">إلغاء التعديل</button></div>`:''}
   <div class="dk-bar" id="dkBar"></div>
   <div class="pos-search dk-srch xsrch"><button class="btn xbtn dk" title="بند إضافي — اسم وسعر من غير كود" onclick="xtraAsk('p')">➕ بند إضافي</button><input id="pcQ" class="inp" placeholder="🔍 ابحث باسم الصنف أو الكود أو امسح الباركود" autocomplete="off"><div class="pres" id="pcRes"></div></div>
-  <div class="dk-tbl pur"><div class="dk-row dk-head"><span>#</span><span>الكود</span><span>الصنف</span><span>الرصيد</span><span>الكمية</span><span>سعر الشراء</span><span>خصم %</span><span>الإجمالي</span><span></span></div>${dkEntry('p')}<div id="pcBox"></div></div>
+  <div class="dk-tbl pur"><div class="dk-row dk-head"><span>#</span><span>الكود</span><span>الصنف</span><span>الرصيد</span><span>الكمية</span><span>سعر الشراء</span><span>خصم %</span><span>إضافة %</span><span>الإجمالي</span><span></span></div>${dkEntry('p')}<div id="pcBox"></div></div>
   </div><div id="dkDrw"></div></div><div class="dk-foot pur" id="pcSum"></div>`;
   bindSearch('pcQ','pcRes',it=>pcAddQ(it,1,null),i=>N(i.buy));dkBindEntry('p',pcAddQ,i=>N(i.buy));drawPC();btPaint();setTimeout(()=>{dkFit();$('#pCode')?.focus();},30);}
 function drawPCDsk(){const n=pc.lines.length;
   $('#pcBox').innerHTML=!n?'<div class="empty">🚚 اكتب الكود في السطر اللي فوق أو امسح الباركود</div>':pc.lines.map((l,i)=>{const it=item(l.iid),bc=l.bar||itemBar(it)||l.code;return`<div class="dk-row${l.iid===PC_LAST?' last':''}"><span class="muted">${n-i}</span><span class="dk-code"><bdi>${esc(bc||'')}</bdi>${bc?'<button type="button" class="dk-cp" title="نسخ الكود" onclick="copyText(this.previousElementSibling.textContent)">📋</button>':''}</span><span class="dk-name" ${l.x?'':`data-lp="${l.iid}" data-lpk="p" title="ضغطة طويلة: بيانات الصنف"`}><b>${esc(l.name)}</b>${l.x?' <small class="xtag">➕ بند إضافي</small>':''}${multiWh()&&pc.wh!=='main'?` <small class="muted">في ${esc(whName(pc.wh))}: ${f(whQty(it,pc.wh))}</small>`:''}</span><span class="muted">${f(it?.qty)}</span>
-  <input class="cellinp" inputmode="decimal" value="${l.qty}" oninput="pcUpd(${i},'qty',this.value)" onfocus="this.select()"><input class="cellinp" inputmode="decimal" value="${l.buy}" oninput="pcUpd(${i},'buy',this.value)" onfocus="this.select()"><input class="cellinp" inputmode="decimal" value="${N(l.disc)||''}" placeholder="0" oninput="pcUpd(${i},'disc',this.value)" onfocus="this.select()"><b id="pt${i}">${f(N(l.qty)*lnNet(l))}</b><button class="btn xs red" onclick="pcDelLine(${i})">✕</button></div>`;}).join('');
+  <input class="cellinp" inputmode="decimal" value="${l.qty}" oninput="pcUpd(${i},'qty',this.value)" onfocus="this.select()"><input class="cellinp" inputmode="decimal" value="${l.buy}" oninput="pcUpd(${i},'buy',this.value)" onfocus="this.select()"><input class="cellinp" inputmode="decimal" value="${N(l.disc)||''}" placeholder="0" oninput="pcUpd(${i},'disc',this.value)" onfocus="this.select()"><input class="cellinp addin" inputmode="decimal" value="${N(l.add)||''}" placeholder="0" oninput="pcUpd(${i},'add',this.value)" onfocus="this.select()"><span class="pbt"><b id="pt${i}">${f(N(l.qty)*lnNet(l))}</b><span class="pba" id="pba${i}">${pcBA(l)}</span></span><button class="btn xs red" onclick="pcDelLine(${i})">✕</button></div>`;}).join('');
   const s=supp(pc.sid),pcs=pc.lines.reduce((a,l)=>a+N(l.qty),0),lbl=$('#pcLbl')?$('#pcLbl').checked:true;
   $('#dkBar').innerHTML=`<span id="dkNo" class="dk-no ${pcRet()?'pret':'pur'}">${pc.editId?'تعديل ':''}${pcRet()?'مرتجع مشتريات':'مشتريات'} <b>${curNo()}</b></span><div class="dk-seg"><button class="${pcRet()?'':'on'}" onclick="pcSetKind('buy')">🚚 شراء</button><button class="${pcRet()?'on':''}" onclick="pcSetKind('ret')">↩️ مرتجع</button><button onclick="location.hash='purch/list'">📋 الفواتير (${S.purchases.length})</button></div>
    ${whSel(pc.wh,"pc.wh=this.value;S.set.purWh=this.value;saveSet();drawPC()",'🏬 يدخل مخزن')}
@@ -2174,7 +2189,7 @@ function drawPCDsk(){const n=pc.lines.length;
    <button class="btn ghost" onclick="invSearch('purch')">✏️ تعديل فاتورة</button><button class="btn ghost" onclick="itemForm(null,it=>pcAddQ(it,1,null))">+ صنف جديد</button><button class="btn ghost" style="color:var(--red)" onclick="releaseNo(pc,'pur');pc=newPC(pc.kind);drawPC()">🗑️ مسح</button><button class="dk-who" onclick="pickCustomer(id=>{pc.sid=id;drawPC()},'s')">🏭 <b>${s?esc(s.name):'اختار المورد'}</b>${s?` <small>له ${fm(bal('s',s.id))}</small>`:''}</button>`;
   $('#pcSum').innerHTML=`<span>${n} صنف · ${f(pcs)} قطعة</span><label style="${pcRet()?'display:none':''}"><input type="checkbox" class="chk" id="pcLbl" ${lbl&&!pcRet()?'checked':''}> اطبع باركود بعد الحفظ</label>
    <label id="pcPRow">${pcRet()?'المسترد من المورد':'المدفوع للمورد'} <input inputmode="decimal" id="pcP" class="inp" placeholder="0" oninput="pc.paid=N(this.value);pcRefresh()" onfocus="this.select()"></label>
-   <span>${pcRet()?'يتخصم من حساب المورد':'المتبقي للمورد'} <b id="pcR"></b></span><div class="dk-net">${pcRet()?'إجمالي المرتجع':'إجمالي الفاتورة'} <b id="pcT"></b></div>`;
+   <span>${pcRet()?'يتخصم من حساب المورد':'المتبقي للمورد'} <b id="pcR"></b></span><label>➕ إضافة على الفاتورة % <input class="inp addin" inputmode="decimal" id="pcAP" value="${pcAddP()||''}" placeholder="0" oninput="pc.addP=N(this.value);pcRefresh()" onfocus="this.select()" style="width:70px"></label><label>🔻 خصم <input class="inp" inputmode="decimal" id="pcDV" value="${N(pc.dV)||''}" placeholder="0" oninput="pc.dV=N(this.value);pcRefresh()" onfocus="this.select()" style="width:70px"><button type="button" class="dtg" onclick="pc.dT=pc.dT==='p'?'v':'p';const e=$('#pcDV');if(e){e.value='';pc.dV=0;}this.textContent=pc.dT==='p'?'%':'ج';pcRefresh()">${pc.dT==='p'?'%':'ج'}</button></label><span id="pcBAT"></span><div class="dk-net">${pcRet()?'إجمالي المرتجع':'إجمالي الفاتورة'} <b id="pcT"></b></div>`;
   $('#dkDrw').innerHTML=dkDrawer('المورد',s?s.name:'اختار المورد',`<button class="cust-btn" onclick="pickCustomer(id=>{pc.sid=id;drawPC()},'s')"><span>🏭 ${s?esc(s.name):'اختيار المورد'}</span><small>${s?'المستحق له: '+fm(bal('s',s.id)):''}</small></button>${histBox('s',pc.sid)}${btBar('label')}`);
   if(DRW.open)btPaint();pcRefresh();}
 
@@ -2270,6 +2285,59 @@ function lhPanel(l,i,dk){if(!l._lh||l.x||cart.kind!=='sale')return '';const c=cu
   const A=lhList(l.iid,null);if(A.length&&(!c||A[0].c!==c.name))h+=`<div class="lh-t" style="margin-top:6px">🏷️ آخر بيع لأي عميل</div>`+row(A[0],1);
   return `<div class="lh-pan${dk?' dk':''}">${h}</div>`;}
 function lhUse(i,p){const l=cart.lines[i];if(!l)return;if(priceLocked&&priceLocked())return toast('🔒 السعر مقفول');l.price=p;renderCart();try{draftSave&&draftSave();}catch(e){}toast('✅ السعر بقى '+f(p));}
+// ===== تنبيه البيع أكتر من المخزون =====
+let STK_OK=false;
+function stkHave(iid){const it=item(iid);if(!it)return Infinity;return multiWh()?N(whQty(it,cart.wh)):N(it.qty);}
+function stkOver(){if(!cart||cart.kind!=='sale')return [];const m=new Map();for(const l of cart.lines){if(l.x||!item(l.iid)||!(N(l.qty)>0))continue;const o=m.get(l.iid)||{iid:l.iid,name:l.name,code:l.code,q:0};o.q+=N(l.qty);m.set(l.iid,o);}
+  return [...m.values()].filter(o=>o.q>stkHave(o.iid)+1e-9).map(o=>({...o,have:stkHave(o.iid)}));}
+function stkAsk(again){if(STK_OK)return false;const L=stkOver();if(!L.length)return false;
+  modal('⚠️ كمية أكتر من المخزون',`<div class="note" style="background:#fff7ed;border-color:#fdba74;color:#9a3412;margin-bottom:10px">في <b>${L.length}</b> ${L.length>1?'أصناف الكمية المطلوبة منهم':'صنف الكمية المطلوبة منه'} أكتر من الرصيد${multiWh()?' في '+esc(whName(cart.wh)):''}:</div>
+  <ol class="stk-list">${L.map(o=>`<li><b>${esc(o.name)}</b> <small class="muted">— كود ${esc(o.code||'-')}</small><br>المطلوب <b style="color:#c2410c">${f(o.q)}</b> &nbsp;·&nbsp; الرصيد <b>${f(o.have)}</b>${o.have<=0?' <small style="color:#dc2626">(خلصان)</small>':''}</li>`).join('')}</ol>
+  <div class="muted" style="margin:10px 0 4px">لو عايز تبيع برضه والرصيد يبقى بالسالب، دوس «تأكيد وحفظ».</div>`,
+  `<button class="btn red" onclick="closeModal();STK_OK=true;LOSS_OK=true;${again}">✅ تأكيد وحفظ</button><button class="btn ghost" onclick="closeModal();LOSS_OK=false;">↩️ رجوع أعدّل الكمية</button>`);
+  return true;}
+// ===== ✏️ تعديل / حذف التحصيل والسداد من كشف الحساب =====
+function payEdit(lid){const e=S.ledger.find(x=>x.id===lid);if(!e)return toast('الحركة مش موجودة');if(e.type==='rebate')return rbDel(e.grp||e.id);const party=e.party,P=PL[party],c=S[P.store].find(x=>x.id===e.pid);
+  if(CU()&&!canAct('edit'))return toast('🔒 مش مسموح لك تعدّل');const a=Math.abs(N(e.amt));
+  modal(`✏️ تعديل ${P.payT} — ${esc(c?c.name:'')}`,`<div class="form"><div><label>المبلغ *</label><input class="inp big" id="peA" inputmode="decimal" value="${a}"></div><div><label>التاريخ</label><input type="date" class="inp" id="peD" value="${esc(e.date||today())}" max="${today()}"></div><div class="w2"><label>ملاحظة</label><input class="inp" id="peN" value="${esc(e.note||'')}"></div></div>`,
+  `<button class="btn pri" onclick="paySaveEd('${lid}')">💾 حفظ التعديل</button><button class="btn red" onclick="payDel('${lid}')">🗑️ حذف</button><button class="btn ghost" onclick="statement('${party}','${e.pid}')">↩️ رجوع</button>`);}
+async function paySaveEd(lid){const e=S.ledger.find(x=>x.id===lid);if(!e)return;const a=N(val('peA'));if(!(a>0))return toast('اكتب المبلغ');const old=Math.abs(N(e.amt));
+  e.amt=-a;e.cash=e.party==='c'?a:-a;e.date=val('peD')||e.date;e.note=val('peN')||e.note;e.edited=new Date().toISOString();AUD.skip.add('ledger');try{await save('ledger',e);}finally{AUD.skip.delete('ledger');}
+  try{audit('edit',PL[e.party].payT,`تعديل ${PL[e.party].payT} من ${f(old)} إلى ${f(a)}`);}catch(x){}toast('✅ اتعدّل');statement(e.party,e.pid);}
+function payDel(lid){const e=S.ledger.find(x=>x.id===lid);if(!e)return;if(CU()&&!canAct('del'))return toast('🔒 مش مسموح لك تحذف');const P=PL[e.party];
+  confirmBox(`تحذف ${P.payT} بمبلغ ${fm(Math.abs(N(e.amt)))}؟ الرصيد والخزينة هيتعدلوا.`,async()=>{AUD.skip.add('ledger');try{await removeRec('ledger',lid);}finally{AUD.skip.delete('ledger');}try{audit('del',P.payT,`حذف ${P.payT} ${f(Math.abs(N(e.amt)))}`);}catch(x){}toast('🗑️ اتحذف');statement(e.party,e.pid);},'احذف');}
+// ===== 🔻 خصم البيع بالجنيه أو بالنسبة =====
+function sDiscIn(v){if(cart.dPct!=null){cart.dPct=N(v);cart.disc=0;}else{cart.disc=N(v);}refreshSum();}
+function sDiscT(b){if(cart.dPct!=null){cart.dPct=null;cart.disc=0;}else{cart.dPct=0;cart.disc=0;}b.textContent=cart.dPct!=null?'%':'ج';const e=$('#sDisc');if(e){e.value='';e.focus();}refreshSum();}
+// ===== 🎁 خصم الشريحة / خصم مكتسب من المورد على فترة =====
+let RB={};
+function rbForm(sid){const s=supp(sid);if(!s)return;if(CU()&&!canAct('edit'))return toast('🔒 مش مسموح');const d=new Date(),f1=today(new Date(d.getFullYear(),d.getMonth(),1));
+  RB={sid,from:f1,to:today(),mode:'p',v:0,how:'credit'};
+  modal(`🎁 خصم شريحة — ${esc(s.name)}`,`<div class="muted" style="margin-bottom:8px">اختار الفترة، والبرنامج يجمع فواتير المشتريات من المورد ده فيها ويحسب الخصم ويقسّمه على الفواتير. الخصم بيظهر في الأرباح كـ «خصم مكتسب».</div>
+  <div class="form"><div><label>من تاريخ</label><input type="date" class="inp" id="rbF" value="${RB.from}" oninput="RB.from=this.value;rbCalc()"></div><div><label>إلى تاريخ</label><input type="date" class="inp" id="rbT" value="${RB.to}" oninput="RB.to=this.value;rbCalc()"></div>
+  <div class="w2"><label>نوع الخصم</label><div class="seg2" id="rbM"><button type="button" class="on" onclick="RB.mode='p';rbSeg('rbM',this);rbCalc()">نسبة %</button><button type="button" onclick="RB.mode='v';rbSeg('rbM',this);rbCalc()">مبلغ نقدي يتقسم</button></div></div>
+  <div class="w2"><label id="rbVL">النسبة %</label><input class="inp big" id="rbV" inputmode="decimal" placeholder="0" oninput="RB.v=N(this.value);rbCalc()"></div>
+  <div class="w2"><label>الخصم ده</label><div class="seg2" id="rbH"><button type="button" class="on" onclick="RB.how='credit';rbSeg('rbH',this);rbCalc()">يتخصم من حساب المورد</button><button type="button" onclick="RB.how='cash';rbSeg('rbH',this);rbCalc()">استلمته نقدي (يدخل الخزينة)</button></div></div></div>
+  <div id="rbOut"></div>`,
+  `<button class="btn pri" id="rbS" onclick="rbSave()">💾 حفظ الخصم</button><button class="btn ghost" onclick="closeModal()">إلغاء</button>`,true);rbCalc();}
+function rbSeg(id,b){document.querySelectorAll('#'+id+' button').forEach(x=>x.classList.toggle('on',x===b));}
+function rbData(){const P=S.purchases.filter(p=>p.sid===RB.sid&&p.date>=RB.from&&p.date<=RB.to);const buy=P.filter(p=>!isPR(p)),ret=P.filter(p=>isPR(p));
+  const gross=r2(buy.reduce((a,p)=>a+N(p.total),0)),rt=r2(ret.reduce((a,p)=>a+N(p.total),0)),base=r2(gross-rt);
+  const amt=r2(RB.mode==='p'?Math.max(0,base)*Math.min(100,Math.max(0,N(RB.v)))/100:Math.max(0,N(RB.v)));
+  let acc=0;const sh=buy.map((p,i)=>{let a=gross>0?r2(amt*N(p.total)/gross):0;if(i===buy.length-1)a=r2(amt-acc);acc=r2(acc+a);return{p,a};});
+  return{buy,ret,gross,rt,base,amt,sh};}
+function rbCalc(){const L=$('#rbVL');if(L)L.textContent=RB.mode==='p'?'النسبة %':'المبلغ (هيتقسم على الفواتير حسب قيمتها)';const D=rbData(),o=$('#rbOut');if(!o)return;
+  if(!D.buy.length){o.innerHTML='<div class="empty" style="margin-top:10px">مفيش فواتير مشتريات من المورد ده في الفترة دي</div>';return;}
+  o.innerHTML=`<div class="rb-sum">مشتريات الفترة: <b style="color:#1d4f91">${fm(D.gross)}</b> (${D.buy.length} فاتورة)${D.rt?`<br>المرتجع: −${fm(D.rt)} · الصافي: <b style="color:#1d4f91">${fm(D.base)}</b>`:''}<br>الخصم: <b>${fm(D.amt)}</b>${RB.mode==='v'&&D.base>0&&D.amt?` <small class="muted">(يعادل ${f(r2(D.amt/D.base*100))}%)</small>`:''}<br><small>${RB.how==='credit'?'هيتخصم من حساب المورد · ':'هيدخل الخزينة · '}وهيظهر في الأرباح كخصم مكتسب</small></div>
+  <div class="tbl-wrap"><table class="rb-t"><thead><tr><th>فاتورة</th><th>التاريخ</th><th>قيمتها</th><th>نصيبها من الخصم</th></tr></thead><tbody>${D.sh.map(x=>`<tr><td>${esc(String(x.p.no))}</td><td>${esc(x.p.date)}</td><td class="n">${f(x.p.total)}</td><td class="n"><b>${f(x.a)}</b></td></tr>`).join('')}</tbody></table></div>`;}
+async function rbSave(){const D=rbData();if(!(D.amt>0))return toast('اكتب النسبة أو المبلغ');if(!D.buy.length)return toast('مفيش فواتير في الفترة دي');
+  const grp=uid(),lbl=RB.mode==='p'?f(N(RB.v))+'%':'مبلغ',per=RB.from+' → '+RB.to,now=new Date().toISOString();AUD.skip.add('ledger');
+  try{if(RB.how==='credit'){for(const x of D.sh){if(!(x.a>0))continue;await save('ledger',{id:uid(),grp,party:'s',pid:RB.sid,date:today(),created:now,type:'rebate',amt:-x.a,cash:0,rb:x.a,inv:x.p.id,note:`🎁 خصم شريحة ${lbl} على فاتورة ${x.p.no}`});}}
+   else await save('ledger',{id:uid(),grp,party:'s',pid:RB.sid,date:today(),created:now,type:'rebate',amt:0,cash:D.amt,rb:D.amt,note:`🎁 خصم شريحة ${lbl} نقدي (${per})`});}
+  finally{AUD.skip.delete('ledger');}
+  try{audit('add','الموردين',`خصم شريحة ${fm(D.amt)} — ${supp(RB.sid).name} (${per})`);}catch(e){}closeModal();toast(`✅ اتسجل خصم ${fm(D.amt)}`,4000);if(CUR==='supp')pgParty('s');}
+function rbDel(grp){const L=S.ledger.filter(e=>e.type==='rebate'&&(e.grp||e.id)===grp);if(!L.length)return;if(CU()&&!canAct('del'))return toast('🔒 مش مسموح لك تحذف');const tot=r2(L.reduce((s,e)=>s+N(e.rb),0)),e0=L[0];
+  confirmBox(`تلغي خصم الشريحة ده بالكامل؟ (${fm(tot)} على ${L.length} ${L.length>1?'فواتير':'فاتورة'}) — رصيد المورد والأرباح هيرجعوا زي ما كانوا.`,async()=>{AUD.skip.add('ledger');try{for(const e of L)await removeRec('ledger',e.id);}finally{AUD.skip.delete('ledger');}try{audit('del','الموردين','إلغاء خصم شريحة '+fm(tot));}catch(x){}toast('🗑️ اتلغى الخصم');statement(e0.party,e0.pid);},'إلغاء الخصم');}
 function stepLine(i,d){const l=cart.lines[i];l.qty=Math.max(0,N(l.qty)+d);if(!l.qty)cart.lines.splice(i,1);renderCart();}
 function delLine(i){const l=cart.lines[i];if(!l)return;confirmBox('هل إنت متأكد إنك عايز تحذف الصنف <b>'+esc(l.name)+'</b> من الفاتورة؟',()=>{closeModal();cart.lines.splice(i,1);renderCart();},'نعم، احذف');}
 function updLine(i,k,v){if(k==='price'&&priceLocked())return toast('🔒 مش مسموح لك تغيّر السعر');cart.lines[i][k]=N(v);const e=$('#lt'+i);if(e)e.textContent=f(N(cart.lines[i].qty)*N(cart.lines[i].price));lossUpd(i);refreshSum();}
@@ -2304,7 +2372,7 @@ function renderSum(){
   <div class="tabs" style="margin:10px 0 4px"><button class="${cart.ptype==='retail'?'on':''}" onclick="setPtype('retail')">قطاعي</button><button class="${cart.ptype==='whole'?'on':''}" onclick="setPtype('whole')">جملة</button></div>
   <div class="sumrow"><span>📅 التاريخ</span>${dtFld(cart.date,'cartDate(this.value)')}</div>
   <div class="sumrow"><span>الإجمالي (<span id="sCnt"></span> صنف)</span><b class="num" id="sTot"></b></div>
-  <div class="sumrow"><span>خصم</span><input inputmode="decimal" id="sDisc" value="${cart.disc||''}" placeholder="0" oninput="cart.disc=N(this.value);refreshSum()"></div>
+  <div class="sumrow"><span>خصم</span><span style="display:flex;gap:6px;align-items:center"><input inputmode="decimal" id="sDisc" value="${cart.dPct!=null?(cart.dPct||''):(cart.disc||'')}" placeholder="0" oninput="sDiscIn(this.value)"><button type="button" class="dtg" title="خصم بالجنيه أو بالنسبة %" onclick="sDiscT(this)">${cart.dPct!=null?'%':'ج'}</button></span></div><div id="sDiscI" class="pba tot" style="display:none"></div>
   <div class="net-box"><span>الصافي</span><span id="sNet"></span></div>
   ${sale?'<div class="sumrow"><span>طريقة الدفع</span><button type="button" id="sMode" class="pay-mode" onclick="sMode()"></button></div>':''}<div class="sumrow" id="sPaidRow"><span>${sale?'المدفوع':'المرتجع نقداً'}</span><input inputmode="decimal" id="sPaid" placeholder="0" value="${cart.paid??''}" oninput="cart.paid=this.value===''?(cart.kind==='sale'?0:null):N(this.value);refreshSum()" onfocus="this.select()"></div>
   <div class="sumrow"><span id="sRemL"></span><b class="num" id="sRem"></b></div>
@@ -2315,7 +2383,7 @@ function renderSum(){
 function sMode(){cart.paid=cart.paid==null?0:null;refreshSum();if(cart.paid!=null){const p=$('#sPaid');if(p){p.value='';p.focus();}}}
 function refreshSum(){setTimeout(draftSave,0);
   const t=totals(),p=$('#sPaid');if(!$('#sTot'))return;
-  $('#sCnt').textContent=cart.lines.length;$('#sTot').textContent=f(t.total);$('#sNet').textContent=fm(t.net);
+  $('#sCnt').textContent=cart.lines.length;$('#sTot').textContent=f(t.total);$('#sNet').textContent=fm(t.net);const di=$('#sDiscI');if(di){di.style.display=t.disc?'':'none';di.innerHTML=t.disc?`<span>قبل الخصم: <s>${fm(t.total)}</s></span><span>الخصم${cart.dPct!=null?' '+f(N(cart.dPct))+'%':''}: <b style="color:#c62828">−${fm(t.disc)}</b></span><span>بعد الخصم: <b>${fm(t.net)}</b></span>`:'';}
   const sm=$('#sMode'),cash=cart.paid==null;if(sm){sm.className='pay-mode '+(cash?'cash':'credit');sm.innerHTML=cash?'💵 نقدي':'🕒 آجل';const rw=$('#sPaidRow');if(rw)rw.style.display=cash?'none':'';}
   if(cash&&document.activeElement!==p)p.value=t.net;else if(sm&&!cash&&document.activeElement!==p)p.value=cart.paid?cart.paid:'';
   $('#sRemL').textContent=cart.kind==='sale'?(t.rem>=0?'الباقي على العميل (آجل)':'الباقي للعميل (فكّة)'):'يُخصم من حساب العميل';
@@ -2334,12 +2402,12 @@ function pickCustomer(cb=id=>{cart.cid=id;renderSum();},party='c'){
   const draw=()=>{const q=norm(val('pkQ'));$('#pkL').innerHTML=arr.filter(c=>!q||norm(c.name+' '+(c.phone||'')).includes(q)).slice(0,60).map(c=>`<button data-id="${c.id}"><span><b>${esc(c.name)}</b><br><small>${esc(c.phone||'')}</small></span><b class="${bal(party,c.id)>0?'neg':''}">${fm(bal(party,c.id))}</b></button>`).join('')||'<div class="empty">مفيش نتائج</div>';};
   $('#pkQ').oninput=draw;draw();$('#pkL').onclick=e=>{const b=e.target.closest('button');if(b){closeModal();cb(b.dataset.id);}};$('#pkCash').onclick=()=>{closeModal();cb(null);};
 }
-async function saveInvoice(print){if(lossAsk('saveInvoice('+(print?'true':'false')+')'))return;LOSS_OK=false;if(!cart.editId&&cart.lines.length){SHOWN_NO=nxtNo(cart.kind);await syFresh();}else SHOWN_NO=null;
+async function saveInvoice(print){if(lossAsk('saveInvoice('+(print?'true':'false')+')'))return;if(!cart.editId&&cart.lines.length){SHOWN_NO=nxtNo(cart.kind);await syFresh();}else SHOWN_NO=null;
   if(!cart.lines.length)return toast('الفاتورة فاضية');
   cart.lines=cart.lines.filter(l=>N(l.qty)>0);
   const t=totals(),sale=cart.kind==='sale',c=cust(cart.cid);
   if(!c&&t.rem>0.001)return toast(sale?'البيع الآجل محتاج تختار عميل':'لازم ترجّع المبلغ كله نقداً أو تختار العميل');
-  if(sale&&!S.set.allowNeg&&!cart.editId){const bad=cart.lines.find(l=>!l.x&&N(l.qty)>(multiWh()?whQty(item(l.iid),cart.wh):N(item(l.iid)?.qty)));if(bad)return toast('الرصيد مش كفاية: '+bad.name);}
+  if(sale&&!cart.editId){const ov=stkOver();if(ov.length){if(!S.set.allowNeg){LOSS_OK=false;return toast('الرصيد مش كفاية: '+ov[0].name);}if(stkAsk('saveInvoice('+(print?'true':'false')+')'))return;}}LOSS_OK=false;STK_OK=false;
   const paid=t.rem<0?t.net:t.paid; // الفكّة مش بتتسجل في الخزينة
   const old=cart.editId?S.invoices.find(x=>x.id===cart.editId):null;
   if(cart.editId&&!old)return toast('الفاتورة الأصلية مش موجودة');
@@ -2679,8 +2747,10 @@ function pcDate(v){pc.date=(!v||v===today())?null:v;try{draftSave();}catch(e){}d
 function newPC(k){return{kind:k==='ret'?'ret':'buy',wh:(S.set&&S.set.purWh)||'main',lines:[],sid:null,supInv:'',paid:null,date:null};}
 function pcSetKind(k){if(pc.kind===k)return;if(pc.editId)return toast('خلّص التعديل الأول');pc.kind=k;try{draftSave();}catch(e){}pgPurch();}
 const pcRet=()=>pc&&pc.kind==='ret';
-const lnNet=l=>r2(N(l.buy)*(1-Math.min(100,Math.max(0,N(l.disc)))/100));
-function pcTot(){const total=r2(pc.lines.reduce((s,l)=>s+N(l.qty)*lnNet(l),0));const paid=pc.paid==null?total:r2(pc.paid);return{total,paid,rem:r2(total-paid)};}
+const lnNet=l=>r2(N(l.buy)*(1-Math.min(100,Math.max(0,N(l.disc)))/100)*(1+Math.max(0,N(l.add))/100));
+const pcAddP=()=>Math.max(0,N(pc&&pc.addP));
+const lnHasBA=l=>N(l.disc)>0||N(l.add)>0;
+function pcTot(){const base=r2(pc.lines.reduce((s,l)=>s+N(l.qty)*lnNet(l),0)),pre=r2(pc.lines.reduce((s,l)=>s+N(l.qty)*N(l.buy),0)),addAmt=r2(base*pcAddP()/100),sub=r2(base+addAmt),dv=Math.max(0,N(pc.dV)),discAmt=r2(pc.dT==='p'?sub*Math.min(100,dv)/100:Math.min(sub,dv)),total=r2(sub-discAmt);const paid=pc.paid==null?total:r2(pc.paid);return{pre,base,addAmt,sub,discAmt,total,paid,rem:r2(total-paid)};}
 function pgPurch(tab){
   if(tab==='list')return pgPurchList();draftLoad();if(isDesk())return pgPurchDsk();document.body.classList.add('m-pur');
   view().innerHTML=`<div class="mode-band ${pcRet()?'pret':'pur'}">${pcRet()?'↩️ مرتجع مشتريات — رجوع بضاعة للمورد':'🚚 فاتورة مشتريات — شراء من مورد'}</div><div class="page-h"><h2>${pcRet()?'مرتجع مشتريات':'فاتورة مشتريات'}</h2><small>${pc.editId?'تعديل رقم '+pc.editNo:'رقم '+nxtNo(pcK())}</small><button class="btn sm ghost srch" onclick="invSearch('purch')">🔍 بحث بكود الفاتورة</button></div>
@@ -2693,17 +2763,18 @@ function pgPurch(tab){
 function pcDelLine(i){const l=pc.lines[i];if(!l)return;confirmBox('هل إنت متأكد إنك عايز تحذف الصنف <b>'+esc(l.name)+'</b> من فاتورة الشراء؟',()=>{closeModal();pc.lines.splice(i,1);try{draftSave();}catch(e){}drawPC();},'نعم، احذف');}
 function pcAdd(it){if($('#dkBar'))return pcAddQ(it,1,null);const e=pc.lines.find(l=>l.iid===it.id);if(e)e.qty=N(e.qty)+1;else pc.lines.unshift({iid:it.id,code:it.code,bar:itemBar(it),name:it.name,qty:1,buy:N(it.buy),disc:0,retail:N(it.retail),whole:N(it.whole)});drawPC();}
 function drawPC(){if($('#dkBar'))return drawPCDsk();
-  $('#pcBox').innerHTML=!pc.lines.length?'<div class="empty">🚚 ضيف الأصناف اللي اشتريتها</div>':`<div class="tbl-wrap"><table class="tbl resp compact pc-tbl"><thead><tr><th>باركود الصنف</th><th>اسم الصنف</th><th>الكمية</th><th>السعر</th><th>خصم %</th><th>الإجمالي</th></tr></thead><tbody>
+  $('#pcBox').innerHTML=!pc.lines.length?'<div class="empty">🚚 ضيف الأصناف اللي اشتريتها</div>':`<div class="tbl-wrap"><table class="tbl resp compact pc-tbl"><thead><tr><th>باركود الصنف</th><th>اسم الصنف</th><th>الكمية</th><th>السعر</th><th>خصم %</th><th>إضافة %</th><th>الإجمالي</th></tr></thead><tbody>
   ${pc.lines.map((l,i)=>{const bc=l.bar||itemBar(item(l.iid))||l.code;return`<tr><td data-label="الباركود"><span class="bc-cell"><span>${esc(bc)}</span><button type="button" class="cp-btn" title="نسخ الباركود" onclick="copyText(this.previousElementSibling.textContent)">📋</button></span>${item(l.iid)?.partNo?`<span class="pn-chip" title="نسخ رقم القطعة" onclick="copyText(this.querySelector('bdi').textContent)">PN <bdi dir="ltr">${esc(item(l.iid).partNo)}</bdi> 📋</span>`:''}</td>
   <td data-label="الصنف"><div class="cart-item-head"><span ${l.x?'':`data-lp="${l.iid}" data-lpk="p" title="ضغطة طويلة: بيانات الصنف"`}><b>${esc(l.name)}</b><br>${l.x?'<small class="xtag">➕ بند إضافي</small>':''}<small${l.x?' style="display:none"':''}>رصيد ${f(item(l.iid)?.qty)}${multiWh()&&pc.wh!=='main'?' · في '+esc(whName(pc.wh))+': '+f(whQty(item(l.iid),pc.wh)):''}</small>${avgOn()&&!l.x&&item(l.iid)&&!pcRet()?`<br><span class="ckey avg" id="pav${i}">ت بعد الشراء: ${f(avgMix(item(l.iid),N(l.qty),lnNet(l)))}</span>`:''}</span><button class="btn xs red" onclick="pcDelLine(${i})">✕</button></div></td>
   <td data-label="الكمية"><div class="qty"><input inputmode="decimal" value="${l.qty}" oninput="pcUpd(${i},'qty',this.value)" onfocus="this.select()"></div></td>
   <td data-label="السعر"><input class="cellinp" inputmode="decimal" value="${l.buy}" oninput="pcUpd(${i},'buy',this.value)" onfocus="this.select()"></td>
   <td data-label="خصم %"><input class="cellinp" inputmode="decimal" value="${N(l.disc)||''}" placeholder="0" oninput="pcUpd(${i},'disc',this.value)" onfocus="this.select()"></td>
-  <td data-label="الإجمالي" class="num"><b id="pt${i}">${f(N(l.qty)*lnNet(l))}</b></td></tr>`;}).join('')}</tbody></table></div>`;
+  <td data-label="إضافة %"><input class="cellinp addin" inputmode="decimal" value="${N(l.add)||''}" placeholder="0" oninput="pcUpd(${i},'add',this.value)" onfocus="this.select()"></td>
+  <td data-label="الإجمالي" class="num"><b id="pt${i}">${f(N(l.qty)*lnNet(l))}</b><div class="pba" id="pba${i}">${pcBA(l)}</div></td></tr>`;}).join('')}</tbody></table></div>`;
   const s=supp(pc.sid);
   $('#pcSum').innerHTML=`<button class="cust-btn" onclick="pickCustomer(id=>{pc.sid=id;drawPC()},'s')"><span>🏭 ${s?esc(s.name):'اختيار المورد'}</span><small>${s?'المستحق له: '+fm(bal('s',s.id)):''}</small></button>${whSel(pc.wh,"pc.wh=this.value;S.set.purWh=this.value;saveSet();drawPC()",'🏬 يدخل مخزن')}
   <div class="form" style="margin-top:10px;grid-template-columns:1fr 1fr"><div><label>رقم فاتورة المورد</label><input class="inp" value="${esc(pc.supInv)}" oninput="pc.supInv=this.value"></div><div><label>📅 التاريخ</label>${dtFld(pc.date,'pcDate(this.value)')}</div></div>
-  <div class="sumrow" style="margin-top:8px"><span>الإجمالي</span><b class="num" id="pcT"></b></div><div class="sumrow"><span>طريقة الدفع</span><button type="button" id="pcMode" class="pay-mode" onclick="pcMode()"></button></div><div class="sumrow" id="pcPRow"><span>${pcRet()?'المسترد من المورد':'المدفوع للمورد'}</span><input inputmode="decimal" id="pcP" placeholder="0" oninput="pc.paid=N(this.value);pcRefresh()" onfocus="this.select()"></div>
+  <div class="sumrow" style="margin-top:8px"><span>➕ نسبة إضافة على الفاتورة كلها %</span><input class="addin" inputmode="decimal" id="pcAP" value="${pcAddP()||''}" placeholder="0" oninput="pc.addP=N(this.value);pcRefresh()" onfocus="this.select()" style="width:90px;text-align:center"></div><div class="sumrow"><span>🔻 خصم على الفاتورة كلها</span><span style="display:flex;gap:6px;align-items:center"><input inputmode="decimal" id="pcDV" value="${N(pc.dV)||''}" placeholder="0" oninput="pc.dV=N(this.value);pcRefresh()" onfocus="this.select()" style="width:90px;text-align:center"><button type="button" class="dtg" onclick="pc.dT=pc.dT==='p'?'v':'p';const e=$('#pcDV');if(e){e.value='';pc.dV=0;}this.textContent=pc.dT==='p'?'%':'ج';pcRefresh()">${pc.dT==='p'?'%':'ج'}</button></span></div><div id="pcBAT"></div><div class="sumrow"><span>الإجمالي</span><b class="num" id="pcT"></b></div><div class="sumrow"><span>طريقة الدفع</span><button type="button" id="pcMode" class="pay-mode" onclick="pcMode()"></button></div><div class="sumrow" id="pcPRow"><span>${pcRet()?'المسترد من المورد':'المدفوع للمورد'}</span><input inputmode="decimal" id="pcP" placeholder="0" oninput="pc.paid=N(this.value);pcRefresh()" onfocus="this.select()"></div>
   <div class="net-box"><span>${pcRet()?'يتخصم من حساب المورد':'المتبقي للمورد'}</span><span id="pcR"></span></div>
   <label style="display:${pcRet()?'none':'block'};margin:6px 0 10px"><input type="checkbox" class="chk" id="pcLbl" ${pcRet()?'':'checked'}> اطبع باركود للأصناف دي بعد الحفظ</label>
   <div class="pos-actions">${pcRet()?'':'<button class="btn navy full" onclick="pcLabels()">🏷️ طباعة الباركود</button>'}<button class="btn ${pcRet()?'red':'green'} full" onclick="savePurch()">${pcRet()?'💾 حفظ المرتجع وخصمه من المخزن':'💾 حفظ وإضافة للمخزن'}</button><button class="btn ghost full" onclick="pc=newPC(pc.kind);drawPC()">مسح</button></div>${histBox('s',pc.sid)}`;
@@ -2711,9 +2782,10 @@ function drawPC(){if($('#dkBar'))return drawPCDsk();
 }
 function pcLabelList(lines,sup){const w=S.set.labelPriceType==='whole';return lines.filter(l=>N(l.qty)>0&&!l.x&&item(l.iid)).map(l=>({id:l.iid,n:Math.max(1,Math.round(N(l.qty))),price:w&&N(l.whole)?N(l.whole):N(l.retail),sup:sup||''}));}
 function pcLabels(){if(!pc.lines.length)return toast('ضيف أصناف للفاتورة الأول');labelList=pcLabelList(pc.lines,supp(pc.sid)?.name);labelFrom='purch';location.hash='labels';}
-function pcUpd(i,k,v){pc.lines[i][k]=N(v);const e=$('#pt'+i);if(e)e.textContent=f(N(pc.lines[i].qty)*lnNet(pc.lines[i]));pcRefresh();}
+function pcUpd(i,k,v){const l=pc.lines[i];l[k]=N(v);const e=$('#pt'+i);if(e)e.textContent=f(N(l.qty)*lnNet(l));const ba=$('#pba'+i);if(ba)ba.innerHTML=pcBA(l);pcRefresh();}
+function pcBA(l){if(!lnHasBA(l))return '';return `<span>قبل: ${f(N(l.buy))} × ${f(l.qty)} = <s>${f(N(l.qty)*N(l.buy))}</s></span><span>بعد: <b>${f(lnNet(l))}</b> × ${f(l.qty)} = <b>${f(N(l.qty)*lnNet(l))}</b></span>`;}
 function pcMode(){pc.paid=pc.paid==null?0:null;pcRefresh();if(pc.paid!=null){const p=$('#pcP');if(p){p.value='';p.focus();}}}
-function pcRefresh(){setTimeout(draftSave,0);const t=pcTot(),p=$('#pcP');if(!p)return;$('#pcT').textContent=fm(t.total);const cash=pc.paid==null,b=$('#pcMode'),row=$('#pcPRow');
+function pcRefresh(){setTimeout(draftSave,0);const t=pcTot(),p=$('#pcP');if(!p)return;$('#pcT').textContent=fm(t.total);const bt=$('#pcBAT');if(bt)bt.innerHTML=(t.pre!==t.total)?`<div class="pba tot"><span>قبل الخصم والإضافة: <s>${fm(t.pre)}</s></span>${t.base!==t.pre?`<span>بعد خصم/إضافة الأصناف: <b>${fm(t.base)}</b></span>`:''}${t.addAmt?`<span>إضافة ${f(pcAddP())}% على الفاتورة: <b>+${fm(t.addAmt)}</b></span>`:''}${t.discAmt?`<span>خصم ${pc.dT==='p'?f(N(pc.dV))+'% ':''}على الفاتورة: <b style="color:#c62828">−${fm(t.discAmt)}</b></span>`:''}</div>`:'';const cash=pc.paid==null,b=$('#pcMode'),row=$('#pcPRow');
   if(b){b.className='pay-mode '+(cash?'cash':'credit');b.innerHTML=cash?'💵 نقدي':'🕒 آجل';}if(row)row.style.display=cash?'none':'';
   if(!cash&&document.activeElement!==p)p.value=pc.paid?pc.paid:'';$('#pcR').textContent=fm(t.rem);}
 async function savePurch(){const RET=pcRet(),PK=RET?'pret':'pur',SG=RET?-1:1;if(!pc.editId&&pc.lines.length){SHOWN_NO=nxtNo(PK);await syFresh();}else SHOWN_NO=null;
@@ -2723,7 +2795,7 @@ async function savePurch(){const RET=pcRet(),PK=RET?'pret':'pur',SG=RET?-1:1;if(
   if(pc.editId&&!old)return toast('الفاتورة الأصلية مش موجودة');
   AUD.skip.add('items');AUD.skip.add('ledger');
   if(old){for(const l of old.lines){const it=item(l.iid);if(it){it.qty=r2(N(it.qty)-pSg(old)*N(l.qty));await save('items',it);}}for(const e of S.ledger.filter(e=>e.ref===old.id))await removeRec('ledger',e.id);}
-  const p={id:old?old.id:uid(),...(RET?{kind:'return'}:{}),wh:pc.wh||'main',no:old?old.no:takeNo(PK,SHOWN_NO),user:old?.user||curName(),date:pc.date||today(),time:old?old.time:nowT(),created:old?old.created:new Date().toISOString(),edited:old?today()+' '+nowT():undefined,sid:s?.id||null,sname:s?.name||'',supInv:pc.supInv,lines:pc.lines.map(l=>({...l,qty:N(l.qty),listBuy:N(l.buy),disc:N(l.disc),buy:lnNet(l)})).filter(l=>l.qty>0),total:t.total,paid:t.paid,rem:t.rem};
+  const p={id:old?old.id:uid(),...(RET?{kind:'return'}:{}),wh:pc.wh||'main',no:old?old.no:takeNo(PK,SHOWN_NO),user:old?.user||curName(),date:pc.date||today(),time:old?old.time:nowT(),created:old?old.created:new Date().toISOString(),edited:old?today()+' '+nowT():undefined,sid:s?.id||null,sname:s?.name||'',supInv:pc.supInv,lines:pc.lines.map(l=>({...l,qty:N(l.qty),listBuy:N(l.buy),disc:N(l.disc),add:N(l.add),buy:r2(lnNet(l)*(t.base>0?t.total/t.base:1))})).filter(l=>l.qty>0),addP:pcAddP(),dT:pc.dT||'v',dV:N(pc.dV),discAmt:t.discAmt,pre:t.pre,base:t.base,addAmt:t.addAmt,total:t.total,paid:t.paid,rem:t.rem};
   const PRE=new Map(p.lines.map(l=>{const it=item(l.iid);return[l.iid,it?{buy:N(it.buy),retail:N(it.retail),whole:N(it.whole)}:{}];}));
   for(const l of p.lines){const it=item(l.iid);if(it){if(!RET&&N(l.qty)>0)it.avg=avgMix(it,N(l.qty),N(l.buy));it.qty=r2(N(it.qty)+SG*l.qty);if(!RET){if(l.buy)it.buy=l.buy;if(l.retail)it.retail=l.retail;if(l.whole)it.whole=l.whole;}await save('items',it);}}
   if(s&&p.rem)await save('ledger',{id:uid(),party:'s',pid:s.id,date:p.date,created:p.created,type:RET?'return':'purchase',ref:p.id,refNo:p.no,amt:SG*p.rem,note:(RET?'مرتجع مشتريات ':'فاتورة مشتريات ')+p.no});
@@ -2742,13 +2814,13 @@ function pgPurchList(){
 function purchView(id){
   const p=S.purchases.find(x=>x.id===id);
   modal((isPR(p)?'↩️ مرتجع مشتريات رقم ':'فاتورة مشتريات رقم ')+p.no,`<div class="kv"><span>المورد</span><b>${esc(p.sname||'نقدي')}</b></div><div class="kv"><span>التاريخ</span><b>${p.date}</b></div>
-  <table class="tbl" style="margin:10px 0"><thead><tr><th>الباركود</th><th>الصنف</th><th>الكمية</th><th>السعر</th><th>خصم %</th><th>الإجمالي</th></tr></thead><tbody>${p.lines.map(l=>{const bc=l.bar||itemBar(item(l.iid))||l.code||'';return`<tr><td><span class="bc-cell"><span>${esc(bc)}</span>${bc?`<button type="button" class="cp-btn" onclick="copyText(this.previousElementSibling.textContent)">📋</button>`:''}</span></td><td>${esc(l.name)}</td><td class="num">${f(l.qty)}</td><td class="num">${f(l.listBuy??l.buy)}</td><td class="num">${N(l.disc)?f(l.disc)+'%':''}</td><td class="num">${f(l.qty*l.buy)}</td></tr>`;}).join('')}</tbody></table>
-  <div class="kv"><span>الإجمالي</span><b>${fm(p.total)}</b></div><div class="kv"><span>${isPR(p)?'المسترد نقداً':'المدفوع'}</span><b>${fm(p.paid)}</b></div><div class="kv"><span>${isPR(p)?'اتخصم من الحساب':'المتبقي'}</span><b>${fm(p.rem)}</b></div>`,
+  <table class="tbl" style="margin:10px 0"><thead><tr><th>الباركود</th><th>الصنف</th><th>الكمية</th><th>السعر قبل</th><th>خصم %</th><th>إضافة %</th><th>السعر بعد</th><th>إجمالي قبل</th><th>إجمالي بعد</th></tr></thead><tbody>${p.lines.map(l=>{const bc=l.bar||itemBar(item(l.iid))||l.code||'';const lb=N(l.listBuy??l.buy);return`<tr><td><span class="bc-cell"><span>${esc(bc)}</span>${bc?`<button type="button" class="cp-btn" onclick="copyText(this.previousElementSibling.textContent)">📋</button>`:''}</span></td><td>${esc(l.name)}</td><td class="num">${f(l.qty)}</td><td class="num">${f(lb)}</td><td class="num">${N(l.disc)?f(l.disc)+'%':''}</td><td class="num">${N(l.add)?f(l.add)+'%':''}</td><td class="num"><b>${f(l.buy)}</b></td><td class="num">${f(l.qty*lb)}</td><td class="num"><b>${f(l.qty*l.buy)}</b></td></tr>`;}).join('')}</tbody></table>
+  ${N(p.addP)?`<div class="kv"><span>قبل الإضافة على الفاتورة</span><b>${fm(p.base)}</b></div><div class="kv"><span>➕ إضافة ${f(p.addP)}% على الفاتورة</span><b>${fm(p.addAmt)}</b></div>`:''}${N(p.discAmt)?`<div class="kv"><span>🔻 خصم ${p.dT==='p'?f(p.dV)+'% ':''}على الفاتورة</span><b style="color:#c62828">−${fm(p.discAmt)}</b></div>`:''}${N(p.pre)&&N(p.pre)!==N(p.total)?`<div class="kv"><span>الإجمالي قبل الخصم والإضافة</span><b>${fm(p.pre)}</b></div>`:''}<div class="kv"><span>الإجمالي</span><b>${fm(p.total)}</b></div><div class="kv"><span>${isPR(p)?'المسترد نقداً':'المدفوع'}</span><b>${fm(p.paid)}</b></div><div class="kv"><span>${isPR(p)?'اتخصم من الحساب':'المتبقي'}</span><b>${fm(p.rem)}</b></div>`,
   `<button class="btn navy" onclick="printInvoice(S.purchases.find(x=>x.id==='${id}'),'a4',true)">📄 طباعة</button><button class="btn blue" onclick="viewPDF(S.purchases.find(x=>x.id==='${id}'),true)">👁️ فتح PDF</button><button class="btn teal" onclick="sharePDFOnly(S.purchases.find(x=>x.id==='${id}'),true)">📤 مشاركة PDF</button><button class="btn ghost" onclick="downloadPDF(S.purchases.find(x=>x.id==='${id}'),true)">⬇️ تنزيل</button>
   <button class="btn ghost" onclick="{const p=S.purchases.find(x=>x.id==='${id}');labelList=pcLabelList(p.lines,p.sname||supp(p.sid)?.name);}labelFrom='';closeModal();location.hash='labels'">🏷️ باركود</button><button class="btn ghost" onclick="editPurch('${id}')">✏️ تعديل</button><button class="btn red" onclick="delPurch('${id}')">🗑️ حذف</button>`,true);
 }
 function editPurch(id){if(!canAct('edit'))return toast('🔒 مش مسموح لك تعدّل الفواتير');const p=S.purchases.find(x=>x.id===id);if(!p)return;
-  pc={kind:isPR(p)?'ret':'buy',lines:p.lines.map(l=>({...l,buy:l.listBuy!=null?N(l.listBuy):N(l.buy),disc:N(l.disc)})),sid:p.sid,supInv:p.supInv||'',paid:N(p.rem)?N(p.paid):null,date:p.date,wh:p.wh||'main',editId:p.id,editNo:p.no};closeModal();if(CUR==='purch')pgPurch();else location.hash='purch';}
+  pc={kind:isPR(p)?'ret':'buy',addP:N(p.addP),dT:p.dT||'v',dV:N(p.dV),lines:p.lines.map(l=>({...l,buy:l.listBuy!=null?N(l.listBuy):N(l.buy),disc:N(l.disc),add:N(l.add)})),sid:p.sid,supInv:p.supInv||'',paid:N(p.rem)?N(p.paid):null,date:p.date,wh:p.wh||'main',editId:p.id,editNo:p.no};closeModal();if(CUR==='purch')pgPurch();else location.hash='purch';}
 function delPurch(id){if(!canAct('del'))return toast('🔒 مش مسموح لك تحذف الفواتير');const p=S.purchases.find(x=>x.id===id);confirmBox(isPR(p)?`حذف مرتجع المشتريات ${p.no}؟ الكميات هترجع للمخزن تاني.`:`حذف فاتورة المشتريات ${p.no}؟ الكميات هتتخصم من المخزن تاني.`,async()=>{
   AUD.skip.add('items');AUD.skip.add('ledger');for(const l of p.lines){const it=item(l.iid);if(it){it.qty=r2(N(it.qty)-pSg(p)*l.qty);await save('items',it);}}for(const e of S.ledger.filter(e=>e.ref===id))await removeRec('ledger',e.id);AUD.skip.clear();await removeRec('purchases',id);toast('تم الحذف');pgPurchList();},'حذف');}
 
@@ -2845,7 +2917,7 @@ function pgParty(party){
     const l=arr.map(c=>({c,b:bal(party,c.id)})).filter(x=>(!q||norm(x.c.name+' '+(x.c.phone||'')).includes(q))&&(!fl||x.b>0)).sort((a,b)=>b.b-a.b);
     $('#ptList').innerHTML=`<table class="tbl resp"><thead><tr><th>الاسم</th><th>الموبايل</th><th>العنوان</th><th>الرصيد</th><th></th></tr></thead><tbody>${l.map(({c,b})=>`<tr data-id="${c.id}"><td data-label="الاسم"><b>${esc(c.name)}</b></td><td data-label="الموبايل" class="num">${esc(c.phone||'')}${c.phone2?'<br><small>'+esc(c.phone2)+'</small>':''}</td><td data-label="العنوان">${esc(c.addr||'')}</td>
     <td data-label="الرصيد" class="num ${b>0?'neg':b<0?'pos':''}"><b>${fm(Math.abs(b))}</b> <small>${b>0?P.pos:b<0?(party==='c'?'له':'علينا ليه رصيد دائن'):''}</small></td>
-    <td data-label="" onclick="event.stopPropagation()"><div class="row-acts"><button class="btn sm ghost" onclick="statement('${party}','${c.id}')">📄 كشف حساب</button><button class="btn sm ${party==='c'?'green':'blue'}" onclick="payForm('${party}','${c.id}')">${P.pay}</button>${party==='c'?`<button class="btn sm wa-btn" onclick="waRemind('${c.id}')" title="تنبيه بالحساب على الواتساب">🔔 تنبيه</button>`:''}</div></td></tr>`).join('')||`<tr><td colspan="5" class="empty">مفيش ${P.t}</td></tr>`}</tbody></table>`;
+    <td data-label="" onclick="event.stopPropagation()"><div class="row-acts"><button class="btn sm ghost" onclick="statement('${party}','${c.id}')">📄 كشف حساب</button><button class="btn sm ${party==='c'?'green':'blue'}" onclick="payForm('${party}','${c.id}')">${P.pay}</button>${party==='c'?`<button class="btn sm wa-btn" onclick="waRemind('${c.id}')" title="تنبيه بالحساب على الواتساب">🔔 تنبيه</button>`:`<button class="btn sm ghost" onclick="rbForm('${c.id}')" title="خصم شريحة / خصم مكتسب من المورد على فترة">🎁 خصم شريحة</button>`}</div></td></tr>`).join('')||`<tr><td colspan="5" class="empty">مفيش ${P.t}</td></tr>`}</tbody></table>`;
     $('#ptList tbody').onclick=e=>{const tr=e.target.closest('tr[data-id]');if(tr)partyForm(party,tr.dataset.id);};};
   $('#ptQ').oninput=draw;$('#ptF').oninput=draw;draw();
 }
@@ -2875,7 +2947,7 @@ function stmtRows(party,id){
   const iv=party==='c'?S.invoices.filter(i=>i.cid===id).map(i=>({date:i.date,created:i.created||'',note:(i.kind==='sale'?'فاتورة بيع ':'مرتجع ')+i.no,dr:i.kind==='sale'?N(i.net):N(i.paid),cr:i.kind==='sale'?N(i.paid):N(i.net),ref:i.id,rk:'i'}))
     :S.purchases.filter(p=>p.sid===id).map(p=>isPR(p)?({date:p.date,created:p.created||'',note:'مرتجع مشتريات '+p.no,dr:N(p.paid),cr:N(p.total),ref:p.id,rk:'p'}):({date:p.date,created:p.created||'',note:'فاتورة مشتريات '+p.no+(p.supInv?' (فاتورة المورد '+p.supInv+')':''),dr:N(p.total),cr:N(p.paid),ref:p.id,rk:'p'}));
   const refs=new Set(iv.map(x=>x.ref));
-  const lg=S.ledger.filter(e=>e.party===party&&e.pid===id&&!(e.ref&&refs.has(e.ref))).map(e=>({date:e.date,created:e.created||'',note:e.note||TYPE_AR[e.type]||'',dr:N(e.amt)>0?N(e.amt):0,cr:N(e.amt)<0?-N(e.amt):0}));
+  const lg=S.ledger.filter(e=>e.party===party&&e.pid===id&&!(e.ref&&refs.has(e.ref))).map(e=>({date:e.date,created:e.created||'',note:e.note||TYPE_AR[e.type]||'',dr:N(e.amt)>0?N(e.amt):0,cr:N(e.amt)<0?-N(e.amt):0,lid:(e.type==='pay'||e.type==='rebate')?e.id:''})).filter(x=>x.dr||x.cr);
   const all=[...iv,...lg].sort((a,b)=>(a.date+a.created).localeCompare(b.date+b.created));let run=0;
   return all.map(e=>{run=r2(run+e.dr-e.cr);return{...e,run};});
 }
@@ -2886,10 +2958,10 @@ function stmtToggle(tr,rk,ref){const nx=tr.nextElementSibling;if(nx&&nx.classLis
    <table class="tbl"><thead><tr><th>الصنف</th><th class="num">الكمية</th><th class="num">السعر</th><th class="num">الإجمالي</th></tr></thead><tbody>${o.lines.map(l=>`<tr><td>${esc(l.name)}<br><small class="muted">${esc(l.code||'')}</small></td><td class="num">${f(l.qty)}</td><td class="num">${f(pr(l))}</td><td class="num"><b>${f(N(l.qty)*N(pr(l)))}</b></td></tr>`).join('')}</tbody></table>
    <div class="an-it"><span>الصافي <b>${fm(rk==='p'?o.total:o.net)}</b></span><span>المدفوع <b>${fm(o.paid)}</b></span><span>المتبقي <b class="${N(o.rem)>0?'neg':''}">${fm(o.rem)}</b></span></div>
    <div class="row-acts" style="margin-top:6px"><button class="btn sm ghost" onclick="${rk==='p'?`purchView('${o.id}')`:`invView('${o.id}')`}">📄 افتح الفاتورة كاملة</button>${rk==='p'?'':`<button class="btn sm ghost" onclick="printInvoice(S.invoices.find(x=>x.id==='${o.id}'),'80')">🖨️ طباعة</button>`}</div></div></td>`;tr.after(d);}
-const TYPE_AR={adj:'تسوية رصيد',open:'رصيد أول المدة',sale:'فاتورة بيع',return:'مرتجع',purchase:'مشتريات',pay:'دفعة'};
+const TYPE_AR={adj:'تسوية رصيد',open:'رصيد أول المدة',sale:'فاتورة بيع',return:'مرتجع',purchase:'مشتريات',pay:'دفعة',rebate:'خصم مكتسب'};
 function statement(party,id){
   const P=PL[party],c=S[P.store].find(x=>x.id===id),rows=stmtRows(party,id),b=bal(party,id);
-  const tbl=`<table class="tbl"><thead><tr><th>التاريخ</th><th>البيان</th><th>${party==='c'?'مدين (عليه)':'دائن (له)'}</th><th>${party==='c'?'دائن (دفع)':'مدين (دفعنا)'}</th><th>الرصيد</th></tr></thead><tbody>${[...rows].reverse().map(e=>`<tr class="${e.ref?'st-row':''}" ${e.ref?`onclick="stmtToggle(this,'${e.rk}','${e.ref}')" title="دوس عشان تشوف الفاتورة"`:''}><td>${e.date}</td><td>${e.ref?'🧾 ':''}${esc(e.note)}</td><td class="num">${e.dr?f(e.dr):''}</td><td class="num">${e.cr?f(e.cr):''}</td><td class="num"><b>${f(e.run)}</b></td></tr>`).join('')||'<tr><td colspan="5" class="empty">مفيش حركات</td></tr>'}</tbody></table>`;
+  const tbl=`<table class="tbl"><thead><tr><th>التاريخ</th><th>البيان</th><th>${party==='c'?'مدين (عليه)':'دائن (له)'}</th><th>${party==='c'?'دائن (دفع)':'مدين (دفعنا)'}</th><th>الرصيد</th></tr></thead><tbody>${[...rows].reverse().map(e=>`<tr class="${e.ref||e.lid?'st-row':''}" ${e.ref?`onclick="stmtToggle(this,'${e.rk}','${e.ref}')" title="دوس عشان تشوف الفاتورة"`:e.lid?`onclick="payEdit('${e.lid}')" title="دوس عشان تعدّل أو تحذف"`:''}><td>${e.date}</td><td>${e.ref?'🧾 ':''}${esc(e.note)}${e.lid?' <span class="st-ed">✏️ تعديل</span>':''}</td><td class="num">${e.dr?f(e.dr):''}</td><td class="num">${e.cr?f(e.cr):''}</td><td class="num"><b>${f(e.run)}</b></td></tr>`).join('')||'<tr><td colspan="5" class="empty">مفيش حركات</td></tr>'}</tbody></table>`;
   window._stmt={party,id};
   modal(`📄 كشف حساب — ${esc(c.name)}`,`<div class="kv"><span>الرصيد الحالي</span><b class="${b>0?'neg':''}" style="font-size:18px">${fm(b)} ${b>0?P.pos:''}</b></div><div class="tbl-wrap" style="margin-top:10px">${tbl}</div>`,
   `<button class="btn navy" onclick="printStatement()">🖨️ طباعة</button><button class="btn green" onclick="waStatement()">💬 واتساب</button><button class="btn pri" onclick="payForm('${party}','${id}')">${P.pay}</button><button class="btn ghost" onclick="closeModal()">إغلاق</button>`,true);
@@ -2936,7 +3008,7 @@ let CLW='';const clWhs=()=>WHS().filter(w=>w&&w.id);
 const clProf=a=>a.reduce((s,i)=>s+N(i.net)-i.lines.reduce((x,l)=>x+N(l.qty)*N(l.buy),0),0);
 function closeData(d,wh){const inW=x=>!wh||(x.wh||'main')===wh,inD=x=>x.date===d&&inW(x),S2=S.invoices.filter(i=>inD(i)&&i.kind==='sale'),R2=S.invoices.filter(i=>inD(i)&&i.kind==='return'),P2=S.purchases.filter(inD);
   const sm=(a,fn)=>r2(a.reduce((s,x)=>s+N(fn(x)),0)),cr=S2.filter(i=>N(i.rem)>0.005),ca=S2.filter(i=>N(i.rem)<=0.005);
-  const L=S.ledger.filter(e=>inD(e)&&e.type==='pay'),E=S.expenses.filter(inD);
+  const L=S.ledger.filter(e=>inD(e)&&e.type==='pay'),E=S.expenses.filter(inD),RB=S.ledger.filter(e=>inD(e)&&e.type==='rebate');
   const prev=new Date(d);prev.setDate(prev.getDate()-1);
   const o={n:S2.length,nr:R2.length,np:P2.length,
     gross:sm(S2,i=>i.total),disc:sm(S2,i=>i.disc),net:sm(S2,i=>i.net),cash:sm(ca,i=>i.net),credit:sm(cr,i=>i.net),creditPaid:sm(cr,i=>i.paid),creditRem:sm(cr,i=>i.rem),
@@ -2944,7 +3016,7 @@ function closeData(d,wh){const inW=x=>!wh||(x.wh||'main')===wh,inD=x=>x.date===d
     coll:sm(L.filter(e=>e.party==='c'),e=>e.cash),supPay:sm(L.filter(e=>e.party==='s'),e=>-N(e.cash)),pur:sm(P2,p=>pSg(p)*p.total),purPaid:sm(P2,p=>pSg(p)*p.paid),
     profit:r2(clProf(S2)-clProf(R2)),wh:wh||'',
     open:cashBalance('',today(prev)),day:cashBalance(d,d),close:cashBalance('',d)};
-  o.netSales=r2(o.net-o.ret);o.netProfit=r2(o.profit-o.exp);
+  o.rb=r2(RB.reduce((s,e)=>s+N(e.rb),0));o.netSales=r2(o.net-o.ret);o.netProfit=r2(o.profit-o.exp+o.rb);
   if(!wh){const all=S.invoices.filter(i=>i.date===d),ap=S.purchases.filter(x=>x.date===d);
     o.byWh=clWhs().map(w=>{const k=x=>(x.wh||'main')===w.id,s1=all.filter(i=>k(i)&&i.kind==='sale'),r1=all.filter(i=>k(i)&&i.kind==='return'),p1=ap.filter(k);
       return{id:w.id,name:w.name,n:s1.length,nr:r1.length,net:r2(s1.reduce((a,i)=>a+N(i.net),0)-r1.reduce((a,i)=>a+N(i.net),0)),profit:r2(clProf(s1)-clProf(r1)),pur:r2(p1.reduce((a,x)=>a+pSg(x)*N(x.total),0))};});}
@@ -2957,7 +3029,7 @@ function closeRows(o){const c=canAct('cost'),W=!!o.wh;if(W)return[
   ['إجمالي المبيعات','(قبل الخصم)',o.gross,'#0f2a4d'],['مبيعات نقدية','',o.cash],['مبيعات آجلة','',o.credit],['المحصل منها أثناء البيع','↳',o.creditPaid,'',1],['الباقي آجل على العملاء','↳',o.creditRem,'#c62828',1],
   ['إجمالي الخصومات','',o.disc,'#c62828'],['قيمة المرتجعات',o.nr?`(${o.nr} مرتجع)`:'',o.ret,'#c62828'],['المرتجع نقداً من الخزينة','↳',o.retCash,'',1],
   ['إجمالي المصروفات','',o.exp,'#c62828'],['إجمالي الإيداعات','',o.dep,'#1e9e57'],['إجمالي التحصيل من العملاء','',o.coll,'#1e9e57'],['سداد موردين','',o.supPay,'#c62828'],
-  ['مشتريات اليوم',o.np?`(${o.np} فاتورة)`:'',o.pur],['المدفوع في المشتريات','↳',o.purPaid,'',1],...(c?[['💰 مجمل ربح اليوم','(المبيعات − تكلفة البضاعة)',o.profit,'#c96a0a'],['💵 صافي الربح بعد المصروفات','',o.netProfit,o.netProfit<0?'#c62828':'#1e9e57']]:[])];}
+  ['مشتريات اليوم',o.np?`(${o.np} فاتورة)`:'',o.pur],['المدفوع في المشتريات','↳',o.purPaid,'',1],...(c?[['💰 مجمل ربح اليوم','(المبيعات − تكلفة البضاعة)',o.profit,'#c96a0a'],...(o.rb?[['🎁 خصم مكتسب من الموردين','',o.rb,'#1e9e57']]:[]),['💵 صافي الربح بعد المصروفات','',o.netProfit,o.netProfit<0?'#c62828':'#1e9e57']]:[])];}
 function closeWhHTML(o){if(o.wh||!o.byWh||o.byWh.length<2)return'';const c=canAct('cost');
   return`<div class="cl-wh"><div class="cl-wh-t">📍 التقفيل حسب المكان</div><table class="cl-tbl cl-wt"><thead><tr><th>المكان</th><th>الفواتير</th><th>صافي المبيعات</th>${c?'<th>الربح</th>':''}<th>المشتريات</th></tr></thead><tbody>${o.byWh.map(w=>`<tr onclick="CLW='${w.id}';pgClose(CLD)" style="cursor:pointer"><td><b>${esc(w.name)}</b></td><td>${w.n}${w.nr?` <small>(+${w.nr} مرتجع)</small>`:''}</td><td class="v">${fm(w.net)}</td>${c?`<td class="v" style="color:#c96a0a">${fm(w.profit)}</td>`:''}<td class="v">${fm(w.pur)}</td></tr>`).join('')}</tbody></table><small class="muted">دوس على أي مكان تشوف تقفيله بالتفصيل</small></div>`;}
 function pgClose(arg){const d=/^\d{4}-\d\d-\d\d$/.test(arg||'')?arg:(CLD||today());CLD=d;const WS=clWhs();if(CLW&&!WS.some(w=>w.id===CLW))CLW='';const o=closeData(d,CLW),R=closeRows(o);
@@ -3002,9 +3074,10 @@ const REP={
   sales(){const l=invInRange(),sales=l.filter(i=>i.kind==='sale'),ret=l.filter(i=>i.kind==='return');
     const sv=sales.reduce((s,i)=>s+i.net,0),rv=ret.reduce((s,i)=>s+i.net,0),pr=l.reduce((s,i)=>s+invProfit(i),0);
     const exp=S.expenses.filter(e=>e.type==='out'&&e.date>=repR.from&&e.date<=repR.to).reduce((s,e)=>s+N(e.amt),0);
+    const rbv=S.ledger.filter(e=>e.type==='rebate'&&e.date>=repR.from&&e.date<=repR.to).reduce((s,e)=>s+N(e.rb),0);
     const days={};l.forEach(i=>{const d=days[i.date]||(days[i.date]={s:0,p:0,n:0});d.s+=i.kind==='sale'?i.net:-i.net;d.p+=invProfit(i);if(i.kind==='sale')d.n++;});
     const dk=Object.keys(days).sort().reverse(),mx=Math.max(1,...dk.map(k=>days[k].s));
-    $('#repBody').innerHTML=`<div class="stats">${[['#1f56b3','💰','المبيعات',fm(sv)],['#f28c28','↩️','المرتجعات',fm(rv)],['#2e9e5b','📈','مجمل الربح',fm(pr)],['#d64545','🧾','المصروفات',fm(exp)],['#0f2a4d','✅','صافي الربح',fm(pr-exp)],['#7a4fd0','🧮','عدد الفواتير',sales.length]].map(([c,i,lb,v])=>`<div class="stat"><div class="b" style="background:${c}">${i}</div><div><div class="v">${v}</div><div class="l">${lb}</div></div></div>`).join('')}</div>
+    $('#repBody').innerHTML=`<div class="stats">${[['#1f56b3','💰','المبيعات',fm(sv)],['#f28c28','↩️','المرتجعات',fm(rv)],['#2e9e5b','📈','مجمل الربح',fm(pr)],['#d64545','🧾','المصروفات',fm(exp)],...(rbv?[['#1e9e57','🎁','خصم مكتسب',fm(rbv)]]:[]),['#0f2a4d','✅','صافي الربح',fm(pr-exp+rbv)],['#7a4fd0','🧮','عدد الفواتير',sales.length]].map(([c,i,lb,v])=>`<div class="stat"><div class="b" style="background:${c}">${i}</div><div><div class="v">${v}</div><div class="l">${lb}</div></div></div>`).join('')}</div>
     <div class="card"><div class="sec-t">حسب اليوم <button class="btn sm ghost" onclick="doPrint('<div class=a4><h2>تقرير المبيعات '+repR.from+' إلى '+repR.to+'</h2>'+$('#repDays').outerHTML+'</div>','size:A4;margin:12mm')">🖨️ طباعة</button></div><div class="tbl-wrap"><table class="tbl resp" id="repDays"><thead><tr><th>اليوم</th><th>الفواتير</th><th>صافي المبيعات</th><th></th><th>الربح</th></tr></thead><tbody>${dk.map(k=>`<tr><td data-label="اليوم">${k}</td><td data-label="الفواتير">${days[k].n}</td><td data-label="المبيعات" class="num"><b>${f(days[k].s)}</b></td><td data-label="" style="width:35%"><div class="progress" style="margin:0"><i style="width:${Math.max(0,days[k].s/mx*100)}%"></i></div></td><td data-label="الربح" class="num pos">${f(days[k].p)}</td></tr>`).join('')||'<tr><td colspan="5" class="empty">مفيش مبيعات في الفترة دي</td></tr>'}</tbody></table></div></div>`;},
   top(){const m={};invInRange().forEach(i=>i.lines.forEach(l=>{const x=m[l.iid]||(m[l.iid]={name:l.name,q:0,v:0,p:0});const s=i.kind==='sale'?1:-1;x.q+=s*l.qty;x.v+=s*l.qty*l.price;x.p+=s*l.qty*(l.price-l.buy);}));
     const l=Object.values(m).sort((a,b)=>b.v-a.v).slice(0,50);
