@@ -567,6 +567,14 @@ div:has(> .xbtn:not(.dk)){flex-wrap:wrap}.xbtn:not(.dk){flex:1 1 100%;padding:10
 .xtag{display:inline-block;background:#fff3e3;color:#b45309;border:1px solid #f5c68f;border-radius:8px;padding:0 7px;font-size:11px;font-weight:800}
 [data-lp]{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:pointer}[data-lp].lp-on{background:#fff3e3;border-radius:8px;transition:background .3s}
 .dk-sel.m{width:30px;height:30px;margin:0}tr.sel-row td{background:#eaf2ff!important}
+.ckey.avg{background:#e3efff;color:#1d4f91;border-color:#9cc0f0;margin-inline-start:3px}
+.tg{position:relative;width:52px;height:30px;border-radius:15px;border:0;background:#c9d2df;cursor:pointer;flex:none;transition:.2s}.tg::after{content:'';position:absolute;top:3px;right:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:.2s}.tg.on{background:#1f9d55}.tg.on::after{right:25px}
+.lha{width:30px;height:30px;border:1.5px solid #9cc0f0;background:#fff;color:#1d4f91;border-radius:8px;font-size:13px;font-weight:900;cursor:pointer;padding:0;line-height:1;flex:none;transition:transform .2s,background .2s}
+.lha.on{transform:rotate(180deg);background:#eaf2ff}.dk-code .lha{width:24px;height:24px;font-size:11px;margin-inline-start:4px;vertical-align:middle}
+.lh-pan{margin-top:8px;background:#f5f9ff;border:1px solid #d6e4f7;border-radius:10px;padding:8px 10px;font-size:13px;line-height:1.6}
+.lh-pan.dk{margin:0 8px 6px;border-top:0;border-radius:0 0 10px 10px}
+.lh-t{font-weight:800;color:#1d4f91;margin-bottom:4px}.lh-r{display:flex;align-items:center;gap:8px;padding:4px 0;border-top:1px dashed #d6e4f7}.lh-r:first-of-type{border-top:0}
+.lh-r .pr{font-weight:900;color:#c96a0a;font-size:15px;min-width:54px}.lh-r small{flex:1;color:#5b6b82}.lh-r .btn{padding:3px 10px;font-size:12px}
 </style>
 </head>
 <body>
@@ -584,7 +592,7 @@ div:has(> .xbtn:not(.dk)){flex-wrap:wrap}.xbtn:not(.dk){flex:1 1 100%;padding:10
   </header>
   <aside class="side" id="side">
     <nav id="nav"></nav>
-    <div class="side-foot"><div id="curUser" style="color:#f6b26b;font-weight:700;margin-bottom:6px"></div><button class="btn sm ghost" id="logoutBtn" onclick="logout()" style="color:#cfd9ea;border-color:#2c4a75;display:none;margin-bottom:8px">🚪 تسجيل خروج</button><br>إدارة الحسابات والمخازن<br><small>الإصدار 7.5</small><div class="emp-sig"><b dir="ltr">M Power Software</b><div>برنامج M Power POS</div><div dir="ltr">© M Power Software</div></div></div>
+    <div class="side-foot"><div id="curUser" style="color:#f6b26b;font-weight:700;margin-bottom:6px"></div><button class="btn sm ghost" id="logoutBtn" onclick="logout()" style="color:#cfd9ea;border-color:#2c4a75;display:none;margin-bottom:8px">🚪 تسجيل خروج</button><br>إدارة الحسابات والمخازن<br><small>الإصدار 7.7</small><div class="emp-sig"><b dir="ltr">M Power Software</b><div>برنامج M Power POS</div><div dir="ltr">© M Power Software</div></div></div>
   </aside>
   <div class="scrim" id="scrim"></div>
   <main id="view"><div class="empty" style="padding:60px 20px;font-size:17px">⏳ جاري فتح البرنامج...<br><small style="color:#f28c28;font-weight:700" dir="ltr">M Power Software</small></div></main>
@@ -1681,7 +1689,7 @@ const val=id=>{const e=document.getElementById(id);return e?e.value.trim():'';};
 // بحث الأصناف مع القائمة المنسدلة (يدعم قارئ الباركود USB + الأسهم + Enter)
 function bindSearch(inpId,boxId,onPick,priceFn=i=>N(i.retail),costHint=false){
   const inp=document.getElementById(inpId),box=document.getElementById(boxId);let res=[],hi=0;
-  const draw=()=>{box.innerHTML=res.map((it,i)=>`<button type="button" class="${i===hi?'hi':''}" data-i="${i}"><span><span class="n">${esc(it.name)}</span><br><small>${esc(it.code)}${it.barcode?' · '+esc(it.barcode):''} · رصيد <b class="${N(it.qty)<=0?'neg':''}">${f(it.qty)}</b>${it.loc?' · 📍'+esc(it.loc):''}</small></span><span style="display:flex;flex-direction:column;align-items:flex-end">${costHint&&N(it.buy)?`<span class="ckey">ش:${f(it.buy)}</span>`:''}<b class="num">${f(priceFn(it))}</b></span></button>`).join('');};
+  const draw=()=>{box.innerHTML=res.map((it,i)=>`<button type="button" class="${i===hi?'hi':''}" data-i="${i}"><span><span class="n">${esc(it.name)}</span><br><small>${esc(it.code)}${it.barcode?' · '+esc(it.barcode):''} · رصيد <b class="${N(it.qty)<=0?'neg':''}">${f(it.qty)}</b>${it.loc?' · 📍'+esc(it.loc):''}</small></span><span style="display:flex;flex-direction:column;align-items:flex-end">${costHint&&N(it.buy)?`<span class="ckey">ش:${f(it.buy)}</span>`:''}${costHint&&avgOn()&&N(it.avg)?`<span class="ckey avg">ت:${f(it.avg)}</span>`:''}<b class="num">${f(priceFn(it))}</b></span></button>`).join('');};
   const LQ='alg_lastq_'+inpId,saveQ=()=>{const v=inp.value.trim();if(v&&!findByCode(v))try{localStorage.setItem(LQ,v);}catch(e){}};
   const pick=it=>{saveQ();inp.value='';res=[];draw();onPick(it);inp.focus();};
   inp.oninput=()=>{res=searchItems(inp.value,100);hi=0;draw();};
@@ -2126,9 +2134,9 @@ async function splitSave(mode){const sel=cart.lines.filter(l=>l._sel);if(!sel.le
     setTimeout(()=>{try{closeModal();}catch(e){}toast('✅ اتحفظت فاتورة جديدة رقم '+inv.no+' بـ '+sel.length+' صنف — والباقي في الفاتورة دي',5000);},60);}
   else{cart=base;renderCart();}}
 function renderCartDsk(box){const n=cart.lines.length;
-  box.innerHTML=!n?`<div class="empty">🛒 الفاتورة فاضية — اكتب الكود في السطر اللي فوق أو امسح الباركود</div>`:cart.lines.map((l,i)=>{const it=item(l.iid);return`<div class="dk-row${l.iid===CART_LAST?' last':''}${l._sel?' sel':''}"><span class="muted">${n-i}</span><span class="dk-code"><bdi>${esc(l.code||'')}</bdi>${l.code?'<button type="button" class="dk-cp" title="نسخ الكود" onclick="copyText(this.previousElementSibling.textContent)">📋</button>':''}<button type="button" class="dk-sel${l._sel?' on':''}" title="اختار الصنف عشان تنقله لفاتورة تانية" onclick="selTgl(${i})">${l._sel?'✔':''}</button></span><span class="dk-name" ${l.x?'':`data-lp="${l.iid}" data-lpk="s" title="ضغطة طويلة: بيانات الصنف"`}><b>${esc(l.name)}</b>${l.x?' <small class="xtag">➕ بند إضافي</small>':''}${it?.partNo?` <span class="pn-chip" onclick="copyText(this.querySelector('bdi').textContent)">PN <bdi dir="ltr">${esc(it.partNo)}</bdi> 📋</span>`:''}</span><span class="muted">${it?f(it.qty):'-'}</span>
+  box.innerHTML=!n?`<div class="empty">🛒 الفاتورة فاضية — اكتب الكود في السطر اللي فوق أو امسح الباركود</div>`:cart.lines.map((l,i)=>{const it=item(l.iid);return`<div class="dk-row${l.iid===CART_LAST?' last':''}${l._sel?' sel':''}"><span class="muted">${n-i}</span><span class="dk-code"><bdi>${esc(l.code||'')}</bdi>${l.code?'<button type="button" class="dk-cp" title="نسخ الكود" onclick="copyText(this.previousElementSibling.textContent)">📋</button>':''}<button type="button" class="dk-sel${l._sel?' on':''}" title="اختار الصنف عشان تنقله لفاتورة تانية" onclick="selTgl(${i})">${l._sel?'✔':''}</button>${lhArw(l,i)}</span><span class="dk-name" ${l.x?'':`data-lp="${l.iid}" data-lpk="s" title="ضغطة طويلة: بيانات الصنف"`}><b>${esc(l.name)}</b>${l.x?' <small class="xtag">➕ بند إضافي</small>':''}${it?.partNo?` <span class="pn-chip" onclick="copyText(this.querySelector('bdi').textContent)">PN <bdi dir="ltr">${esc(it.partNo)}</bdi> 📋</span>`:''}</span><span class="muted">${it?f(it.qty):'-'}</span>
   <span class="qty"><button onclick="stepLine(${i},-1)">−</button><input inputmode="decimal" value="${l.qty}" oninput="updLine(${i},'qty',this.value)" onfocus="this.select()"><button onclick="stepLine(${i},1)">+</button></span>
-  <span class="lossbox"><input class="cellinp${lossOf(l)?' loss':''}" inputmode="decimal" value="${l.price}" ${priceLocked()?'readonly title="🔒 السعر مقفول"':''} oninput="updLine(${i},'price',this.value)" onfocus="this.select()">${lossW(l,i)}</span><b id="lt${i}">${f(N(l.qty)*N(l.price))}</b><button class="btn xs red" onclick="delLine(${i})">✕</button></div>`;}).join('')+selBar();}
+  <span class="lossbox"><input class="cellinp${lossOf(l)?' loss':''}" inputmode="decimal" value="${l.price}" ${priceLocked()?'readonly title="🔒 السعر مقفول"':''} oninput="updLine(${i},'price',this.value)" onfocus="this.select()">${lossW(l,i)}</span><b id="lt${i}">${f(N(l.qty)*N(l.price))}</b><button class="btn xs red" onclick="delLine(${i})">✕</button></div>${lhPanel(l,i,1)}`;}).join('')+selBar();}
 function renderSumDsk(){const c=cust(cart.cid),sale=cart.kind==='sale';
   $('#dkBar').innerHTML=`<span id="dkNo" class="dk-no ${sale?'':'ret'}">${cart.editId?'تعديل ':''}${sale?'فاتورة':'مرتجع'} <b>${curNo()}</b></span><div class="dk-seg"><button class="${sale?'on':''}" onclick="setKind('sale')">🛒 بيع</button><button class="${!sale?'on':''}" onclick="setKind('return')">↩️ مرتجع</button><button onclick="showHeld()">⏸️ معلّقة (${S.held.length})</button></div>
    ${whSel(cart.wh,"setCartWh(this.value)",sale?'🏬 بيع من':'🏬 يرجع لـ')}
@@ -2198,7 +2206,7 @@ function renderCart(){
   if($('#dkBar')){renderCartDsk(box);return renderSum();}
   box.innerHTML=!cart.lines.length?`<div class="empty">🛒 الفاتورة فاضية — ابحث عن صنف أو امسح الباركود</div>`:
   `<div class="tbl-wrap"><table class="tbl resp compact"><thead><tr><th>الصنف</th><th>الكمية</th><th>سعر البيع</th><th>الإجمالي</th></tr></thead><tbody>
-  ${cart.lines.map((l,i)=>{const it=item(l.iid);return`<tr class="${l._sel?'sel-row':''}"><td data-label="الصنف"><div class="cart-item-head"><span ${l.x?'':`data-lp="${l.iid}" data-lpk="s" title="ضغطة طويلة: بيانات الصنف"`}><b>${esc(l.name)}</b><br>${l.x?'<small class="xtag">➕ بند إضافي</small>':`<small>${esc(l.code)} · رصيد ${it?f(it.qty):'-'}</small>`}${it?.partNo?`<br><span class="pn-chip" title="نسخ رقم القطعة" onclick="event.stopPropagation();copyText(this.querySelector('bdi').textContent)">PN <bdi dir="ltr">${esc(it.partNo)}</bdi> 📋</span>`:''}</span><span style="display:flex;gap:6px;align-items:center"><button type="button" class="dk-sel m${l._sel?' on':''}" title="اختار الصنف عشان تنقله لفاتورة تانية" onclick="selTgl(${i})">${l._sel?'✔':''}</button><button class="btn xs red" onclick="delLine(${i})">✕</button></span></div></td>
+  ${cart.lines.map((l,i)=>{const it=item(l.iid);return`<tr class="${l._sel?'sel-row':''}"><td data-label="الصنف"><div class="cart-item-head"><span ${l.x?'':`data-lp="${l.iid}" data-lpk="s" title="ضغطة طويلة: بيانات الصنف"`}><b>${esc(l.name)}</b><br>${l.x?'<small class="xtag">➕ بند إضافي</small>':`<small>${esc(l.code)} · رصيد ${it?f(it.qty):'-'}</small>`}${it?.partNo?`<br><span class="pn-chip" title="نسخ رقم القطعة" onclick="event.stopPropagation();copyText(this.querySelector('bdi').textContent)">PN <bdi dir="ltr">${esc(it.partNo)}</bdi> 📋</span>`:''}</span><span style="display:flex;gap:6px;align-items:center">${lhArw(l,i)}<button type="button" class="dk-sel m${l._sel?' on':''}" title="اختار الصنف عشان تنقله لفاتورة تانية" onclick="selTgl(${i})">${l._sel?'✔':''}</button><button class="btn xs red" onclick="delLine(${i})">✕</button></span></div>${lhPanel(l,i)}</td>
   <td data-label="الكمية"><div class="qty"><button onclick="stepLine(${i},-1)">−</button><input inputmode="decimal" value="${l.qty}" oninput="updLine(${i},'qty',this.value)" onfocus="this.select()"><button onclick="stepLine(${i},1)">+</button></div></td>
   <td data-label="سعر البيع"><div class="lossbox"><input class="cellinp${lossOf(l)?' loss':''}" inputmode="decimal" value="${l.price}" ${priceLocked()?'readonly title="🔒 السعر مقفول"':''} oninput="updLine(${i},'price',this.value)" onfocus="this.select()">${lossW(l,i)}</div></td>
   <td data-label="الإجمالي" class="num"><b id="lt${i}">${f(N(l.qty)*N(l.price))}</b></td></tr>`;}).join('')}</tbody></table></div>`+selBar();
@@ -2207,14 +2215,15 @@ function renderCart(){
 // ===== تحذير سعر البيع أقل من سعر الشراء =====
 let LOSS_OK=false;
 const LOSS_SVG='<svg viewBox="0 0 24 24" width="22" height="22"><path d="M12 2.5 1.5 21h21z" fill="#dc2626" stroke="#dc2626" stroke-linejoin="round" stroke-width="1.5"/><path d="M12 9v5.2M12 17.6v.2" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg>';
-function lossBuy(l){const it=item(l.iid);return N(it&&it.buy!=null?it.buy:l.buy);}
+function lossBuy(l){return costOf(item(l.iid),l);}
 function lossOf(l){if(!cart||cart.kind!=='sale')return false;const b=lossBuy(l);return b>0&&N(l.price)<b-0.0001;}
-function lossTip(l){return 'سعر البيع أقل من سعر الشراء'+((!CU()||canAct('cost'))?' ('+f(lossBuy(l))+')':'');}
+const lossLbl=()=>avgOn()?'سعر التكلفة':'سعر الشراء';
+function lossTip(l){return 'سعر البيع أقل من '+lossLbl()+((!CU()||canAct('cost'))?' ('+f(lossBuy(l))+')':'');}
 function lossW(l,i){return `<span class="lossw" id="lw${i}" title="${lossTip(l)}" onclick="toast('⚠️ '+this.title,3500)" style="${lossOf(l)?'':'display:none'}">${LOSS_SVG}</span>`;}
 function lossUpd(i){const w=$('#lw'+i),l=cart.lines[i];if(!w||!l)return;const b=lossOf(l);w.style.display=b?'':'none';w.title=lossTip(l);const inp=w.parentNode.querySelector('input');if(inp)inp.classList.toggle('loss',b);}
 function lossAsk(again){if(LOSS_OK||cart.kind!=='sale')return false;const L=cart.lines.filter(l=>N(l.qty)>0&&lossOf(l));if(!L.length)return false;const sc=!CU()||canAct('cost');
-  modal('⚠️ أسعار أقل من سعر الشراء',`<div class="note" style="background:#fef2f2;border-color:#fca5a5;color:#991b1b;margin-bottom:10px">في <b>${L.length}</b> ${L.length>1?'أصناف سعر بيعهم':'صنف سعر بيعه'} أقل من سعر الشراء:</div>
-  <ol class="losslist">${L.map(l=>`<li><b>${esc(l.name)}</b> <small class="muted">— كود ${esc(l.code||'-')}</small><br>سعر البيع <b style="color:#dc2626">${f(l.price)}</b>${sc?' &nbsp;·&nbsp; سعر الشراء <b>'+f(lossBuy(l))+'</b>':''}</li>`).join('')}</ol>
+  modal('⚠️ أسعار أقل من '+lossLbl(),`<div class="note" style="background:#fef2f2;border-color:#fca5a5;color:#991b1b;margin-bottom:10px">في <b>${L.length}</b> ${L.length>1?'أصناف سعر بيعهم':'صنف سعر بيعه'} أقل من ${lossLbl()}:</div>
+  <ol class="losslist">${L.map(l=>`<li><b>${esc(l.name)}</b> <small class="muted">— كود ${esc(l.code||'-')}</small><br>سعر البيع <b style="color:#dc2626">${f(l.price)}</b>${sc?' &nbsp;·&nbsp; '+lossLbl()+' <b>'+f(lossBuy(l))+'</b>':''}</li>`).join('')}</ol>
   <div class="muted" style="margin:10px 0 4px">لو عايز تبيع بالأسعار دي، دوس «تأكيد وحفظ».</div>`,
   `<button class="btn red" onclick="closeModal();LOSS_OK=true;${again}">✅ تأكيد وحفظ</button><button class="btn ghost" onclick="closeModal()">↩️ رجوع أعدّل السعر</button>`);
   return true;}
@@ -2231,6 +2240,36 @@ function lpOpen(id,k){const it=item(id);if(!it)return toast('الصنف ده م�
   itemForm(id,nw=>{if(k==='p'){(pc.lines||[]).forEach(l=>{if(l.iid===id){l.name=nw.name;l.code=nw.code;l.retail=N(nw.retail);l.whole=N(nw.whole);}});drawPC();}
     else{(cart.lines||[]).forEach(l=>{if(l.iid===id){l.name=nw.name;l.code=nw.code;l.price=priceOf(nw,cart.ptype);l.buy=N(nw.buy);}});renderCart();}
     try{draftSave&&draftSave();}catch(e){}toast('✅ اتعدّلت بيانات «'+nw.name+'» واتحدّث سعرها في الفاتورة');});}
+// ===== 📊 متوسط التكلفة =====
+const avgOn=()=>!!S.set.avgOn;
+function costOf(it,l){if(avgOn()&&it&&N(it.avg)>0)return N(it.avg);return N(it&&it.buy!=null?it.buy:(l?l.buy:0));}
+function avgMix(it,q,pr){const q0=Math.max(0,N(it.qty)),a0=N(it.avg)||N(it.buy);if(!(q>0))return a0;if(q0<=0||!(a0>0))return r2(pr);return r2((q0*a0+q*pr)/(q0+q));}
+function avgCard(){const on=avgOn(),L=S.set.avgAt;return `<div style="display:flex;align-items:center;gap:12px"><div class="grow"><div class="sec-t" style="margin:0">📊 متوسط التكلفة</div><small class="muted">لما يتفعّل: كل صنف يبقى ليه «متوسط تكلفة» بيتحسب لوحده من فواتير المشتريات، ويظهر في البحث جنب سعر الشراء (ش / ت)، والمكسب وتحذير البيع بأقل من التكلفة يتحسبوا عليه.</small></div><button type="button" class="tg${on?' on':''}" onclick="avgSet(${on?0:1})" title="${on?'مفعّل':'مقفول'}"></button></div>
+  ${on?`<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px"><button class="btn navy" onclick="avgRecalc()">🔄 إعادة حساب متوسط التكلفة</button><small class="muted">${L?'آخر حساب: '+esc(L):'بيراجع كل فواتير المشتريات والمبيعات القديمة ويحسب المتوسط لكل صنف'}</small></div>`:''}`;}
+async function avgSet(v){if(CU()&&!can('set'))return toast('🔒 مش مسموح');S.set.avgOn=!!v;audit('edit','الإعدادات',v?'تفعيل متوسط التكلفة':'إيقاف متوسط التكلفة');await saveSet();const b=$('#avgBox');if(b)b.innerHTML=avgCard();
+  if(v&&!S.set.avgAt)confirmBox('أول مرة؟ نحسب متوسط التكلفة لكل الأصناف من الفواتير القديمة دلوقتي؟',()=>{closeModal();avgRecalc();},'احسب دلوقتي');else toast(v?'✅ متوسط التكلفة اتفعّل':'متوسط التكلفة اتقفل');}
+async function avgRecalc(){if(CU()&&!can('set'))return toast('🔒 مش مسموح');toast('⏳ جاري حساب متوسط التكلفة...',8000);await new Promise(r=>setTimeout(r,50));
+  const ev=new Map();const add=(iid,o)=>{if(!iid)return;if(!ev.has(iid))ev.set(iid,[]);ev.get(iid).push(o);};
+  const key=(d)=>[String(d.date||''),String(d.created||''),String(d.no||'').padStart(10,'0')].join('|');
+  for(const p of S.purchases){const ret=p.kind==='return';for(const l of (p.lines||[]))add(l.iid,{k:key(p),t:ret?'pr':'p',q:N(l.qty),pr:N(l.buy)});}
+  for(const v of S.invoices){const ret=v.kind==='return';for(const l of (v.lines||[]))add(l.iid,{k:key(v),t:ret?'sr':'s',q:N(l.qty),b:N(l.buy)});}
+  let n=0;for(const it of S.items){const E=(ev.get(it.id)||[]).sort((a,b)=>a.k<b.k?-1:a.k>b.k?1:0);
+    let net=0;for(const e of E)net+=e.t==='p'||e.t==='sr'?e.q:-e.q;
+    let q=N(it.qty)-net;const fp=E.findIndex(e=>e.t==='p');const preS=E.slice(0,fp<0?E.length:fp).find(e=>(e.t==='s'||e.t==='sr')&&e.b>0);let a=preS?preS.b:(fp>=0?E[fp].pr:N(it.buy));
+    for(const e of E){if(e.t==='p'){if(q<=0||!(a>0))a=e.pr;else a=(q*a+e.q*e.pr)/(q+e.q);q+=e.q;}else if(e.t==='pr')q-=e.q;else if(e.t==='s')q-=e.q;else q+=e.q;}
+    a=r2(a);if(!(a>0))a=N(it.buy);if(N(it.avg)!==a){it.avg=a;await save('items',it);n++;}}
+  S.set.avgAt=today()+' '+nowT();await saveSet();audit('edit','الأصناف','إعادة حساب متوسط التكلفة ('+n+' صنف)');const b=$('#avgBox');if(b)b.innerHTML=avgCard();toast(`✅ اتحسب متوسط التكلفة — اتحدّث ${n} صنف من ${S.items.length}`,5000);}
+// ===== ▾ آخر سعر بيع للعميل نفسه =====
+function lhArw(l,i){if(l.x||!item(l.iid)||cart.kind!=='sale')return '';return `<button type="button" class="lha${l._lh?' on':''}" title="آخر سعر بيع للعميل ده" onclick="event.stopPropagation();lhTgl(${i})">▾</button>`;}
+function lhTgl(i){const l=cart.lines[i];if(!l)return;l._lh=!l._lh;renderCart();}
+function lhList(iid,cid){const out=[];for(const v of S.invoices){if(v.kind==='return'||(cid&&v.cid!==cid)||(v.id===cart.editId))continue;for(const ln of (v.lines||[]))if(ln.iid===iid&&N(ln.qty)>0)out.push({no:v.no,date:v.date,q:N(ln.qty),p:N(ln.price),c:v.cname||''});}
+  return out.sort((a,b)=>(N(b.no)-N(a.no))||String(b.date).localeCompare(String(a.date)));}
+function lhPanel(l,i,dk){if(!l._lh||l.x||cart.kind!=='sale')return '';const c=cust(cart.cid);const row=(r,showC)=>`<div class="lh-r"><span class="pr">${f(r.p)}</span><small>فاتورة ${esc(String(r.no))} · ${esc(r.date||'')} · كمية ${f(r.q)}${showC&&r.c?' · '+esc(r.c):''}</small>${N(r.p)!==N(l.price)?`<button class="btn xs navy" onclick="lhUse(${i},${N(r.p)})">استخدم</button>`:'<small style="flex:none;color:#1f9d55;font-weight:800">✔ نفس السعر</small>'}</div>`;
+  let h='';if(c){const L=lhList(l.iid,c.id).slice(0,5);h+=`<div class="lh-t">🧾 آخر سعر لـ ${esc(c.name)}</div>`+(L.length?L.map(r=>row(r)).join(''):'<div class="muted">العميل ده لسه ما اشتراش الصنف ده قبل كده</div>');}
+  else h+=`<div class="muted" style="margin-bottom:4px">👤 اختار عميل عشان تشوف آخر سعر بعتهوله</div>`;
+  const A=lhList(l.iid,null);if(A.length&&(!c||A[0].c!==c.name))h+=`<div class="lh-t" style="margin-top:6px">🏷️ آخر بيع لأي عميل</div>`+row(A[0],1);
+  return `<div class="lh-pan${dk?' dk':''}">${h}</div>`;}
+function lhUse(i,p){const l=cart.lines[i];if(!l)return;if(priceLocked&&priceLocked())return toast('🔒 السعر مقفول');l.price=p;renderCart();try{draftSave&&draftSave();}catch(e){}toast('✅ السعر بقى '+f(p));}
 function stepLine(i,d){const l=cart.lines[i];l.qty=Math.max(0,N(l.qty)+d);if(!l.qty)cart.lines.splice(i,1);renderCart();}
 function delLine(i){const l=cart.lines[i];if(!l)return;confirmBox('هل إنت متأكد إنك عايز تحذف الصنف <b>'+esc(l.name)+'</b> من الفاتورة؟',()=>{closeModal();cart.lines.splice(i,1);renderCart();},'نعم، احذف');}
 function updLine(i,k,v){if(k==='price'&&priceLocked())return toast('🔒 مش مسموح لك تغيّر السعر');cart.lines[i][k]=N(v);const e=$('#lt'+i);if(e)e.textContent=f(N(cart.lines[i].qty)*N(cart.lines[i].price));lossUpd(i);refreshSum();}
@@ -2309,7 +2348,7 @@ async function saveInvoice(print){if(lossAsk('saveInvoice('+(print?'true':'false
     for(const e of S.ledger.filter(e=>e.ref===old.id))await removeRec('ledger',e.id);}
   const no=old?old.no:takeNo(cart.kind,SHOWN_NO);
   const inv={id:old?old.id:uid(),no,kind:cart.kind,wh:cart.wh||'main',date:cart.date||(old?old.date:today()),time:old?old.time:nowT(),created:old?old.created:new Date().toISOString(),edited:old?today()+' '+nowT():undefined,cid:c?.id||null,cname:c?.name||'',cphone:c?.phone||'',ptype:cart.ptype,
-    lines:cart.lines.map(l=>({iid:l.iid,code:l.code,name:l.name,qty:N(l.qty),price:N(l.price),buy:N(item(l.iid)?.buy??l.buy)})),total:t.total,disc:t.disc,net:t.net,paid,rem:r2(t.net-paid),refNo:cart.refNo||null,user:old?.user||curName(),dev:old?.dev||(syOn()?syDev():undefined)};
+    lines:cart.lines.map(l=>({iid:l.iid,code:l.code,name:l.name,qty:N(l.qty),price:N(l.price),buy:costOf(item(l.iid),l)})),total:t.total,disc:t.disc,net:t.net,paid,rem:r2(t.net-paid),refNo:cart.refNo||null,user:old?.user||curName(),dev:old?.dev||(syOn()?syDev():undefined)};
   const sign=sale?-1:1;
   for(const l of inv.lines){const it=item(l.iid);if(it){it.qty=r2(N(it.qty)+sign*l.qty);await save('items',it);}}
   if(c&&inv.rem)await save('ledger',{id:uid(),party:'c',pid:c.id,date:inv.date,created:inv.created,type:inv.kind,ref:inv.id,refNo:inv.no,amt:sale?inv.rem:-inv.rem,note:(sale?'فاتورة بيع ':'مرتجع ')+inv.no});
@@ -2518,7 +2557,7 @@ function itemForm(id,onSaved){
   <datalist id="uL"><option value="قطعة"><option value="كرتونة"><option value="علبة"><option value="طقم"><option value="جوز"><option value="لتر"><option value="جالون"><option value="متر"></datalist>
   <div><label>حد الطلب</label><input class="inp" inputmode="decimal" id="fMin" value="${v(it.min)}" placeholder="تنبيه لما يقل عن"></div>
   <div class="if-sec">الأسعار</div>
-  <div><label>سعر الشراء</label><input class="inp" inputmode="decimal" id="fBuy" value="${v(it.buy)}"></div>
+  <div><label>سعر الشراء</label><input class="inp" inputmode="decimal" id="fBuy" value="${v(it.buy)}"></div>${avgOn()&&id?`<div><label>متوسط التكلفة <small class="muted">(تلقائي)</small></label><input class="inp" readonly value="${v(N(it.avg)||N(it.buy))}" style="background:#eef6ff;color:#1d4f91;font-weight:800" title="بيتحسب لوحده من فواتير المشتريات"></div>`:''}
   <div><label>سعر البيع جملة</label><input class="inp" inputmode="decimal" id="fWh" value="${v(it.whole)}"></div>
   <div><label>سعر البيع قطاعي *</label><input class="inp" inputmode="decimal" id="fRet" value="${v(it.retail)}"></div>
   <div class="if-sec">بيانات إضافية</div>
@@ -2556,6 +2595,7 @@ async function saveItem(id){
   Object.assign(it,{name,code,barcode:bar,group:val('fGrp'),active:!!window._itAct,unitBig:val('fUBig'),unit:val('fUnit')||'قطعة',perBig:N(val('fPer')),min:N(val('fMin')),
     buy:N(val('fBuy')),whole:N(val('fWh')),retail:N(val('fRet')),img:window._itImg||'',altBars:alts,origin:val('fOrg'),partNo:val('fPart'),loc:val('fLoc')});
   if(!N(it.whole))it.whole=it.retail;
+  if(!N(it.avg))it.avg=N(it.buy);
   if(!old){while(S.items.some(i=>norm(i.code)===norm(it.code)))it.code=String(++S.set.nextCode);S.set.nextCode=+it.code+1;}
   if(/^\d+$/.test(bar)&&+bar>=N(S.set.nextBar||12486)&&+bar<12486+1e7)S.set.nextBar=+bar+1;
   await saveSet();await save('items',it);closeModal();toast(id?'تم تعديل الصنف':'تم إضافة الصنف ✓');
@@ -2655,7 +2695,7 @@ function pcAdd(it){if($('#dkBar'))return pcAddQ(it,1,null);const e=pc.lines.find
 function drawPC(){if($('#dkBar'))return drawPCDsk();
   $('#pcBox').innerHTML=!pc.lines.length?'<div class="empty">🚚 ضيف الأصناف اللي اشتريتها</div>':`<div class="tbl-wrap"><table class="tbl resp compact pc-tbl"><thead><tr><th>باركود الصنف</th><th>اسم الصنف</th><th>الكمية</th><th>السعر</th><th>خصم %</th><th>الإجمالي</th></tr></thead><tbody>
   ${pc.lines.map((l,i)=>{const bc=l.bar||itemBar(item(l.iid))||l.code;return`<tr><td data-label="الباركود"><span class="bc-cell"><span>${esc(bc)}</span><button type="button" class="cp-btn" title="نسخ الباركود" onclick="copyText(this.previousElementSibling.textContent)">📋</button></span>${item(l.iid)?.partNo?`<span class="pn-chip" title="نسخ رقم القطعة" onclick="copyText(this.querySelector('bdi').textContent)">PN <bdi dir="ltr">${esc(item(l.iid).partNo)}</bdi> 📋</span>`:''}</td>
-  <td data-label="الصنف"><div class="cart-item-head"><span ${l.x?'':`data-lp="${l.iid}" data-lpk="p" title="ضغطة طويلة: بيانات الصنف"`}><b>${esc(l.name)}</b><br>${l.x?'<small class="xtag">➕ بند إضافي</small>':''}<small${l.x?' style="display:none"':''}>رصيد ${f(item(l.iid)?.qty)}${multiWh()&&pc.wh!=='main'?' · في '+esc(whName(pc.wh))+': '+f(whQty(item(l.iid),pc.wh)):''}</small></span><button class="btn xs red" onclick="pcDelLine(${i})">✕</button></div></td>
+  <td data-label="الصنف"><div class="cart-item-head"><span ${l.x?'':`data-lp="${l.iid}" data-lpk="p" title="ضغطة طويلة: بيانات الصنف"`}><b>${esc(l.name)}</b><br>${l.x?'<small class="xtag">➕ بند إضافي</small>':''}<small${l.x?' style="display:none"':''}>رصيد ${f(item(l.iid)?.qty)}${multiWh()&&pc.wh!=='main'?' · في '+esc(whName(pc.wh))+': '+f(whQty(item(l.iid),pc.wh)):''}</small>${avgOn()&&!l.x&&item(l.iid)&&!pcRet()?`<br><span class="ckey avg" id="pav${i}">ت بعد الشراء: ${f(avgMix(item(l.iid),N(l.qty),lnNet(l)))}</span>`:''}</span><button class="btn xs red" onclick="pcDelLine(${i})">✕</button></div></td>
   <td data-label="الكمية"><div class="qty"><input inputmode="decimal" value="${l.qty}" oninput="pcUpd(${i},'qty',this.value)" onfocus="this.select()"></div></td>
   <td data-label="السعر"><input class="cellinp" inputmode="decimal" value="${l.buy}" oninput="pcUpd(${i},'buy',this.value)" onfocus="this.select()"></td>
   <td data-label="خصم %"><input class="cellinp" inputmode="decimal" value="${N(l.disc)||''}" placeholder="0" oninput="pcUpd(${i},'disc',this.value)" onfocus="this.select()"></td>
@@ -2685,7 +2725,7 @@ async function savePurch(){const RET=pcRet(),PK=RET?'pret':'pur',SG=RET?-1:1;if(
   if(old){for(const l of old.lines){const it=item(l.iid);if(it){it.qty=r2(N(it.qty)-pSg(old)*N(l.qty));await save('items',it);}}for(const e of S.ledger.filter(e=>e.ref===old.id))await removeRec('ledger',e.id);}
   const p={id:old?old.id:uid(),...(RET?{kind:'return'}:{}),wh:pc.wh||'main',no:old?old.no:takeNo(PK,SHOWN_NO),user:old?.user||curName(),date:pc.date||today(),time:old?old.time:nowT(),created:old?old.created:new Date().toISOString(),edited:old?today()+' '+nowT():undefined,sid:s?.id||null,sname:s?.name||'',supInv:pc.supInv,lines:pc.lines.map(l=>({...l,qty:N(l.qty),listBuy:N(l.buy),disc:N(l.disc),buy:lnNet(l)})).filter(l=>l.qty>0),total:t.total,paid:t.paid,rem:t.rem};
   const PRE=new Map(p.lines.map(l=>{const it=item(l.iid);return[l.iid,it?{buy:N(it.buy),retail:N(it.retail),whole:N(it.whole)}:{}];}));
-  for(const l of p.lines){const it=item(l.iid);if(it){it.qty=r2(N(it.qty)+SG*l.qty);if(!RET){if(l.buy)it.buy=l.buy;if(l.retail)it.retail=l.retail;if(l.whole)it.whole=l.whole;}await save('items',it);}}
+  for(const l of p.lines){const it=item(l.iid);if(it){if(!RET&&N(l.qty)>0)it.avg=avgMix(it,N(l.qty),N(l.buy));it.qty=r2(N(it.qty)+SG*l.qty);if(!RET){if(l.buy)it.buy=l.buy;if(l.retail)it.retail=l.retail;if(l.whole)it.whole=l.whole;}await save('items',it);}}
   if(s&&p.rem)await save('ledger',{id:uid(),party:'s',pid:s.id,date:p.date,created:p.created,type:RET?'return':'purchase',ref:p.id,refNo:p.no,amt:SG*p.rem,note:(RET?'مرتجع مشتريات ':'فاتورة مشتريات ')+p.no});
   if(s)p.balAfter=bal('s',s.id);
   await save('purchases',p);AUD.skip.clear();await saveSet();const wantLbl=!RET&&$('#pcLbl')?.checked;pc=newPC(RET?'ret':'buy');
@@ -2987,7 +3027,7 @@ function exportCSV(list,name){const h=['الكود','الباركود','الاس
 
 // ================= الإعدادات =================
 let SET_TAB='shop';
-const SET_TABS=[['shop','🏪','المحل والبيع','الاسم والترقيم والاستعلام',['بيانات المحل','التقرير اليومي','لوجو المحل','الفاتورة والترقيم','خيارات البيع','بعد حفظ فاتورة الشراء','شاشة الاستعلام','العرض']],['print','🖨️','الطباعة','الطابعات وتصميم الباركود',['طابعة الكاشير','شكل الفاتورة','طابعة الباركود','تصميم ملصق']],['data','💾','البيانات والنسخ','تحميل الداتا والنسخ',['مكان حفظ النسخة','المزامنة','تحميل الداتا','النسخ الاحتياطي','تذكير','Excel','تصحيح']],['sec','👥','المستخدمين والصلاحيات','المدير والكاشير والصلاحيات',['اسم المستخدم','المستخدمين']],['ref','✨','دليل الأرقام','البحث المؤكد',['البحث المؤكد']]];
+const SET_TABS=[['shop','🏪','المحل والبيع','الاسم والترقيم والاستعلام',['بيانات المحل','التقرير اليومي','لوجو المحل','الفاتورة والترقيم','خيارات البيع','متوسط التكلفة','بعد حفظ فاتورة الشراء','شاشة الاستعلام','العرض']],['print','🖨️','الطباعة','الطابعات وتصميم الباركود',['طابعة الكاشير','شكل الفاتورة','طابعة الباركود','تصميم ملصق']],['data','💾','البيانات والنسخ','تحميل الداتا والنسخ',['مكان حفظ النسخة','المزامنة','تحميل الداتا','النسخ الاحتياطي','تذكير','Excel','تصحيح']],['sec','👥','المستخدمين والصلاحيات','المدير والكاشير والصلاحيات',['اسم المستخدم','المستخدمين']],['ref','✨','دليل الأرقام','البحث المؤكد',['البحث المؤكد']]];
 async function setOpt(k,v){const ov=S.set[k];S.set[k]=v;await saveSet();audit('edit','الإعدادات','خيار: '+k,`من «${ov??'—'}» لـ «${v}»`);toast('✅ اتحفظ',1200);}
 function applyZoom(){const z=N(S.set.uiZoom)||100;document.body.style.zoom=z===100?'':String(z/100);}
 const PERM_PAGES=()=>NAV.filter(n=>!['home','set','audit'].includes(n[0]));
@@ -3026,6 +3066,7 @@ function pgSet(arg){
   <small style="display:block;color:var(--muted);margin:4px 0 0">💡 لو عندك أكتر من رقم تليفون افصل بينهم بشَرطة ( - ) وكل رقم هيظهر لوحده في الفاتورة.</small></div>
   <div class="card"><div class="sec-t">🖼️ لوجو المحل (بيظهر في الفاتورة)</div><div id="lgBox">${lgCard()}</div></div>
   ${repCard()}
+  <div class="card" id="avgBox">${avgCard()}</div>
   <div class="card"><div class="sec-t">🧾 الفاتورة والترقيم</div><div class="form"><div><label>مقاس الفاتورة</label><select class="inp" id="sFmt"><option value="80">رول كاشير 80 مم (ثابت)</option><option value="a4">ورق A4</option></select></div>
   <div><label>طباعة تلقائية بعد الحفظ</label><select class="inp" id="sAuto"><option value="0">لا — أنا أختار</option><option value="1">أيوه</option></select></div>
   <div><label>رقم فاتورة البيع الجاية</label><input class="inp" id="sNI" inputmode="numeric" value="${s.nextInv}"></div><div><label>كود الصنف الجديد الجاي</label><input class="inp" id="sNC" inputmode="numeric" value="${s.nextCode}"></div>
