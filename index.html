@@ -587,6 +587,24 @@ div:has(> .xbtn:not(.dk)){flex-wrap:wrap}.xbtn:not(.dk){flex:1 1 100%;padding:10
 .rb-t{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}.rb-t th,.rb-t td{padding:5px 6px;border-bottom:1px solid #e6edf6;text-align:right}.rb-t th{background:#f1f5fb;color:#1d4f91}.rb-t td.n{text-align:left;font-variant-numeric:tabular-nums}
 .rb-sum{background:#effaf3;border:1px solid #b7e4c7;border-radius:12px;padding:10px 12px;margin-top:10px;line-height:1.9}.rb-sum b{color:#1e7d46;font-size:17px}
 .seg2{display:flex;gap:6px}.seg2 button{flex:1;padding:9px;border-radius:10px;border:1.5px solid #cfd8e6;background:#fff;font-weight:800;cursor:pointer}.seg2 button.on{border-color:#1d4f91;background:#eaf2ff;color:#1d4f91}
+.cv-card{padding:0;overflow:hidden}.cv-row{display:flex;gap:12px;align-items:center;padding:12px 14px;border-bottom:1px solid #edf1f7;cursor:pointer}.cv-row:hover{background:#f7faff}
+.cv-av{width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,#e7eefb,#d3e1f8);display:flex;align-items:center;justify-content:center;font-size:22px;flex:none}.cv-av.sm{width:40px;height:40px;font-size:19px}
+.cv-mid{flex:1;min-width:0}.cv-t{display:flex;justify-content:space-between;gap:8px}.cv-t small{color:#8a97ab;flex:none}.cv-s{display:flex;justify-content:space-between;gap:8px;margin-top:2px}.cv-s span{color:#5b6b82;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cv-un{background:#25d366;color:#fff;border-radius:12px;min-width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-size:12px;padding:0 6px;flex:none}
+.cv-head{display:flex;align-items:center;gap:10px;padding:10px 12px;background:#0f2a4d;color:#fff}.cv-head small{display:block;color:#b9c6da;font-size:12px}
+.cv-back{background:none;border:0;color:#fff;font-size:22px;cursor:pointer;padding:0 4px}.cv-ring{background:#25d366;border:0;color:#fff;width:42px;height:42px;border-radius:50%;font-size:19px;cursor:pointer;box-shadow:0 4px 12px rgba(37,211,102,.4)}
+.cm-aud{display:flex;align-items:center;gap:6px;margin:2px 0}.cm-aud audio{height:36px;max-width:220px}.cm-aud small{color:#8a97ab}
+.rec-bar{flex:1;display:flex;align-items:center;gap:8px;background:#fff1f1;border:1.5px solid #f3b4b4;border-radius:22px;padding:10px 14px;color:#b42318;font-weight:800}
+.rec-dot{width:12px;height:12px;border-radius:50%;background:#e53935;animation:lossP .6s infinite alternate}
+.ring-ov{position:fixed;inset:0;z-index:10000;background:rgba(8,22,44,.92);display:flex;align-items:center;justify-content:center;animation:chpop .25s}
+.ring-box{text-align:center;color:#fff;padding:30px}.ring-av{width:120px;height:120px;border-radius:50%;margin:0 auto 18px;background:#25d366;display:flex;align-items:center;justify-content:center;font-size:54px;box-shadow:0 0 0 0 rgba(37,211,102,.6);animation:ringP 1.2s infinite}
+@keyframes ringP{0%{box-shadow:0 0 0 0 rgba(37,211,102,.6)}100%{box-shadow:0 0 0 34px rgba(37,211,102,0)}}
+.ring-n{font-size:28px;font-weight:900}.ring-s{color:#b9c6da;margin-top:6px}.ring-b{display:flex;gap:14px;justify-content:center;margin-top:34px}
+.ring-b button{border:0;border-radius:30px;padding:14px 22px;font-size:17px;font-weight:800;cursor:pointer;color:#fff}.rb-no{background:#e53935}.rb-ok{background:#25d366}
+.chat-wrap{height:calc(100vh - 150px)!important}
+.dk-tbl:not(.pur) .dk-row{grid-template-columns:40px 140px minmax(80px,1fr) 60px 140px 100px 60px 112px 36px!important}
+@media (max-width:980px){.dk-tbl:not(.pur) .dk-row{grid-template-columns:28px 112px minmax(90px,1fr) 46px 108px 76px 48px 88px 30px!important}}
+.dscin{border-color:#f5b56a!important;background:#fff8ef!important}
 </style>
 </head>
 <body>
@@ -604,7 +622,7 @@ div:has(> .xbtn:not(.dk)){flex-wrap:wrap}.xbtn:not(.dk){flex:1 1 100%;padding:10
   </header>
   <aside class="side" id="side">
     <nav id="nav"></nav>
-    <div class="side-foot"><div id="curUser" style="color:#f6b26b;font-weight:700;margin-bottom:6px"></div><button class="btn sm ghost" id="logoutBtn" onclick="logout()" style="color:#cfd9ea;border-color:#2c4a75;display:none;margin-bottom:8px">🚪 تسجيل خروج</button><br>إدارة الحسابات والمخازن<br><small>الإصدار 8.0</small><div class="emp-sig"><b dir="ltr">M Power Software</b><div>برنامج M Power POS</div><div dir="ltr">© M Power Software</div></div></div>
+    <div class="side-foot"><div id="curUser" style="color:#f6b26b;font-weight:700;margin-bottom:6px"></div><button class="btn sm ghost" id="logoutBtn" onclick="logout()" style="color:#cfd9ea;border-color:#2c4a75;display:none;margin-bottom:8px">🚪 تسجيل خروج</button><br>إدارة الحسابات والمخازن<br><small>الإصدار 8.2</small><div class="emp-sig"><b dir="ltr">M Power Software</b><div>برنامج M Power POS</div><div dir="ltr">© M Power Software</div></div></div>
   </aside>
   <div class="scrim" id="scrim"></div>
   <main id="view"><div class="empty" style="padding:60px 20px;font-size:17px">⏳ جاري فتح البرنامج...<br><small style="color:#f28c28;font-weight:700" dir="ltr">M Power Software</small></div></main>
@@ -1185,7 +1203,9 @@ function invoiceHTML(inv,fmt,isPurch=false){
     <div class="a4t"><span>${ttl}</span></div>
     <div class="a4m"><div><small>تاريخ الفاتورة</small><b>${ltr((inv.date||'').split('-').reverse().join('/'))}</b></div><div><small>النوع</small><b class="${cash?'':'cr'}">${kindLbl}</b></div><div><small>رقم الفاتورة</small><b class="no">${inv.no}</b></div></div>
     <div class="a4c"><div><span>${isPurch?'المورد':'الاسم'} /</span> <b>${esc(who[1])}</b></div>${!isPurch&&inv.cphone?`<div><span>الموبايل /</span> <b><bdi>${esc(inv.cphone)}</bdi></b></div>`:''}${isPurch&&inv.supInv?`<div><span>فاتورة المورد /</span> <b>${esc(inv.supInv)}</b></div>`:''}<div><span>العملة /</span> <b>جنيه</b></div></div>
-    ${isPurch&&(inv.lines.some(l=>N(l.disc)||N(l.add))||N(inv.addP)||N(inv.discAmt))?`<table class="a4i pba4"><thead><tr><th class="n">#</th><th>البيان</th><th class="n">العدد</th><th class="n">السعر قبل</th><th class="n">خصم</th><th class="n">إضافة</th><th class="n">السعر بعد</th><th class="n">إجمالي قبل</th><th class="n">إجمالي بعد</th></tr></thead><tbody>
+    ${!isPurch&&inv.lines.some(l=>N(l.dsc))?`<table class="a4i pba4"><thead><tr><th class="n">#</th><th>البيان</th><th class="n">العدد</th><th class="n">السعر قبل</th><th class="n">خصم</th><th class="n">السعر بعد</th><th class="n">إجمالي قبل</th><th class="n">إجمالي بعد</th></tr></thead><tbody>
+    ${inv.lines.map((l,i)=>{const lb=N(l.lp??l.price);return`<tr><td class="n">${i+1}</td><td>${esc(l.name)}${l.code?`<small>${esc(l.code)}</small>`:''}</td><td class="n">${f(l.qty)}</td><td class="n">${f(lb)}</td><td class="n">${N(l.dsc)?f(l.dsc)+'%':'-'}</td><td class="n b">${f(l.price)}</td><td class="n">${f(N(l.qty)*lb)}</td><td class="n b">${f(N(l.qty)*N(l.price))}</td></tr>`;}).join('')}</tbody>
+    <tfoot><tr><td colspan="3" class="cnt">عدد الأصناف ${inv.lines.length} · عدد القطع ${f(cnt)}</td><td colspan="3" class="n">الإجمالي قبل خصم الأصناف</td><td class="n">${f(inv.lines.reduce((a,l)=>a+N(l.qty)*N(l.lp??l.price),0))}</td><td class="n b">${f(inv.total)}</td></tr>${N(inv.disc)?`<tr><td colspan="7" class="n">خصم على الفاتورة</td><td class="n b">−${f(inv.disc)}</td></tr><tr><td colspan="7" class="n">الصافي</td><td class="n b">${f(inv.net)}</td></tr>`:''}</tfoot></table>`:isPurch&&(inv.lines.some(l=>N(l.disc)||N(l.add))||N(inv.addP)||N(inv.discAmt))?`<table class="a4i pba4"><thead><tr><th class="n">#</th><th>البيان</th><th class="n">العدد</th><th class="n">السعر قبل</th><th class="n">خصم</th><th class="n">إضافة</th><th class="n">السعر بعد</th><th class="n">إجمالي قبل</th><th class="n">إجمالي بعد</th></tr></thead><tbody>
     ${inv.lines.map((l,i)=>{const lb=N(l.listBuy??l.buy);return`<tr><td class="n">${i+1}</td><td>${esc(l.name)}${l.code?`<small>${esc(l.code)}</small>`:''}</td><td class="n">${f(l.qty)}</td><td class="n">${f(lb)}</td><td class="n">${N(l.disc)?f(l.disc)+'%':'-'}</td><td class="n">${N(l.add)?f(l.add)+'%':'-'}</td><td class="n b">${f(l.buy)}</td><td class="n">${f(N(l.qty)*lb)}</td><td class="n b">${f(N(l.qty)*N(l.buy))}</td></tr>`;}).join('')}</tbody>
     <tfoot><tr><td colspan="3" class="cnt">عدد الأصناف ${inv.lines.length} · عدد القطع ${f(cnt)}</td><td colspan="4" class="n">الإجمالي قبل</td><td class="n">${f(N(inv.pre)||inv.lines.reduce((a,l)=>a+N(l.qty)*N(l.listBuy??l.buy),0))}</td><td class="n b">${f(inv.total)}</td></tr>${N(inv.addP)?`<tr><td colspan="8" class="n">منها إضافة ${f(inv.addP)}% على الفاتورة</td><td class="n b">${f(inv.addAmt)}</td></tr>`:''}${N(inv.discAmt)?`<tr><td colspan="8" class="n">منها خصم ${inv.dT==='p'?f(inv.dV)+'% ':''}على الفاتورة</td><td class="n b">−${f(inv.discAmt)}</td></tr>`:''}</tfoot></table>`:`<table class="a4i"><thead><tr><th class="n">#</th><th>البيان</th><th class="n">العدد</th><th class="n">السعر</th><th class="n">الإجمالي</th></tr></thead><tbody>
     ${inv.lines.map((l,i)=>`<tr><td class="n">${i+1}</td><td>${esc(l.name)}${l.code?`<small>${esc(l.code)}</small>`:''}</td><td class="n">${f(l.qty)} ${esc(l.unit||'')}</td><td class="n">${f(pr(l))}</td><td class="n b">${f(N(l.qty)*N(pr(l)))}</td></tr>`).join('')}</tbody>
@@ -1936,46 +1956,98 @@ function pgBot(){const chips=['بعت كام النهارده؟','كسبت كا�
 function botFab(){let b=document.getElementById('botFab');if(!b){b=document.createElement('button');b.id='botFab';b.className='bot-fab';b.title='المساعد الذكي';b.innerHTML='🤖';b.onclick=()=>{BOT_FROM=CUR;location.hash='bot';};document.body.appendChild(b);}
   b.style.display=(CUR==='bot'||CUR==='pos'||document.body.classList.contains('dsk')||!(typeof MP!=='undefined'&&MP.sess))?'none':'';}
 
-// ===== 💬 شات المحل — بين كل اليوزرز والأجهزة على نفس الحساب =====
-const CH_UN='mp_chat_un';let CH_T=null,CH_IMG=null;
-const chUn=()=>{try{return N(localStorage.getItem(CH_UN))}catch(e){return 0}};
-const chSetUn=n=>{try{localStorage.setItem(CH_UN,String(Math.max(0,n)))}catch(e){}};
-function chMe(){return CU()?(curName()||'موظف'):(S.set.auth?.u?'صاحب المحل':'صاحب المحل');}
-function chMine(m){return m.dk===mpDev();}
+// ===== 💬 شات المحل — زي الواتساب: محادثات خاصة + الفريق + أجهزتي + فويس + رنّة =====
+const CH_UN='chat_un_v2';let CH_T=null,CH_IMG=null,CH_CV='',CH_REC=null,CH_RING=null,CH_RT=null;
+const chUid=()=>CU()?CU().id:'owner';
+function chMe(){return CU()?(curName()||'موظف'):'صاحب المحل';}
+function chPeople(){const L=[{id:'owner',name:'صاحب المحل',ic:'👑'}];(S.set.users||[]).forEach(u=>L.push({id:u.id,name:u.name||u.u||'مستخدم',ic:'👤'}));return L;}
+function chName(id){const p=chPeople().find(x=>x.id===id);return p?p.name:'مستخدم';}
+const cvKey=(a,b)=>[a,b].sort().join('|');
+const chCv=m=>m.cv||'all';
+function cvMine(cv){if(cv==='all')return true;const [a,b]=cv.split('|');const me=chUid();return a===me||b===me;}
+function cvOther(cv){if(cv==='all')return 'all';const [a,b]=cv.split('|');const me=chUid();return a===me?b:a;}
+const cvSelf=cv=>cv!=='all'&&cvOther(cv)===chUid();
+function cvTitle(cv){if(cv==='all')return '👥 فريق المحل';if(cvSelf(cv))return '📱💻 أجهزتي';const o=cvOther(cv);return (o==='owner'?'👑 ':'👤 ')+chName(o);}
+function chUnMap(){try{return JSON.parse(localStorage.getItem(CH_UN)||'{}')||{}}catch(e){return{}}}
+function chUnSet(m){try{localStorage.setItem(CH_UN,JSON.stringify(m))}catch(e){}}
+const chUn=()=>Object.values(chUnMap()).reduce((a,b)=>a+N(b),0);
+const chIsMe=m=>m.from?m.from===chUid()&&(!cvSelf(chCv(m))||m.dk===mpDev()):m.dk===mpDev();
 function chDays(d){const t=today(),y=(()=>{const x=new Date();x.setDate(x.getDate()-1);return today(x)})();return d===t?'النهارده':d===y?'امبارح':d;}
+function chPrev(m){if(!m)return '';if(m.aud)return '🎤 رسالة صوتية'+(m.dur?' ('+chDur(m.dur)+')':'');if(m.img&&!m.text)return '📷 صورة';return m.text||'';}
+const chDur=s=>{s=Math.round(N(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');};
 function chatBadge(){const n=chUn(),a=document.querySelector('#nav a[href="#chat"]');if(a){let b=a.querySelector('.chb');if(n){if(!b){b=document.createElement('b');b.className='chb';a.appendChild(b);}b.textContent=n>99?'99+':n;}else if(b)b.remove();}
   let f=document.getElementById('chatFab');const show=syOn()&&CUR!=='chat'&&CUR!=='pos'&&!document.body.classList.contains('dsk')&&!!(typeof MP!=='undefined'&&MP.sess);
   if(!f){f=document.createElement('button');f.id='chatFab';f.className='chat-fab';f.title='شات المحل';f.onclick=()=>{location.hash='chat'};document.body.appendChild(f);}
   f.style.display=show?'':'none';if(CUR==='chat'){const bf=document.getElementById('botFab');if(bf)bf.style.display='none';}f.innerHTML='💬'+(n?'<b>'+(n>99?'99+':n)+'</b>':'');}
-function chatIn(list){const nw=list.filter(r=>!r.deleted&&r.data&&r.data.dk!==mpDev()&&!S.chat.some(m=>m.id===r.id));
-  const del=list.some(r=>r.deleted);
-  setTimeout(()=>{if(CUR==='chat'){chatDraw();chSetUn(0);}else if(nw.length){chSetUn(chUn()+nw.length);chatPopUp(nw[nw.length-1].data,nw.length);}chatBadge();},50);
-  if(!nw.length&&!del)return;}
-function chatPopUp(m,n){try{beep();setTimeout(beep,180);}catch(e){}document.querySelectorAll('.chat-pop').forEach(e=>e.remove());const d=document.createElement('div');d.className='chat-pop';
-  d.innerHTML=`<span style="font-size:24px">💬</span><div>${esc(m.who||'')}${n>1?' <small style="display:inline">(+'+(n-1)+' رسالة)</small>':''}<small>${m.img&&!m.text?'📷 صورة':esc(m.text||'')}</small></div>`;
-  d.onclick=()=>{d.remove();location.hash='chat';};document.body.appendChild(d);setTimeout(()=>d.remove(),7000);}
+function chatIn(list){const me=chUid(),un=chUnMap();let pop=null,cnt=0,dirty=false;
+  for(const r of list){if(r.deleted){if(CH_RING&&CH_RING.id===r.id)ringClose();dirty=true;continue;}const d=r.data;if(!d||S.chat.some(m=>m.id===r.id))continue;dirty=true;
+    if(d.dk===mpDev())continue;
+    if(d.kind==='ring'){if((d.to===me||d.to==='all')&&d.from!==me)ringShow(d,r.id);continue;}
+    const cv=chCv(d);if(!cvMine(cv))continue;if(d.from===me&&!cvSelf(cv))continue;
+    if(CUR==='chat'&&CH_CV===cv&&!document.hidden)continue;un[cv]=N(un[cv])+1;cnt++;pop=d;}
+  if(cnt)chUnSet(un);
+  setTimeout(()=>{if(CUR==='chat'&&dirty)chatDraw();chatBadge();if(pop)chatPopUp(pop,cnt);},60);}
+function chatPopUp(m,n){try{beep();setTimeout(beep,180);}catch(e){}try{navigator.vibrate&&navigator.vibrate([120,60,120]);}catch(e){}
+  const cv=chCv(m),ttl=cv==='all'?(m.who||'')+' · 👥 الفريق':(m.who||'');
+  if(document.hidden&&'Notification' in window&&Notification.permission==='granted'){try{new Notification('💬 '+ttl,{body:chPrev(m),tag:'chat-'+cv});}catch(e){}}
+  document.querySelectorAll('.chat-pop').forEach(e=>e.remove());const d=document.createElement('div');d.className='chat-pop';
+  d.innerHTML=`<span style="font-size:24px">💬</span><div>${esc(ttl)}${n>1?' <small style="display:inline">(+'+(n-1)+')</small>':''}<small>${esc(chPrev(m))}</small></div>`;
+  d.onclick=()=>{d.remove();location.hash='chat/'+encodeURIComponent(cv);};document.body.appendChild(d);setTimeout(()=>d.remove(),7000);}
 function chatPoll(){if(CH_T)return;CH_T=setInterval(()=>{if(CUR!=='chat')return chatStop();try{syRun();}catch(e){}},4000);}
 function chatStop(){clearInterval(CH_T);CH_T=null;}
-function chatHTML(){const L=[...S.chat].sort((a,b)=>(a.ts||0)-(b.ts||0)).slice(-300);if(!L.length)return '<div class="empty" style="margin-top:40px">💬 لسه مفيش رسايل — ابعت أول رسالة لفريق المحل</div>';
+function chConvs(){const me=chUid(),un=chUnMap();const L=[{cv:'all',ic:'👥',t:'فريق المحل',sub:'رسالة لكل اليوزرز والأجهزة'},{cv:cvKey(me,me),ic:'📲',t:'أجهزتي',sub:'ابعت لنفسك بين الموبايل والكمبيوتر'}];
+  chPeople().filter(p=>p.id!==me).forEach(p=>L.push({cv:cvKey(me,p.id),ic:p.ic,t:p.name,sub:p.id==='owner'?'صاحب المحل':'مستخدم'}));
+  return L.map(c=>{const ms=S.chat.filter(m=>m.kind!=='ring'&&chCv(m)===c.cv);let last=null;for(const m of ms)if(!last||(m.ts||0)>(last.ts||0))last=m;return{...c,last,un:N(un[c.cv])};})
+   .sort((a,b)=>(b.un>0)-(a.un>0)||(b.last?.ts||0)-(a.last?.ts||0));}
+function chatListHTML(){return chConvs().map(c=>`<div class="cv-row" onclick="location.hash='chat/'+encodeURIComponent('${c.cv}')"><div class="cv-av">${c.ic}</div><div class="cv-mid"><div class="cv-t"><b>${esc(c.t)}</b><small>${c.last?esc(c.last.time||''):''}</small></div><div class="cv-s"><span>${c.last?(chIsMe(c.last)?'✓ ':(c.cv==='all'?esc(c.last.who||'')+': ':''))+esc(chPrev(c.last)):'<i class="muted">'+esc(c.sub)+'</i>'}</span>${c.un?`<b class="cv-un">${c.un}</b>`:''}</div></div></div>`).join('');}
+function chatMsgsHTML(cv){const L=S.chat.filter(m=>chCv(m)===cv&&m.kind!=='ring').sort((a,b)=>(a.ts||0)-(b.ts||0)).slice(-300);
+  if(!L.length)return `<div class="empty" style="margin-top:40px">💬 ${cv==='all'?'ابعت أول رسالة لفريق المحل':cvSelf(cv)?'اكتب هنا وهتلاقيها على كل أجهزتك':'ابعت أول رسالة لـ '+esc(chName(cvOther(cv)))}</div>`;
   let d0='',h='';const own=!CU();for(const m of L){if(m.date!==d0){d0=m.date;h+=`<div class="chat-day"><span>${chDays(m.date)}</span></div>`;}
-   const me=chMine(m);h+=`<div class="cm ${me?'me':'ot'}"><div class="bb">${(me||own)?`<button class="dl" title="حذف" onclick="chatDel('${m.id}')">✕</button>`:''}${me?'':`<div class="nm">${esc(m.who||'')} <small>${esc(m.dev||'')}</small></div>`}${m.img?`<img src="${m.img}" onclick="chatZoom('${m.id}')">`:''}${m.text?esc(m.text):''}<div class="tm">${esc(m.time||'')}${me?' ✓':''}</div></div></div>`;}
+   const me=chIsMe(m);h+=`<div class="cm ${me?'me':'ot'}"><div class="bb">${(me||own||m.from===chUid())?`<button class="dl" title="حذف" onclick="chatDel('${m.id}')">✕</button>`:''}${(!me&&(cv==='all'||cvSelf(cv)))?`<div class="nm">${esc(m.who||'')} <small>${esc(m.dev||'')}</small></div>`:''}${m.img?`<img src="${m.img}" onclick="chatZoom('${m.id}')">`:''}${m.aud?`<div class="cm-aud"><span>🎤</span><audio controls preload="metadata" src="${m.aud}"></audio>${m.dur?`<small>${chDur(m.dur)}</small>`:''}</div>`:''}${m.text?esc(m.text):''}<div class="tm">${esc(m.time||'')}${me?' ✓':''}${cvSelf(cv)&&m.dev?' · '+esc(m.dev):''}</div></div></div>`;}
   return h;}
-function chatDraw(){const b=$('#chatList');if(!b)return;const atEnd=b.scrollHeight-b.scrollTop-b.clientHeight<80;b.innerHTML=chatHTML();if(atEnd||!b.dataset.init){b.scrollTop=b.scrollHeight;b.dataset.init=1;}}
-function pgChat(){chSetUn(0);
-  if(!syOn()){view().innerHTML=`<div class="page-h"><h2>💬 شات المحل</h2></div><div class="card" style="text-align:center;padding:30px"><div style="font-size:48px">☁️</div><b style="font-size:18px">الشات بيشتغل مع التزامن على السحابة</b><p class="muted">كل اليوزرز والأجهزة اللي على نفس الحساب بيكلموا بعض هنا. فعّل التزامن من الإعدادات (متاح في إمباور جولد).</p></div>`;return chatBadge();}
-  view().innerHTML=`<div class="page-h"><h2>💬 شات المحل</h2><small class="muted">بتكلم كل اللي على حساب المحل — باسم <b>${esc(chMe())}</b></small></div>
-  <div class="card chat-wrap"><div class="chat-list" id="chatList"></div>
-  <div id="chatPrev"></div>
-  <div class="chat-in"><button class="cb cam" title="صورة" onclick="chatPick()">📷</button><textarea id="chatT" rows="1" placeholder="اكتب رسالة..." oninput="this.style.height='auto';this.style.height=Math.min(120,this.scrollHeight)+'px'" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();chatSend();}"></textarea><button class="cb snd" title="إرسال" onclick="chatSend()">➤</button></div></div>`;
+function chatDraw(){if(CH_CV){const b=$('#chatList');if(!b)return;const atEnd=b.scrollHeight-b.scrollTop-b.clientHeight<80;b.innerHTML=chatMsgsHTML(CH_CV);if(atEnd||!b.dataset.init){b.scrollTop=b.scrollHeight;b.dataset.init=1;}const un=chUnMap();if(un[CH_CV]){un[CH_CV]=0;chUnSet(un);chatBadge();}}
+  else{const b=$('#cvList');if(b)b.innerHTML=chatListHTML();}}
+function pgChat(arg){CH_CV=arg?decodeURIComponent(arg):'';if(CH_CV&&!cvMine(CH_CV))CH_CV='';
+  try{if('Notification' in window&&Notification.permission==='default')Notification.requestPermission();}catch(e){}
+  if(!syOn()){view().innerHTML=`<div class="page-h"><h2>💬 شات المحل</h2></div><div class="card" style="text-align:center;padding:30px"><div style="font-size:48px">☁️</div><b style="font-size:18px">الشات بيشتغل مع التزامن على السحابة</b><p class="muted">كل اليوزرز والأجهزة اللي على نفس الحساب بيكلموا بعض هنا. فعّل التزامن من الإعدادات.</p></div>`;return chatBadge();}
+  if(!CH_CV){view().innerHTML=`<div class="page-h"><h2>💬 شات المحل</h2><small class="muted">إنت داخل باسم <b>${esc(chMe())}</b> — اختار تكلم مين</small></div><div class="card cv-card" id="cvList">${chatListHTML()}</div>`;chatBadge();chatPoll();try{syRun();}catch(e){}return;}
+  const un=chUnMap();if(un[CH_CV]){un[CH_CV]=0;chUnSet(un);}const canRing=!cvSelf(CH_CV);
+  view().innerHTML=`<div class="card chat-wrap"><div class="cv-head"><button class="cv-back" onclick="location.hash='chat'" title="رجوع">➜</button><div class="cv-av sm">${CH_CV==='all'?'👥':cvSelf(CH_CV)?'📲':(cvOther(CH_CV)==='owner'?'👑':'👤')}</div><div class="grow"><b>${esc(cvTitle(CH_CV).replace(/^\S+\s/,''))}</b><small>${CH_CV==='all'?'كل اللي على حساب المحل':cvSelf(CH_CV)?'بين أجهزتك':'محادثة خاصة'}</small></div>${canRing?`<button class="cv-ring" title="رنّ" onclick="chRing()">📞</button>`:''}</div>
+  <div class="chat-list" id="chatList"></div><div id="chatPrev"></div>
+  <div class="chat-in" id="chatIn"><button class="cb cam" title="صورة" onclick="chatPick()">📷</button><textarea id="chatT" rows="1" placeholder="اكتب رسالة..." oninput="this.style.height='auto';this.style.height=Math.min(120,this.scrollHeight)+'px';chInBtn()" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();chatSend();}"></textarea><button class="cb snd" id="chSnd" title="تسجيل صوت" onclick="chSndClick()">🎤</button></div></div>`;
   chatDraw();chatBadge();chatPoll();try{syRun();}catch(e){}}
+function chInBtn(){const t=$('#chatT'),b=$('#chSnd');if(!b)return;const has=(t&&t.value.trim())||CH_IMG;b.textContent=has?'➤':'🎤';b.title=has?'إرسال':'تسجيل صوت';}
+function chSndClick(){const t=$('#chatT');if((t&&t.value.trim())||CH_IMG)return chatSend();chRecStart();}
+async function chRecStart(){if(CH_REC)return;if(!navigator.mediaDevices||!window.MediaRecorder)return toast('الجهاز ده مش بيدعم تسجيل الصوت');
+  let st;try{st=await navigator.mediaDevices.getUserMedia({audio:true});}catch(e){return toast('🎤 لازم تسمح للبرنامج يستخدم المايك');}
+  const mt=['audio/webm;codecs=opus','audio/ogg;codecs=opus','audio/mp4','audio/webm'].find(t=>{try{return MediaRecorder.isTypeSupported(t)}catch(e){return false}})||'';
+  const rec=new MediaRecorder(st,mt?{mimeType:mt,audioBitsPerSecond:24000}:{audioBitsPerSecond:24000});const ch=[];rec.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data);};
+  CH_REC={rec,st,ch,t0:Date.now(),cancel:false};rec.onstop=()=>{st.getTracks().forEach(t=>t.stop());const R=CH_REC;CH_REC=null;clearInterval(R.tm);chRecBar(false);if(R.cancel||!ch.length)return;const dur=(Date.now()-R.t0)/1000;if(dur<0.8)return toast('التسجيل قصير قوي');
+    const blob=new Blob(ch,{type:rec.mimeType||mt||'audio/webm'});const fr=new FileReader();fr.onload=()=>chatSend({aud:fr.result,dur:Math.round(dur)});fr.readAsDataURL(blob);};
+  rec.start(250);chRecBar(true);CH_REC.tm=setInterval(()=>{const s=(Date.now()-CH_REC.t0)/1000;const e=$('#chRecT');if(e)e.textContent=chDur(s);if(s>=120)chRecStop(false);},250);}
+function chRecStop(cancel){if(!CH_REC)return;CH_REC.cancel=!!cancel;try{CH_REC.rec.stop();}catch(e){}}
+function chRecBar(on){const b=$('#chatIn');if(!b)return;if(on){b.dataset.old=b.innerHTML;b.innerHTML=`<button class="cb cam" title="إلغاء" onclick="chRecStop(true)">🗑️</button><div class="rec-bar"><span class="rec-dot"></span> بيسجّل… <b id="chRecT">0:00</b></div><button class="cb snd" title="إرسال" onclick="chRecStop(false)">➤</button>`;}else if(b.dataset.old){b.innerHTML=b.dataset.old;delete b.dataset.old;chInBtn();}}
 function chatPick(){const f=document.createElement('input');f.type='file';f.accept='image/*';f.onchange=()=>{const file=f.files&&f.files[0];if(!file)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const M=900,k=Math.min(1,M/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);CH_IMG=c.toDataURL('image/jpeg',.7);
-  $('#chatPrev').innerHTML=`<div style="display:flex;gap:10px;align-items:center;padding:8px 12px;background:#fff7ec;border-top:1px solid #f3dcc0"><img src="${CH_IMG}" style="height:60px;border-radius:8px"><span class="muted grow">الصورة جاهزة — اكتب تعليق لو حابب ودوس إرسال</span><button class="btn xs red" onclick="CH_IMG=null;$('#chatPrev').innerHTML=''">✕</button></div>`;};im.src=r.result;};r.readAsDataURL(file);};f.click();}
-async function chatSend(){const t=$('#chatT'),text=(t?t.value:'').trim();if(!text&&!CH_IMG)return;if(text.length>2000)return toast('الرسالة طويلة قوي');
-  const d=new Date();const m={id:uid(),who:chMe(),uid:CU()?CU().id:'owner',dk:mpDev(),dev:mpDevName(),text,ts:d.getTime(),date:today(),time:nowT()};if(CH_IMG)m.img=CH_IMG;
+  $('#chatPrev').innerHTML=`<div style="display:flex;gap:10px;align-items:center;padding:8px 12px;background:#fff7ec;border-top:1px solid #f3dcc0"><img src="${CH_IMG}" style="height:60px;border-radius:8px"><span class="muted grow">الصورة جاهزة — اكتب تعليق لو حابب ودوس إرسال</span><button class="btn xs red" onclick="CH_IMG=null;$('#chatPrev').innerHTML='';chInBtn()">✕</button></div>`;chInBtn();};im.src=r.result;};r.readAsDataURL(file);};f.click();}
+async function chatSend(extra){const cv=CH_CV||'all',t=$('#chatT'),text=extra?'':(t?t.value:'').trim();if(!extra&&!text&&!CH_IMG)return;if(text.length>2000)return toast('الرسالة طويلة قوي');
+  const d=new Date();const m={id:uid(),cv,from:chUid(),to:cvOther(cv),who:chMe(),uid:chUid(),dk:mpDev(),dev:mpDevName(),text,ts:d.getTime(),date:today(),time:nowT(),...(extra||{})};if(!extra&&CH_IMG)m.img=CH_IMG;
   AUD.skip.add('chat');try{await save('chat',m);}finally{AUD.skip.delete('chat');}
-  CH_IMG=null;if(t){t.value='';t.style.height='auto';t.focus();}$('#chatPrev').innerHTML='';const b=$('#chatList');chatDraw();if(b)b.scrollTop=b.scrollHeight;try{syRun();}catch(e){}}
+  if(!extra){CH_IMG=null;if(t){t.value='';t.style.height='auto';t.focus();}const pv=$('#chatPrev');if(pv)pv.innerHTML='';}chInBtn();const b=$('#chatList');chatDraw();if(b)b.scrollTop=b.scrollHeight;try{syRun();}catch(e){}}
 function chatDel(id){confirmBox('تحذف الرسالة دي من عند الكل؟',async()=>{closeModal();AUD.skip.add('chat');try{await removeRec('chat',id);}finally{AUD.skip.delete('chat');}chatDraw();try{syRun();}catch(e){}},'احذف');}
 function chatZoom(id){const m=S.chat.find(x=>x.id===id);if(m&&m.img)modal('📷 صورة من '+esc(m.who||''),`<img src="${m.img}" style="width:100%;border-radius:12px">`);}
+// ----- 📞 الرنّة -----
+async function chRing(){const cv=CH_CV;if(!cv||cvSelf(cv))return;const to=cvOther(cv),id=uid();
+  AUD.skip.add('chat');try{await save('chat',{id,kind:'ring',cv,from:chUid(),to,who:chMe(),dk:mpDev(),dev:mpDevName(),ts:Date.now(),date:today(),time:nowT()});}finally{AUD.skip.delete('chat');}
+  try{syRun();}catch(e){}toast('📞 بترنّ على '+(to==='all'?'كل الفريق':chName(to))+'… هتوصله في ثواني',5000);
+  setTimeout(async()=>{AUD.skip.add('chat');try{await removeRec('chat',id);}catch(e){}finally{AUD.skip.delete('chat');}try{syRun();}catch(e){}},60000);}
+function ringTone(){try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return;const ac=ringTone.ac||(ringTone.ac=new A());const t=ac.currentTime;[0,0.35].forEach(o=>{const g=ac.createGain(),os=ac.createOscillator();os.type='sine';os.frequency.setValueAtTime(880,t+o);os.frequency.setValueAtTime(660,t+o+0.15);g.gain.setValueAtTime(0.0001,t+o);g.gain.exponentialRampToValueAtTime(0.35,t+o+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t+o+0.3);os.connect(g);g.connect(ac.destination);os.start(t+o);os.stop(t+o+0.32);});}catch(e){}}
+function ringShow(d,id){ringClose();CH_RING={id,d};const cv=d.to==='all'?'all':cvKey(chUid(),d.from);
+  const o=document.createElement('div');o.id='ringOv';o.className='ring-ov';o.innerHTML=`<div class="ring-box"><div class="ring-av">${d.to==='all'?'👥':'📞'}</div><div class="ring-n">${esc(d.who||'')}</div><div class="ring-s">${d.to==='all'?'بيرنّ على كل الفريق':'بيرنّ عليك'} · ${esc(d.dev||'')}</div>
+   <div class="ring-b"><button class="rb-no" onclick="ringClose()">✕ تجاهل</button><button class="rb-ok" onclick="ringClose();location.hash='chat/'+encodeURIComponent('${cv}')">💬 رد في الشات</button></div></div>`;document.body.appendChild(o);
+  ringTone();CH_RT=setInterval(ringTone,1500);try{navigator.vibrate&&navigator.vibrate([400,200,400,200,400]);}catch(e){}
+  if(document.hidden&&'Notification' in window&&Notification.permission==='granted'){try{new Notification('📞 '+(d.who||'')+' بيرنّ عليك',{body:'افتح البرنامج ورد عليه',tag:'ring',requireInteraction:true});}catch(e){}}
+  setTimeout(()=>{if(CH_RING&&CH_RING.id===id)ringClose();},45000);}
+function ringClose(){clearInterval(CH_RT);CH_RT=null;CH_RING=null;const o=document.getElementById('ringOv');if(o)o.remove();try{navigator.vibrate&&navigator.vibrate(0);}catch(e){}}
 // ===== 🕒 الحضور والانصراف =====
 let ATT_M='';
 function attMe(){return CU()?(curName()||'موظف'):'';}
@@ -2058,7 +2130,9 @@ function pgHome(){
 // ================= نقطة البيع =================
 let cart=newCart();
 function newCart(kind='sale'){return{kind,wh:(S.set&&S.set.posWh&&WHS().some(w=>w.id===S.set.posWh))?S.set.posWh:'main',lines:[],cid:null,ptype:(S.set&&S.set.defPtype)||'retail',disc:0,paid:null,note:'',refNo:null};}
-function totals(c=cart){const total=r2(c.lines.reduce((s,l)=>s+N(l.qty)*N(l.price),0));const disc=c.dPct?r2(total*Math.min(100,N(c.dPct))/100):r2(c.disc);const net=r2(total-disc);const paid=c.paid==null?net:r2(c.paid);return{total,disc,net,paid,rem:r2(net-paid)};}
+const lnSP=l=>r2(N(l.price)*(1-Math.min(100,Math.max(0,N(l.dsc)))/100));
+const slBA=l=>N(l.dsc)>0?`<span>قبل: ${f(N(l.price))} × ${f(l.qty)} = <s>${f(N(l.qty)*N(l.price))}</s></span><span>بعد ${f(N(l.dsc))}%: <b>${f(lnSP(l))}</b> × ${f(l.qty)} = <b>${f(N(l.qty)*lnSP(l))}</b></span>`:'';
+function totals(c=cart){const pre=r2(c.lines.reduce((s,l)=>s+N(l.qty)*N(l.price),0));const total=r2(c.lines.reduce((s,l)=>s+N(l.qty)*lnSP(l),0));const disc=c.dPct?r2(total*Math.min(100,N(c.dPct))/100):r2(c.disc);const net=r2(total-disc);const paid=c.paid==null?net:r2(c.paid);return{pre,total,disc,net,paid,rem:r2(net-paid)};}
 // ================= شكل الكمبيوتر (نقطة البيع + المشتريات) =================
 const DSK_MQ=matchMedia('(min-width:760px) and (hover:hover) and (pointer:fine)');const isDesk=()=>DSK_MQ.matches;
 try{DSK_MQ.addEventListener('change',()=>{if(CUR==='pos'||CUR==='purch')go();});}catch(e){}
@@ -2092,7 +2166,7 @@ addEventListener('resize',()=>{dkZoom();dkFit();});dkZoom();try{DSK_MQ.addEventL
 const DK_AR='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M13 6l-6 6 6 6M19 6l-6 6 6 6"/></svg>';
 const DK_AL='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M11 6l6 6-6 6M5 6l6 6-6 6"/></svg>';
 function dkDrawer(label,name,inner){return DRW.open?`<aside class="dk-drw open"><button class="dk-close" onclick="drwToggle()">${DK_AL} اقفل</button>${inner}</aside>`:`<button class="dk-drw" onclick="drwToggle()" title="افتح ${label} وآخر الفواتير">${DK_AR}<span>${label}: ${esc(name)}</span></button>`;}
-function dkEntry(p){const pur=p==='p';return`<div class="dk-row dk-entry"><span class="dk-plus">+</span><input id="${p}Code" class="dk-in code" placeholder="كود / باركود" autocomplete="off"><div class="pos-search dk-nm"><input id="${p}Name" class="dk-in" placeholder="اكتب اسم الصنف…" autocomplete="off"><div class="pres" id="${p}Res"></div></div><span></span><input id="${p}Qty" class="dk-in num" placeholder="الكمية" inputmode="decimal"><input id="${p}Pr" class="dk-in num" placeholder="${pur?'سعر الشراء':'السعر'}" inputmode="decimal">${pur?'<span></span>':''}<span class="muted" style="font-size:12px">Enter ↵</span><span></span></div>`;}
+function dkEntry(p){const pur=p==='p';return`<div class="dk-row dk-entry"><span class="dk-plus">+</span><input id="${p}Code" class="dk-in code" placeholder="كود / باركود" autocomplete="off"><div class="pos-search dk-nm"><input id="${p}Name" class="dk-in" placeholder="اكتب اسم الصنف…" autocomplete="off"><div class="pres" id="${p}Res"></div></div><span></span><input id="${p}Qty" class="dk-in num" placeholder="الكمية" inputmode="decimal"><input id="${p}Pr" class="dk-in num" placeholder="${pur?'سعر الشراء':'السعر'}" inputmode="decimal">${pur?'<span></span><span></span>':'<span></span>'}<span class="muted" style="font-size:12px">Enter ↵</span><span></span></div>`;}
 function dkBindEntry(p,add,priceFn){const c=$('#'+p+'Code');if(!c)return;
   const pick=it=>{const q=N($('#'+p+'Qty').value)||1,pr=$('#'+p+'Pr').value.trim();add(it,q,pr===''?null:N(pr));['Code','Name','Qty','Pr'].forEach(k=>{const e=$('#'+p+k);if(e)e.value='';});setTimeout(()=>$('#'+p+'Code')?.focus(),20);};
   c.addEventListener('keydown',e=>{if(e.key!=='Enter')return;e.preventDefault();const v=c.value.trim();if(!v)return;const it=findByCode(v);if(it)pick(it);else{beep&&0;toast('مفيش صنف بالكود '+v);c.select();}});
@@ -2108,7 +2182,7 @@ function pgPosDsk(){const sale=cart.kind==='sale';document.body.classList.toggle
   ${cart.editId?`<div class="edit-bar">✏️ بتعدّل ${sale?'فاتورة البيع':'المرتجع'} رقم ${cart.editNo} — عدّل الأصناف ودوس «حفظ»<button class="btn sm ghost" onclick="cancelEdit()">إلغاء التعديل</button></div>`:''}
   <div class="dk-bar" id="dkBar"></div>
   <div class="pos-search dk-srch xsrch"><button class="btn xbtn dk" title="بند إضافي — اسم وسعر من غير كود" onclick="xtraAsk('s')">➕ بند إضافي</button><input id="posQ" class="inp" placeholder="🔍 ابحث باسم الصنف أو الكود أو امسح الباركود   (F2)" autocomplete="off"><div class="pres" id="posRes"></div></div>
-  <div class="dk-tbl ${sale?'':'ret'}"><div class="dk-row dk-head"><span>#</span><span>الكود</span><span>الصنف</span><span>الرصيد</span><span>الكمية</span><span>السعر</span><span>الإجمالي</span><span></span></div>${dkEntry('e')}<div id="cartBox"></div></div>
+  <div class="dk-tbl ${sale?'':'ret'}"><div class="dk-row dk-head"><span>#</span><span>الكود</span><span>الصنف</span><span>الرصيد</span><span>الكمية</span><span>السعر</span><span>خصم %</span><span>الإجمالي</span><span></span></div>${dkEntry('e')}<div id="cartBox"></div></div>
   </div><div id="dkDrw"></div></div><div class="dk-foot" id="posBot"></div>`;
   bindSearch('posQ','posRes',it=>posAddQ(it,1,null),i=>priceOf(i,cart.ptype),!CU()||canAct('cost'));dkBindEntry('e',posAddQ,i=>priceOf(i,cart.ptype));
   renderCart();btPaint();setTimeout(()=>{dkFit();$('#eCode')?.focus();},30);}
@@ -2151,7 +2225,7 @@ async function splitSave(mode){const sel=cart.lines.filter(l=>l._sel);if(!sel.le
 function renderCartDsk(box){const n=cart.lines.length;
   box.innerHTML=!n?`<div class="empty">🛒 الفاتورة فاضية — اكتب الكود في السطر اللي فوق أو امسح الباركود</div>`:cart.lines.map((l,i)=>{const it=item(l.iid);return`<div class="dk-row${l.iid===CART_LAST?' last':''}${l._sel?' sel':''}"><span class="muted">${n-i}</span><span class="dk-code"><bdi>${esc(l.code||'')}</bdi>${l.code?'<button type="button" class="dk-cp" title="نسخ الكود" onclick="copyText(this.previousElementSibling.textContent)">📋</button>':''}<button type="button" class="dk-sel${l._sel?' on':''}" title="اختار الصنف عشان تنقله لفاتورة تانية" onclick="selTgl(${i})">${l._sel?'✔':''}</button>${lhArw(l,i)}</span><span class="dk-name" ${l.x?'':`data-lp="${l.iid}" data-lpk="s" title="ضغطة طويلة: بيانات الصنف"`}><b>${esc(l.name)}</b>${l.x?' <small class="xtag">➕ بند إضافي</small>':''}${it?.partNo?` <span class="pn-chip" onclick="copyText(this.querySelector('bdi').textContent)">PN <bdi dir="ltr">${esc(it.partNo)}</bdi> 📋</span>`:''}</span><span class="muted">${it?f(it.qty):'-'}</span>
   <span class="qty"><button onclick="stepLine(${i},-1)">−</button><input inputmode="decimal" value="${l.qty}" oninput="updLine(${i},'qty',this.value)" onfocus="this.select()"><button onclick="stepLine(${i},1)">+</button></span>
-  <span class="lossbox"><input class="cellinp${lossOf(l)?' loss':''}" inputmode="decimal" value="${l.price}" ${priceLocked()?'readonly title="🔒 السعر مقفول"':''} oninput="updLine(${i},'price',this.value)" onfocus="this.select()">${lossW(l,i)}</span><b id="lt${i}">${f(N(l.qty)*N(l.price))}</b><button class="btn xs red" onclick="delLine(${i})">✕</button></div>${lhPanel(l,i,1)}`;}).join('')+selBar();}
+  <span class="lossbox"><input class="cellinp${lossOf(l)?' loss':''}" inputmode="decimal" value="${l.price}" ${priceLocked()?'readonly title="🔒 السعر مقفول"':''} oninput="updLine(${i},'price',this.value)" onfocus="this.select()">${lossW(l,i)}</span><input class="cellinp dscin" inputmode="decimal" value="${N(l.dsc)||''}" placeholder="0" ${priceLocked()?'readonly':''} oninput="updLine(${i},'dsc',this.value)" onfocus="this.select()"><span class="pbt"><b id="lt${i}">${f(N(l.qty)*lnSP(l))}</b><span class="pba" id="lba${i}">${slBA(l)}</span></span><button class="btn xs red" onclick="delLine(${i})">✕</button></div>${lhPanel(l,i,1)}`;}).join('')+selBar();}
 function renderSumDsk(){const c=cust(cart.cid),sale=cart.kind==='sale';
   $('#dkBar').innerHTML=`<span id="dkNo" class="dk-no ${sale?'':'ret'}">${cart.editId?'تعديل ':''}${sale?'فاتورة':'مرتجع'} <b>${curNo()}</b></span><div class="dk-seg"><button class="${sale?'on':''}" onclick="setKind('sale')">🛒 بيع</button><button class="${!sale?'on':''}" onclick="setKind('return')">↩️ مرتجع</button><button onclick="showHeld()">⏸️ معلّقة (${S.held.length})</button></div>
    ${whSel(cart.wh,"setCartWh(this.value)",sale?'🏬 بيع من':'🏬 يرجع لـ')}
@@ -2220,25 +2294,26 @@ function renderCart(){
   const box=$('#cartBox');if(!box)return;
   if($('#dkBar')){renderCartDsk(box);return renderSum();}
   box.innerHTML=!cart.lines.length?`<div class="empty">🛒 الفاتورة فاضية — ابحث عن صنف أو امسح الباركود</div>`:
-  `<div class="tbl-wrap"><table class="tbl resp compact"><thead><tr><th>الصنف</th><th>الكمية</th><th>سعر البيع</th><th>الإجمالي</th></tr></thead><tbody>
+  `<div class="tbl-wrap"><table class="tbl resp compact"><thead><tr><th>الصنف</th><th>الكمية</th><th>سعر البيع</th><th>خصم %</th><th>الإجمالي</th></tr></thead><tbody>
   ${cart.lines.map((l,i)=>{const it=item(l.iid);return`<tr class="${l._sel?'sel-row':''}"><td data-label="الصنف"><div class="cart-item-head"><span ${l.x?'':`data-lp="${l.iid}" data-lpk="s" title="ضغطة طويلة: بيانات الصنف"`}><b>${esc(l.name)}</b><br>${l.x?'<small class="xtag">➕ بند إضافي</small>':`<small>${esc(l.code)} · رصيد ${it?f(it.qty):'-'}</small>`}${it?.partNo?`<br><span class="pn-chip" title="نسخ رقم القطعة" onclick="event.stopPropagation();copyText(this.querySelector('bdi').textContent)">PN <bdi dir="ltr">${esc(it.partNo)}</bdi> 📋</span>`:''}</span><span style="display:flex;gap:6px;align-items:center">${lhArw(l,i)}<button type="button" class="dk-sel m${l._sel?' on':''}" title="اختار الصنف عشان تنقله لفاتورة تانية" onclick="selTgl(${i})">${l._sel?'✔':''}</button><button class="btn xs red" onclick="delLine(${i})">✕</button></span></div>${lhPanel(l,i)}</td>
   <td data-label="الكمية"><div class="qty"><button onclick="stepLine(${i},-1)">−</button><input inputmode="decimal" value="${l.qty}" oninput="updLine(${i},'qty',this.value)" onfocus="this.select()"><button onclick="stepLine(${i},1)">+</button></div></td>
   <td data-label="سعر البيع"><div class="lossbox"><input class="cellinp${lossOf(l)?' loss':''}" inputmode="decimal" value="${l.price}" ${priceLocked()?'readonly title="🔒 السعر مقفول"':''} oninput="updLine(${i},'price',this.value)" onfocus="this.select()">${lossW(l,i)}</div></td>
-  <td data-label="الإجمالي" class="num"><b id="lt${i}">${f(N(l.qty)*N(l.price))}</b></td></tr>`;}).join('')}</tbody></table></div>`+selBar();
+  <td data-label="خصم %"><input class="cellinp dscin" inputmode="decimal" value="${N(l.dsc)||''}" placeholder="0" ${priceLocked()?'readonly':''} oninput="updLine(${i},'dsc',this.value)" onfocus="this.select()"></td>
+  <td data-label="الإجمالي" class="num"><b id="lt${i}">${f(N(l.qty)*lnSP(l))}</b><div class="pba" id="lba${i}">${slBA(l)}</div></td></tr>`;}).join('')}</tbody></table></div>`+selBar();
   renderSum();
 }
 // ===== تحذير سعر البيع أقل من سعر الشراء =====
 let LOSS_OK=false;
 const LOSS_SVG='<svg viewBox="0 0 24 24" width="22" height="22"><path d="M12 2.5 1.5 21h21z" fill="#dc2626" stroke="#dc2626" stroke-linejoin="round" stroke-width="1.5"/><path d="M12 9v5.2M12 17.6v.2" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg>';
 function lossBuy(l){return costOf(item(l.iid),l);}
-function lossOf(l){if(!cart||cart.kind!=='sale')return false;const b=lossBuy(l);return b>0&&N(l.price)<b-0.0001;}
+function lossOf(l){if(!cart||cart.kind!=='sale')return false;const b=lossBuy(l);return b>0&&lnSP(l)<b-0.0001;}
 const lossLbl=()=>avgOn()?'سعر التكلفة':'سعر الشراء';
 function lossTip(l){return 'سعر البيع أقل من '+lossLbl()+((!CU()||canAct('cost'))?' ('+f(lossBuy(l))+')':'');}
 function lossW(l,i){return `<span class="lossw" id="lw${i}" title="${lossTip(l)}" onclick="toast('⚠️ '+this.title,3500)" style="${lossOf(l)?'':'display:none'}">${LOSS_SVG}</span>`;}
 function lossUpd(i){const w=$('#lw'+i),l=cart.lines[i];if(!w||!l)return;const b=lossOf(l);w.style.display=b?'':'none';w.title=lossTip(l);const inp=w.parentNode.querySelector('input');if(inp)inp.classList.toggle('loss',b);}
 function lossAsk(again){if(LOSS_OK||cart.kind!=='sale')return false;const L=cart.lines.filter(l=>N(l.qty)>0&&lossOf(l));if(!L.length)return false;const sc=!CU()||canAct('cost');
   modal('⚠️ أسعار أقل من '+lossLbl(),`<div class="note" style="background:#fef2f2;border-color:#fca5a5;color:#991b1b;margin-bottom:10px">في <b>${L.length}</b> ${L.length>1?'أصناف سعر بيعهم':'صنف سعر بيعه'} أقل من ${lossLbl()}:</div>
-  <ol class="losslist">${L.map(l=>`<li><b>${esc(l.name)}</b> <small class="muted">— كود ${esc(l.code||'-')}</small><br>سعر البيع <b style="color:#dc2626">${f(l.price)}</b>${sc?' &nbsp;·&nbsp; '+lossLbl()+' <b>'+f(lossBuy(l))+'</b>':''}</li>`).join('')}</ol>
+  <ol class="losslist">${L.map(l=>`<li><b>${esc(l.name)}</b> <small class="muted">— كود ${esc(l.code||'-')}</small><br>سعر البيع <b style="color:#dc2626">${f(lnSP(l))}</b>${sc?' &nbsp;·&nbsp; '+lossLbl()+' <b>'+f(lossBuy(l))+'</b>':''}</li>`).join('')}</ol>
   <div class="muted" style="margin:10px 0 4px">لو عايز تبيع بالأسعار دي، دوس «تأكيد وحفظ».</div>`,
   `<button class="btn red" onclick="closeModal();LOSS_OK=true;${again}">✅ تأكيد وحفظ</button><button class="btn ghost" onclick="closeModal()">↩️ رجوع أعدّل السعر</button>`);
   return true;}
@@ -2340,7 +2415,7 @@ function rbDel(grp){const L=S.ledger.filter(e=>e.type==='rebate'&&(e.grp||e.id)=
   confirmBox(`تلغي خصم الشريحة ده بالكامل؟ (${fm(tot)} على ${L.length} ${L.length>1?'فواتير':'فاتورة'}) — رصيد المورد والأرباح هيرجعوا زي ما كانوا.`,async()=>{AUD.skip.add('ledger');try{for(const e of L)await removeRec('ledger',e.id);}finally{AUD.skip.delete('ledger');}try{audit('del','الموردين','إلغاء خصم شريحة '+fm(tot));}catch(x){}toast('🗑️ اتلغى الخصم');statement(e0.party,e0.pid);},'إلغاء الخصم');}
 function stepLine(i,d){const l=cart.lines[i];l.qty=Math.max(0,N(l.qty)+d);if(!l.qty)cart.lines.splice(i,1);renderCart();}
 function delLine(i){const l=cart.lines[i];if(!l)return;confirmBox('هل إنت متأكد إنك عايز تحذف الصنف <b>'+esc(l.name)+'</b> من الفاتورة؟',()=>{closeModal();cart.lines.splice(i,1);renderCart();},'نعم، احذف');}
-function updLine(i,k,v){if(k==='price'&&priceLocked())return toast('🔒 مش مسموح لك تغيّر السعر');cart.lines[i][k]=N(v);const e=$('#lt'+i);if(e)e.textContent=f(N(cart.lines[i].qty)*N(cart.lines[i].price));lossUpd(i);refreshSum();}
+function updLine(i,k,v){if((k==='price'||k==='dsc')&&priceLocked())return toast('🔒 مش مسموح لك تغيّر السعر');cart.lines[i][k]=N(v);const e=$('#lt'+i);if(e)e.textContent=f(N(cart.lines[i].qty)*lnSP(cart.lines[i]));const ba=$('#lba'+i);if(ba)ba.innerHTML=slBA(cart.lines[i]);lossUpd(i);refreshSum();}
 function setPtype(p){cart.ptype=p;cart.lines.forEach(l=>{const it=item(l.iid);if(it)l.price=priceOf(it,p);});renderCart();}
 // ================= آخر فواتير العميل / المورد (تحت شاشة البيع والمشتريات) =================
 const HIST={c:{per:'30'},s:{per:'30'}};
@@ -2383,7 +2458,7 @@ function renderSum(){
 function sMode(){cart.paid=cart.paid==null?0:null;refreshSum();if(cart.paid!=null){const p=$('#sPaid');if(p){p.value='';p.focus();}}}
 function refreshSum(){setTimeout(draftSave,0);
   const t=totals(),p=$('#sPaid');if(!$('#sTot'))return;
-  $('#sCnt').textContent=cart.lines.length;$('#sTot').textContent=f(t.total);$('#sNet').textContent=fm(t.net);const di=$('#sDiscI');if(di){di.style.display=t.disc?'':'none';di.innerHTML=t.disc?`<span>قبل الخصم: <s>${fm(t.total)}</s></span><span>الخصم${cart.dPct!=null?' '+f(N(cart.dPct))+'%':''}: <b style="color:#c62828">−${fm(t.disc)}</b></span><span>بعد الخصم: <b>${fm(t.net)}</b></span>`:'';}
+  $('#sCnt').textContent=cart.lines.length;$('#sTot').textContent=f(t.total);$('#sNet').textContent=fm(t.net);const di=$('#sDiscI');if(di){di.style.display=(t.disc||t.pre!==t.total)?'':'none';di.innerHTML=(t.pre!==t.total?`<span>قبل خصم الأصناف: <s>${fm(t.pre)}</s> ← بعد: <b>${fm(t.total)}</b></span>`:'')+(t.disc?`<span>قبل خصم الفاتورة: <s>${fm(t.total)}</s></span><span>الخصم${cart.dPct!=null?' '+f(N(cart.dPct))+'%':''}: <b style="color:#c62828">−${fm(t.disc)}</b></span><span>بعد الخصم: <b>${fm(t.net)}</b></span>`:'');}
   const sm=$('#sMode'),cash=cart.paid==null;if(sm){sm.className='pay-mode '+(cash?'cash':'credit');sm.innerHTML=cash?'💵 نقدي':'🕒 آجل';const rw=$('#sPaidRow');if(rw)rw.style.display=cash?'none':'';}
   if(cash&&document.activeElement!==p)p.value=t.net;else if(sm&&!cash&&document.activeElement!==p)p.value=cart.paid?cart.paid:'';
   $('#sRemL').textContent=cart.kind==='sale'?(t.rem>=0?'الباقي على العميل (آجل)':'الباقي للعميل (فكّة)'):'يُخصم من حساب العميل';
@@ -2416,7 +2491,7 @@ async function saveInvoice(print){if(lossAsk('saveInvoice('+(print?'true':'false
     for(const e of S.ledger.filter(e=>e.ref===old.id))await removeRec('ledger',e.id);}
   const no=old?old.no:takeNo(cart.kind,SHOWN_NO);
   const inv={id:old?old.id:uid(),no,kind:cart.kind,wh:cart.wh||'main',date:cart.date||(old?old.date:today()),time:old?old.time:nowT(),created:old?old.created:new Date().toISOString(),edited:old?today()+' '+nowT():undefined,cid:c?.id||null,cname:c?.name||'',cphone:c?.phone||'',ptype:cart.ptype,
-    lines:cart.lines.map(l=>({iid:l.iid,code:l.code,name:l.name,qty:N(l.qty),price:N(l.price),buy:costOf(item(l.iid),l)})),total:t.total,disc:t.disc,net:t.net,paid,rem:r2(t.net-paid),refNo:cart.refNo||null,user:old?.user||curName(),dev:old?.dev||(syOn()?syDev():undefined)};
+    lines:cart.lines.map(l=>({iid:l.iid,code:l.code,name:l.name,qty:N(l.qty),price:lnSP(l),...(N(l.dsc)>0?{lp:N(l.price),dsc:N(l.dsc)}:{}),buy:costOf(item(l.iid),l)})),total:t.total,disc:t.disc,net:t.net,paid,rem:r2(t.net-paid),refNo:cart.refNo||null,user:old?.user||curName(),dev:old?.dev||(syOn()?syDev():undefined)};
   const sign=sale?-1:1;
   for(const l of inv.lines){const it=item(l.iid);if(it){it.qty=r2(N(it.qty)+sign*l.qty);await save('items',it);}}
   if(c&&inv.rem)await save('ledger',{id:uid(),party:'c',pid:c.id,date:inv.date,created:inv.created,type:inv.kind,ref:inv.id,refNo:inv.no,amt:sale?inv.rem:-inv.rem,note:(sale?'فاتورة بيع ':'مرتجع ')+inv.no});
@@ -2570,7 +2645,7 @@ function invView(id){
 }
 function editInvoice(id){if(!canAct('edit'))return toast('🔒 مش مسموح لك تعدّل الفواتير');const i=S.invoices.find(x=>x.id===id);if(!i)return;
   if(cart.lines.length&&!cart.editId){S.held.push({id:uid(),at:today()+' '+nowT(),cart:JSON.parse(JSON.stringify(cart))});saveHeld();toast('الفاتورة اللي كانت مفتوحة اتعلّقت');}
-  cart=newCart(i.kind);Object.assign(cart,{date:i.date!==today()?i.date:null,cid:i.cid,ptype:i.ptype||'retail',disc:N(i.disc),paid:N(i.rem)?N(i.paid):null,refNo:i.refNo||null,editId:i.id,editNo:i.no,wh:i.wh||'main',lines:i.lines.map(l=>({iid:l.iid,code:l.code,name:l.name,qty:N(l.qty),price:N(l.price),buy:N(l.buy)}))});
+  cart=newCart(i.kind);Object.assign(cart,{date:i.date!==today()?i.date:null,cid:i.cid,ptype:i.ptype||'retail',disc:N(i.disc),paid:N(i.rem)?N(i.paid):null,refNo:i.refNo||null,editId:i.id,editNo:i.no,wh:i.wh||'main',lines:i.lines.map(l=>({iid:l.iid,code:l.code,name:l.name,qty:N(l.qty),price:l.lp!=null?N(l.lp):N(l.price),dsc:N(l.dsc),buy:N(l.buy)}))});
   closeModal();if(CUR==='pos')pgPos();else location.hash='pos';}
 function returnFrom(id){const i=S.invoices.find(x=>x.id===id);cart=newCart('return');cart.cid=i.cid;cart.ptype=i.ptype;cart.refNo=i.no;cart.lines=i.lines.map(l=>({...l}));closeModal();location.hash='pos';if(CUR==='pos')pgPos();toast('عدّل الكميات المرتجعة واحذف الباقي');}
 function delInvoice(id){if(!canAct('del'))return toast('🔒 مش مسموح لك تحذف الفواتير');
