@@ -616,7 +616,7 @@ div:has(> .xbtn:not(.dk)){flex-wrap:wrap}.xbtn:not(.dk){flex:1 1 100%;padding:10
 .wal-row .wal-c{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;flex:1}.wal-row .wal-sel{max-width:210px}.wal-a,.wal-f{max-width:120px}.wal-in{display:flex;align-items:center;gap:6px}.wal-in .inp{width:auto;max-width:200px}.wal-in .wal-sel,.dk-foot .wal-in .wal-sel{width:auto;min-width:170px;font-size:14px;padding:2px 8px;line-height:1.3}.dk-foot .wal-in .wal-a,.dk-foot .wal-in .wal-f{width:96px}.wal-in .wal-a,.wal-in .wal-f{max-width:100px}
 .wal-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin:10px 0}.wal-card{display:flex;align-items:center;gap:10px;background:#fff;border:2px solid #e2e8f0;border-radius:14px;padding:12px;cursor:pointer}.wal-card.on{border-color:#f28c28;box-shadow:0 2px 10px rgba(242,140,40,.25)}.wal-card.off{opacity:.55}
 .wal-card .wi{font-size:28px}.wal-card small{display:block;color:#64748b;font-size:12px}.wal-card .wb{font-weight:800;font-size:17px;color:#0f2a4d}.wal-acts{flex-wrap:wrap}
-.web-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.web-tabs button{border:0;background:#fff;border-radius:12px;padding:10px 14px;font:inherit;font-weight:700;cursor:pointer;box-shadow:0 1px 3px rgba(15,42,77,.1);position:relative}.web-tabs button.on{background:#0f2a4d;color:#fff}
+.web-gate{text-align:center;padding:26px 16px}.web-gate h3{margin:6px 0;font-size:20px}.web-feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:14px 0;text-align:right}.web-feat div{background:#f1f5f9;border-radius:12px;padding:10px;font-size:14px;font-weight:700}.web-feat span{margin-inline-end:6px}.web-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.web-tabs button{border:0;background:#fff;border-radius:12px;padding:10px 14px;font:inherit;font-weight:700;cursor:pointer;box-shadow:0 1px 3px rgba(15,42,77,.1);position:relative}.web-tabs button.on{background:#0f2a4d;color:#fff}
 .web-bd{display:inline-block;min-width:20px;height:20px;line-height:20px;text-align:center;border-radius:10px;background:#e53935;color:#fff;font-size:12px;font-weight:800;margin-inline-start:6px;padding:0 5px}
 .web-o .web-oh{display:flex;justify-content:space-between;align-items:center;gap:8px}.web-st{color:#fff;border-radius:20px;padding:3px 10px;font-size:12px;font-weight:800;white-space:nowrap}.web-oi{margin:6px 0;line-height:1.8;font-size:14px}
 .web-th{width:44px;height:44px;border-radius:8px;object-fit:cover;background:#eef2f7;display:inline-flex;align-items:center;justify-content:center}
@@ -639,7 +639,7 @@ div:has(> .xbtn:not(.dk)){flex-wrap:wrap}.xbtn:not(.dk){flex:1 1 100%;padding:10
   </header>
   <aside class="side" id="side">
     <nav id="nav"></nav>
-    <div class="side-foot"><div id="curUser" style="color:#f6b26b;font-weight:700;margin-bottom:6px"></div><button class="btn sm ghost" id="logoutBtn" onclick="logout()" style="color:#cfd9ea;border-color:#2c4a75;display:none;margin-bottom:8px">🚪 تسجيل خروج</button><br>إدارة الحسابات والمخازن<br><small>الإصدار 9.1</small><div class="emp-sig"><b dir="ltr">M Power Software</b><div>برنامج M Power POS</div><div dir="ltr">© M Power Software</div></div></div>
+    <div class="side-foot"><div id="curUser" style="color:#f6b26b;font-weight:700;margin-bottom:6px"></div><button class="btn sm ghost" id="logoutBtn" onclick="logout()" style="color:#cfd9ea;border-color:#2c4a75;display:none;margin-bottom:8px">🚪 تسجيل خروج</button><br>إدارة الحسابات والمخازن<br><small>الإصدار 9.2</small><div class="emp-sig"><b dir="ltr">M Power Software</b><div>برنامج M Power POS</div><div dir="ltr">© M Power Software</div></div></div>
   </aside>
   <div class="scrim" id="scrim"></div>
   <main id="view"><div class="empty" style="padding:60px 20px;font-size:17px">⏳ جاري فتح البرنامج...<br><small style="color:#f28c28;font-weight:700" dir="ltr">M Power Software</small></div></main>
@@ -3727,7 +3727,7 @@ function wipe(){confirmBox('<b>مسح كل البيانات نهائياً؟</b>
 // ================= M Power — الحساب والترخيص والباك اب على السيرفر =================
 const MPC={url:'https://sceoyqqrxqpnbmsxqqon.supabase.co',key:'sb_publishable_MlWoRjVRBQn7FpPs4V76MA_bCvTeOPS',wa:'201041904120',price:1500,name:'M Power Gold'};
 const MP_TRIAL_PAGES=['home','bot','att','pos','invoices','purch','pup','items','supp','inq','set','acct','gold'];
-const MP_FREE_ALWAYS=['acct','gold','bot'];
+const MP_FREE_ALWAYS=['web','acct','gold','bot'];
 const MPK={s:'mp_sess',l:'mp_lic',d:'mp_dev',b:'mp_bk'};
 const MP={sess:null,lic:null,dirty:false,busy:false};
 function mpLS(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,JSON.stringify(v));}catch{return null;}}
@@ -3878,7 +3878,7 @@ function mpLockPage(){const s=mpState(),pg=CUR;const nm=(NAV.find(n=>n[0]===pg)|
   view().innerHTML=`<div class="card" style="max-width:520px;margin:30px auto;text-align:center"><div style="font-size:58px">🔒</div><h2>${esc(nm)} في نسخة إمباور جولد</h2>
    <p class="muted" style="margin:8px 0 16px;line-height:1.9">التقارير، العملاء، الخزينة، تحليل الفواتير، طباعة الباركود، حركة الصنف... كله بيتفتح مع إمباور جولد.</p>
    <a class="btn gold full" href="#gold" style="text-decoration:none;justify-content:center">⭐ اعرف أكتر عن إمباور جولد</a><a class="btn ghost full" href="#home" style="margin-top:8px;text-decoration:none;justify-content:center">رجوع</a></div>`;}
-const MP_ED='pc';const MP_VER='9.1';
+const MP_ED='pc';const MP_VER='9.2';
 const MP_PKGS=()=>MP_ED==='pc'?[['💻','نسخة الكمبيوتر',1500,'جهاز كمبيوتر واحد'],['💻📱','كمبيوتر + موبايل',2000,'الكمبيوتر والموبايل على نفس الداتا ومتزامنين']]:[['📱','نسخة الموبايل',1500,'موبايل واحد'],['📱💻','موبايل + كمبيوتر',2000,'الموبايل والكمبيوتر على نفس الداتا ومتزامنين']];
 function mpWaBuy(k){const l=MP.lic||{},pk=MP_PKGS()[k||0];return'https://wa.me/'+MPC.wa+'?text='+encodeURIComponent(`السلام عليكم 👋\nعايز أشتري ⭐ إمباور جولد — ${pk[1]} (${pk[2]} ج)\n🏪 المحل: ${l.shop||S.set.shop||''}\n📧 الإيميل: ${l.email||MP.sess?.email||''}\n📱 الموبايل: ${l.phone||S.set.phone||''}`);}
 function pgGold(){const s=mpState();if(s==='renew')return mpLockPage();
@@ -3965,15 +3965,15 @@ if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))window.addEv
 // ================= 🛒 المتجر الأونلاين (الويب سايت) =================
 const STORE_URL='https://mpowersoftware20-dotcom.github.io/mpower-pos/store.html';
 const WEB={me:null,items:new Map(),orders:[],since:null,tab:'ord',q:'',of:'open',loaded:false,t:null,av:0,busy:false};
-const webOK=()=>typeof mpState==='function'&&mpState()==='gold'&&MP.sess&&navigator.onLine;
+const webOK=()=>!!(MP.sess&&navigator.onLine);const webAct=()=>!!(WEB.me&&WEB.me.st&&WEB.me.st.active);
 const webImg=p=>p?MPC.url+'/storage/v1/object/public/store/'+p.split('/').map(encodeURIComponent).join('/'):'';
 const webLink=()=>WEB.me&&WEB.me.store&&WEB.me.store.slug?STORE_URL+'?s='+WEB.me.store.slug:'';
 const WOS={new:['🆕','جديد','#f28c28'],accepted:['✅','اتأكد','#1f56b3'],shipping:['🛵','في الطريق','#7c3aed'],done:['🎉','اتسلم','#1e9e57'],rejected:['❌','مرفوض','#c62828'],cancelled:['🚫','اتلغى','#64748b']};
-const WERR=e=>/not_gold/.test(e.message)?'المتجر الأونلاين للجولد بس':/slug_taken/.test(e.message)?'اسم اللينك ده محجوز لمحل تاني — اختار اسم تاني':/bad_slug/.test(e.message)?'اسم اللينك: حروف إنجليزي صغيرة وأرقام وشرطة (-) بس، من 3 لـ 30':/schema cache|function|does not exist/i.test(e.message)?'⚠️ لازم تحديث السيرفر v8 يتشغّل الأول':'⚠️ '+e.message;
+const WERR=e=>/not_gold/.test(e.message)?'🔒 المتجر الأونلاين مقفول — ابدأ التجربة المجانية أو فعّله':/slug_taken/.test(e.message)?'اسم اللينك ده محجوز لمحل تاني — اختار اسم تاني':/bad_slug/.test(e.message)?'اسم اللينك: حروف إنجليزي صغيرة وأرقام وشرطة (-) بس، من 3 لـ 30':/schema cache|function|does not exist/i.test(e.message)?'⚠️ لازم تحديث السيرفر v8 يتشغّل الأول':'⚠️ '+e.message;
 async function webLoad(force){if(!webOK())return false;if(WEB.loaded&&!force)return true;
-  WEB.me=await mpRpc('mp_store_me',{});const L=await mpRpc('mp_store_items_mine',{});WEB.items=new Map((L||[]).map(x=>[x.id,x]));WEB.loaded=true;return true;}
+  WEB.me=await mpRpc('mp_store_me',{});WEB.meAt=Date.now();const L=await mpRpc('mp_store_items_mine',{});WEB.items=new Map((L||[]).map(x=>[x.id,x]));WEB.loaded=true;return true;}
 async function webPoll(){clearTimeout(WEB.t);WEB.t=setTimeout(webPoll,30000);if(!webOK()||!can('web')||WEB.busy)return;WEB.busy=true;
-  try{if(!WEB.loaded)await webLoad();if(!WEB.me||!WEB.me.store){WEB.busy=false;return;}
+  try{if(!WEB.loaded)await webLoad();else if(Date.now()-(WEB.meAt||0)>10*6e4){WEB.me=await mpRpc('mp_store_me',{});WEB.meAt=Date.now();}if(!WEB.me||!WEB.me.store||!webAct()){WEB.busy=false;return;}
     const L=await mpRpc('mp_orders_mine',{p_since:WEB.since,p_limit:WEB.since?200:300});const fresh=[];
     for(const o of L||[]){const i=WEB.orders.findIndex(x=>x.id===o.id);if(i<0){WEB.orders.push(o);if(WEB.since&&o.status==='new')fresh.push(o);}else WEB.orders[i]=o;if(!WEB.since||o.updated_at>WEB.since)WEB.since=o.updated_at;}
     if(!WEB.since)WEB.since=new Date(Date.now()-60000).toISOString();
@@ -3991,12 +3991,27 @@ async function webAvailSync(){if(!WEB.me||!WEB.me.store||!WEB.me.store.show_stoc
 // ---- الصفحة ----
 function pgWeb(arg){if(arg&&['ord','items','set'].includes(arg))WEB.tab=arg;
   const head=`<div class="page-h"><h2>🛒 الويب سايت</h2>${webLink()?`<a class="btn ghost sm" href="${esc(webLink())}" target="_blank" rel="noopener">👁️ افتح المتجر</a>`:''}</div>`;
-  if(!(typeof mpState==='function'&&mpState()==='gold')){view().innerHTML=head+`<div class="card" style="text-align:center;padding:30px"><div style="font-size:52px">🛒</div><b style="font-size:18px">متجر أونلاين باسم محلك</b><p class="muted" style="line-height:1.9">الزبون يفتح اللينك أو يصوّر الـ QR، يختار المنتجات ويطلب، والطلب يوصلك هنا على طول.<br>الميزة دي مع <b>⭐ إمباور جولد</b>.</p><a class="btn pri" href="#gold">⭐ اعرف الجولد</a></div>`;return;}
+  if(!MP.sess){view().innerHTML=head+`<div class="card" style="text-align:center;padding:30px"><div style="font-size:52px">🛒</div><b style="font-size:18px">متجر أونلاين باسم محلك</b><p class="muted" style="line-height:1.9">عشان تفتح المتجر لازم تكون داخل بحسابك (الإيميل) على البرنامج.</p></div>`;return;}
   if(!navigator.onLine){view().innerHTML=head+'<div class="card empty">📶 الويب سايت محتاج نت</div>';return;}
   view().innerHTML=head+`<div class="web-tabs">${[['ord','📦 طلبات الموقع'],['items','🏷️ المنتجات على الموقع'],['set','⚙️ إعدادات الموقع']].map(([k,t])=>`<button class="${WEB.tab===k?'on':''}" onclick="WEB.tab='${k}';pgWeb()">${t}${k==='ord'?`<span class="web-bd" id="wbT" style="${WEB.orders.some(o=>o.status==='new')?'':'display:none'}">${WEB.orders.filter(o=>o.status==='new').length}</span>`:''}</button>`).join('')}</div><div id="webB"><div class="card empty">⏳ بيحمّل...</div></div>`;
-  webLoad().then(()=>{if(CUR!=='web')return;if(!WEB.me.store&&WEB.tab!=='set')WEB.tab='set';({ord:webOrders,items:webItems,set:webSet})[WEB.tab]();if(WEB.tab==='ord'&&!WEB.orders.length)webPoll();})
+  const ld=WEB.loaded?mpRpc('mp_store_me',{}).then(m=>{WEB.me=m;WEB.meAt=Date.now();}):webLoad();
+  ld.then(()=>{if(CUR!=='web')return;if(!webAct())return webGate();webTrialBar();if(!WEB.me.store&&WEB.tab!=='set')WEB.tab='set';({ord:webOrders,items:webItems,set:webSet})[WEB.tab]();if(WEB.tab==='ord'&&!WEB.orders.length)webPoll();})
    .catch(e=>{const b=$('#webB');if(b)b.innerHTML=`<div class="card empty">${esc(WERR(e))}</div>`;});
   try{if('Notification' in window&&Notification.permission==='default')Notification.requestPermission();}catch(e){}}
+const MP_SUP_WA='201041904120';
+function webLeft(t){const ms=new Date(t)-Date.now();if(ms<=0)return'خلصت';const d=Math.floor(ms/864e5),h=Math.ceil((ms%864e5)/36e5);return d?`${d} يوم${h&&d<2?' و'+h+' ساعة':''}`:`${h} ساعة`;}
+function webBuyWA(){const st=WEB.me&&WEB.me.st||{};const msg=`السلام عليكم، عايز أفعّل المتجر الأونلاين (${fm(st.price||2000)}) على حساب: ${MP.sess&&MP.sess.email||''}${S.set.shop?' — '+S.set.shop:''}`;return'https://wa.me/'+MP_SUP_WA+'?text='+encodeURIComponent(msg);}
+function webGate(){const b=$('#webB'),st=(WEB.me&&WEB.me.st)||{};const t=document.querySelector('.web-tabs');if(t)t.style.display='none';if(!b)return;
+  const feats=`<div class="web-feat">${[['🔗','لينك و QR باسم محلك'],['🖼️','منتجاتك بالصور والأسعار'],['📦','الطلبات توصلك بصوت وإشعار'],['🧾','الطلب يتحول فاتورة بدوسة'],['🛵','مناطق وأسعار التوصيل'],['📊','متاح / خلصان حسب المخزن']].map(([i,t])=>`<div><span>${i}</span>${t}</div>`).join('')}</div>`;
+  if(st.off){b.innerHTML='<div class="card empty">⛔ الحساب موقوف — كلّم M Power</div>';return;}
+  if(!st.started){b.innerHTML=`<div class="card web-gate"><div style="font-size:56px">🛒</div><h3>متجر أونلاين باسم محلك</h3><p class="muted">الزبون يفتح اللينك أو يصوّر الـ QR، يختار ويطلب، والطلب يوصلك هنا على طول.</p>${feats}
+    <button class="btn pri" style="font-size:18px;padding:14px 26px" onclick="webTrial(this)">🎁 جرّب المتجر 3 أيام مجاناً</button><p class="muted" style="font-size:13px;margin-top:10px">بعد التجربة تفعّله بـ <b>${fm(st.price||2000)}</b> مرة واحدة.</p></div>`;return;}
+  b.innerHTML=`<div class="card web-gate"><div style="font-size:56px">🔒</div><h3>تجربة المتجر خلصت</h3><p class="muted">المتجر مقفول دلوقتي، والزباين بيشوفوا «المتجر مقفول مؤقتاً». منتجاتك وإعداداتك محفوظة زي ما هي — أول ما تفعّله يرجع يشتغل على طول.</p>${feats}
+   <div style="font-size:26px;font-weight:900;margin:8px 0">${fm(st.price||2000)} <small class="muted" style="font-size:14px;font-weight:400">مرة واحدة</small></div>
+   <a class="btn green" style="font-size:17px;padding:13px 22px;text-decoration:none" target="_blank" rel="noopener" href="${webBuyWA()}">💬 فعّل المتجر — كلّم M Power</a></div>`;}
+function webTrialBar(){const st=WEB.me.st||{};if(st.paid||!st.trial_until)return;const h=document.querySelector('.web-tabs');if(!h||$('#webTB'))return;
+  h.insertAdjacentHTML('beforebegin',`<div class="note" id="webTB" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px">🎁 <b>تجربة المتجر المجانية</b> — باقي <b>${webLeft(st.trial_until)}</b><span style="flex:1"></span><a class="btn green sm" style="text-decoration:none" target="_blank" rel="noopener" href="${webBuyWA()}">⭐ فعّله بـ ${fm(st.price||2000)}</a></div>`);}
+async function webTrial(btn){if(btn){btn.disabled=true;btn.textContent='⏳ ...';}try{const r=await mpRpc('mp_store_trial_start',{});WEB.me.st=r.st;WEB.meAt=Date.now();toast('🎉 التجربة المجانية بدأت — 3 أيام',4000);WEB.tab='set';pgWeb();setTimeout(webPoll,3000);}catch(e){toast(WERR(e));if(btn){btn.disabled=false;btn.textContent='🎁 جرّب المتجر 3 أيام مجاناً';}}}
 // ---- الطلبات ----
 function webOrders(){const b=$('#webB');if(!b)return;const F=WEB.of,L=WEB.orders.filter(o=>F==='all'||(F==='open'?['new','accepted','shipping'].includes(o.status):o.status===F));
   const nw=WEB.orders.filter(o=>o.status==='new').length;const t=$('#wbT');if(t){t.style.display=nw?'':'none';t.textContent=nw;}
