@@ -622,7 +622,7 @@ div:has(> .xbtn:not(.dk)){flex-wrap:wrap}.xbtn:not(.dk){flex:1 1 100%;padding:10
 .web-th{width:44px;height:44px;border-radius:8px;object-fit:cover;background:#eef2f7;display:inline-flex;align-items:center;justify-content:center}
 .web-if{text-align:center;margin-bottom:10px}.web-pic{width:180px;height:180px;margin:0 auto 8px;border-radius:14px;background:#eef2f7;display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:34px;color:#94a3b8}.web-pic img{width:100%;height:100%;object-fit:cover}.web-pic small{font-size:12px}
 .web-link{background:#f1f5f9;border-radius:12px;padding:10px;margin-top:10px;word-break:break-all;font-size:13px}.web-link .row-acts{margin-top:8px}
-</style>
+.nw{display:inline-block;background:linear-gradient(135deg,#ff3d3d,#ff8a00);color:#fff;font-size:10px;font-weight:900;letter-spacing:.5px;padding:1px 6px;border-radius:8px;margin-inline-start:6px;vertical-align:middle;line-height:16px;animation:nwP 1.6s ease-in-out infinite;font-family:Arial,sans-serif}@keyframes nwP{50%{transform:scale(1.12)}}@media (prefers-reduced-motion:reduce){.nw{animation:none}}</style>
 </head>
 <body>
 <div id="app">
@@ -639,7 +639,7 @@ div:has(> .xbtn:not(.dk)){flex-wrap:wrap}.xbtn:not(.dk){flex:1 1 100%;padding:10
   </header>
   <aside class="side" id="side">
     <nav id="nav"></nav>
-    <div class="side-foot"><div id="curUser" style="color:#f6b26b;font-weight:700;margin-bottom:6px"></div><button class="btn sm ghost" id="logoutBtn" onclick="logout()" style="color:#cfd9ea;border-color:#2c4a75;display:none;margin-bottom:8px">🚪 تسجيل خروج</button><br>إدارة الحسابات والمخازن<br><small>الإصدار 9.0</small><div class="emp-sig"><b dir="ltr">M Power Software</b><div>برنامج M Power POS</div><div dir="ltr">© M Power Software</div></div></div>
+    <div class="side-foot"><div id="curUser" style="color:#f6b26b;font-weight:700;margin-bottom:6px"></div><button class="btn sm ghost" id="logoutBtn" onclick="logout()" style="color:#cfd9ea;border-color:#2c4a75;display:none;margin-bottom:8px">🚪 تسجيل خروج</button><br>إدارة الحسابات والمخازن<br><small>الإصدار 9.1</small><div class="emp-sig"><b dir="ltr">M Power Software</b><div>برنامج M Power POS</div><div dir="ltr">© M Power Software</div></div></div>
   </aside>
   <div class="scrim" id="scrim"></div>
   <main id="view"><div class="empty" style="padding:60px 20px;font-size:17px">⏳ جاري فتح البرنامج...<br><small style="color:#f28c28;font-weight:700" dir="ltr">M Power Software</small></div></main>
@@ -2123,11 +2123,11 @@ let CUR='home';
 function go(){
   if(!window._extI){window._extI=1;try{extInit();}catch(e){console.error(e);}}
   DV++;stopCam();closeModal();document.body.classList.remove('dsk');
-  let [p,arg]=(location.hash.slice(1)||'home').split('/');CUR=PAGES[p]?p:'home';
+  let [p,arg]=(location.hash.slice(1)||'home').split('/');CUR=PAGES[p]?p:'home';if(NEWF[CUR])setTimeout(()=>seenNew(CUR),50);
   if(!can(CUR)){toast('🔒 مش مسموح لك تفتح الصفحة دي — كلّم المدير');CUR='home';arg=undefined;}
   if(CUR!=='labels'&&CUR!=='purch')labelFrom='';
-  $('#nav').innerHTML=NAV.filter(n=>can(n[0])).map(([k,i,t])=>`<a href="#${k}" class="${k===CUR?'on':''}${mpPageOK(k)?'':' mp-lk'}"><span class="ic">${i}</span>${t}${mpPageOK(k)?'':' <small class="mp-lki">🔒</small>'}</a>`).join('')+(window.insNav?insNav():'');
-  $('#bottom').innerHTML=BOTTOM.filter(n=>can(n[0])).map(([k,i,t])=>`<a href="#${k}" class="${k===CUR?'on':''}"><span class="ic">${i}</span>${t}</a>`).join('');
+  $('#nav').innerHTML=NAV.filter(n=>can(n[0])).map(([k,i,t])=>`<a href="#${k}" class="${k===CUR?'on':''}${mpPageOK(k)?'':' mp-lk'}"><span class="ic">${i}</span>${t}${newB(k)}${mpPageOK(k)?'':' <small class="mp-lki">🔒</small>'}</a>`).join('')+(window.insNav?insNav():'');
+  $('#bottom').innerHTML=BOTTOM.filter(n=>can(n[0])).map(([k,i,t])=>`<a href="#${k}" class="${k===CUR?'on':''}"><span class="ic">${i}</span>${t}${newB(k)}</a>`).join('');
   $('#side').classList.remove('open');$('#scrim').classList.remove('open');
   document.body.classList.remove('m-pur','m-ret');
   try{mpPaint();}catch{}
@@ -3133,18 +3133,23 @@ function walRowHTML(px,out,inline){const o=px==='s'?cart:px==='pc'?pc:{};const c
   const sel=`<select class="inp wal-sel" id="${px}W" onchange="walChg('${px}',${out?1:0})">${walOpts(cur)}</select>`;
   const spl=sp&&cur?`<input class="inp wal-a" id="${px}WA" inputmode="decimal" placeholder="مبلغ المحفظة" title="المبلغ اللي اتدفع على المحفظة — فاضي = المدفوع كله" value="${o.pwA??''}" oninput="walChg('${px}',${out?1:0},1)">`:'';
   const fee=out&&cur?`<input class="inp wal-f" id="${px}WF" inputmode="decimal" placeholder="رسوم التحويل" value="${o.pwF||''}" oninput="this.dataset.man=1;walChg('${px}',1,1)" title="رسوم التحويل — بتتخصم من المحفظة ومش بتأثر على الربح">`:'';
-  return inline?`<label class="wal-in" id="${px}WalR">نوع الدفع ${sel}${spl}${fee}</label>`:`<div class="sumrow wal-row" id="${px}WalR"><span>نوع الدفع</span><span class="wal-c">${sel}${spl}${fee}</span></div>`;}
+  return inline?`<label class="wal-in" id="${px}WalR">نوع الدفع${newB('paytype')} ${sel}${spl}${fee}</label>`:`<div class="sumrow wal-row" id="${px}WalR"><span>نوع الدفع${newB('paytype')}</span><span class="wal-c">${sel}${spl}${fee}</span></div>`;}
 function walInject(px,after,out){const r=$('#'+px+'WalR');if(!walUse()){if(r)r.remove();return;}if(r){const o=px==='s'?cart:pc,sl=$('#'+px+'W');if(o&&sl&&sl.value!==(o.pw||'')){r.outerHTML=walRowHTML(px,out,r.tagName==='LABEL');}return walFeeUpd(px);}const a=$(after);if(!a)return;a.insertAdjacentHTML('afterend',walRowHTML(px,out,a.tagName==='LABEL'));}
 function walAmt(px){if(px==='py')return N(val('pyA'));const o=px==='s'?cart:pc;let p=0;if(px==='s'){const t=totals();p=o.paid==null?t.net:N(o.paid);}else{const t=pcTot();p=o.paid==null?t.total:N(o.paid);}return o.pwA!=null&&o.pwA!==''?Math.min(N(o.pwA),p):p;}
 function walFeeUpd(px){const f=$('#'+px+'WF');if(!f||f.dataset.man)return;const w=walOf($('#'+px+'W')?.value);const v=walFeeCalc(w,walAmt(px));f.value=v||'';if(px==='pc')pc.pwF=v;}
-function walChg(px,out,keep){const sel=$('#'+px+'W');if(!sel)return;const o=px==='s'?cart:px==='pc'?pc:null;
+function walChg(px,out,keep){seenNew('paytype');const sel=$('#'+px+'W');if(!sel)return;const o=px==='s'?cart:px==='pc'?pc:null;
   if(o){const nv=sel.value;if(o.pw!==nv){o.pw=nv;o.pwA=null;o.pwF=0;keep=0;}else{const a=$('#'+px+'WA');if(a)o.pwA=a.value===''?null:N(a.value);const f=$('#'+px+'WF');if(f&&f.dataset.man)o.pwF=N(f.value);}}
   if(!keep){const r=$('#'+px+'WalR');if(r){r.outerHTML=walRowHTML(px,out,r.tagName==='LABEL');}}
   walFeeUpd(px);if(typeof draftSave==='function')setTimeout(draftSave,0);}
 function walPick(px,a,out){const id=$('#'+px+'W')?.value||'';if(!id)return{};const f=out?N($('#'+px+'WF')?.value):0;return{wid:id,...(f?{wfee:f}:{})};}
 function walInvF(o,isP){if(!o.pw||!walOf(o.pw))return{};return{pw:o.pw,...(o.pwA!=null&&o.pwA!==''&&S.set.walSplit?{pwA:N(o.pwA)}:{}),...(isP&&N(o.pwF)?{pwF:N(o.pwF)}:{})};}
 // ---- الإعدادات ----
-function walCard(){const L=WALS();return`<div class="sec-t">📱 إدارة المحافظ</div>
+// ===== علامة NEW على المميزات الجديدة (لحد ما حد يدوس عليها) =====
+const NEWF={wal:1,web:1,inst:1,walset:1,paytype:1};
+function newSeen(){try{return JSON.parse(localStorage.getItem('new_seen')||'{}');}catch(e){return{};}}
+function newB(k){return NEWF[k]&&!newSeen()[k]?`<span class="nw" data-nw="${k}">NEW</span>`:'';}
+function seenNew(k){const o=newSeen();if(o[k])return;o[k]=Date.now();try{localStorage.setItem('new_seen',JSON.stringify(o));}catch(e){}document.querySelectorAll('[data-nw="'+k+'"]').forEach(e=>e.remove());}
+function walCard(){const L=WALS();return`<div class="sec-t">📱 إدارة المحافظ${newB('walset')}</div>
   <div class="note" style="margin-bottom:10px">ضيف محافظك (فودافون كاش، InstaPay، بنك...) وبعدها تقدر تختار «نوع الدفع» في البيع والمشتريات والتحصيل والسداد، وتتابع رصيد كل محفظة من صفحة <a href="#wal">📱 المحافظ</a>.</div>
   ${L.length?`<table class="tbl"><thead><tr><th>المحفظة</th><th>الرقم</th><th>الرسوم</th><th></th></tr></thead><tbody>${L.map(w=>`<tr style="${w.off?'opacity:.5':''}"><td>${walIco(w)} <b>${esc(w.name)}</b><br><small class="muted">${esc(w.type)}${w.off?' · موقوفة':''}</small></td><td class="num">${esc(w.num||'-')}</td><td>${walFeeTxt(w)}</td><td><button class="btn xs ghost" onclick="walForm('${w.id}')">✏️</button></td></tr>`).join('')}</tbody></table>`:'<div class="empty">لسه مفيش محافظ</div>'}
   <div class="row-acts" style="margin-top:10px"><button class="btn pri" onclick="walForm()">➕ إضافة محفظة</button></div>
@@ -3374,7 +3379,7 @@ function pgSet(arg){
   <div class="card"><div class="sec-t">🖼️ لوجو المحل (بيظهر في الفاتورة)</div><div id="lgBox">${lgCard()}</div></div>
   ${repCard()}
   <div class="card" id="avgBox">${avgCard()}</div>
-  <div class="card" id="walBox">${walCard()}</div>
+  <div class="card" id="walBox" onclick="seenNew('walset')">${walCard()}</div>
   <div class="card"><div class="sec-t">🧾 الفاتورة والترقيم</div><div class="form"><div><label>مقاس الفاتورة</label><select class="inp" id="sFmt"><option value="80">رول كاشير 80 مم (ثابت)</option><option value="a4">ورق A4</option></select></div>
   <div><label>طباعة تلقائية بعد الحفظ</label><select class="inp" id="sAuto"><option value="0">لا — أنا أختار</option><option value="1">أيوه</option></select></div>
   <div><label>رقم فاتورة البيع الجاية</label><input class="inp" id="sNI" inputmode="numeric" value="${s.nextInv}"></div><div><label>كود الصنف الجديد الجاي</label><input class="inp" id="sNC" inputmode="numeric" value="${s.nextCode}"></div>
@@ -3873,7 +3878,7 @@ function mpLockPage(){const s=mpState(),pg=CUR;const nm=(NAV.find(n=>n[0]===pg)|
   view().innerHTML=`<div class="card" style="max-width:520px;margin:30px auto;text-align:center"><div style="font-size:58px">🔒</div><h2>${esc(nm)} في نسخة إمباور جولد</h2>
    <p class="muted" style="margin:8px 0 16px;line-height:1.9">التقارير، العملاء، الخزينة، تحليل الفواتير، طباعة الباركود، حركة الصنف... كله بيتفتح مع إمباور جولد.</p>
    <a class="btn gold full" href="#gold" style="text-decoration:none;justify-content:center">⭐ اعرف أكتر عن إمباور جولد</a><a class="btn ghost full" href="#home" style="margin-top:8px;text-decoration:none;justify-content:center">رجوع</a></div>`;}
-const MP_ED='pc';const MP_VER='9.0';
+const MP_ED='pc';const MP_VER='9.1';
 const MP_PKGS=()=>MP_ED==='pc'?[['💻','نسخة الكمبيوتر',1500,'جهاز كمبيوتر واحد'],['💻📱','كمبيوتر + موبايل',2000,'الكمبيوتر والموبايل على نفس الداتا ومتزامنين']]:[['📱','نسخة الموبايل',1500,'موبايل واحد'],['📱💻','موبايل + كمبيوتر',2000,'الموبايل والكمبيوتر على نفس الداتا ومتزامنين']];
 function mpWaBuy(k){const l=MP.lic||{},pk=MP_PKGS()[k||0];return'https://wa.me/'+MPC.wa+'?text='+encodeURIComponent(`السلام عليكم 👋\nعايز أشتري ⭐ إمباور جولد — ${pk[1]} (${pk[2]} ج)\n🏪 المحل: ${l.shop||S.set.shop||''}\n📧 الإيميل: ${l.email||MP.sess?.email||''}\n📱 الموبايل: ${l.phone||S.set.phone||''}`);}
 function pgGold(){const s=mpState();if(s==='renew')return mpLockPage();
@@ -3958,7 +3963,7 @@ const PAGES={web:pgWeb,wal:pgWal,wh:pgWh,close:pgClose,gold:pgGold,acct:pgAcct,h
 if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 
 // ================= 🛒 المتجر الأونلاين (الويب سايت) =================
-const STORE_URL='https://mpowersoftware20-dotcom.github.io/mpower-store/';
+const STORE_URL='https://mpowersoftware20-dotcom.github.io/mpower-pos/store.html';
 const WEB={me:null,items:new Map(),orders:[],since:null,tab:'ord',q:'',of:'open',loaded:false,t:null,av:0,busy:false};
 const webOK=()=>typeof mpState==='function'&&mpState()==='gold'&&MP.sess&&navigator.onLine;
 const webImg=p=>p?MPC.url+'/storage/v1/object/public/store/'+p.split('/').map(encodeURIComponent).join('/'):'';
@@ -4070,7 +4075,7 @@ async function webBulkImg(files){files=[...(files||[])];if(!files.length)return;
 function webSet(){const b=$('#webB');if(!b)return;const s=(WEB.me&&WEB.me.store)||{},fees=Array.isArray(s.fees)?s.fees:[];WEB.fees=fees.map(x=>({...x}));
   const sug=(S.set.shop||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'';
   b.innerHTML=`<div class="posgrid"><div><div class="card"><div class="sec-t">🔗 لينك المتجر</div>
-   <label>اسم اللينك (إنجليزي) *</label><div style="display:flex;align-items:center;gap:6px;direction:ltr"><small class="muted" style="white-space:nowrap">…/mpower-store/?s=</small><input class="inp" id="wsS" dir="ltr" value="${esc(s.slug||sug)}" placeholder="almoqawel" oninput="this.value=this.value.toLowerCase().replace(/[^a-z0-9-]/g,'')"></div>
+   <label>اسم اللينك (إنجليزي) *</label><div style="display:flex;align-items:center;gap:6px;direction:ltr"><small class="muted" style="white-space:nowrap">…/store.html?s=</small><input class="inp" id="wsS" dir="ltr" value="${esc(s.slug||sug)}" placeholder="almoqawel" oninput="this.value=this.value.toLowerCase().replace(/[^a-z0-9-]/g,'')"></div>
    <small class="muted">حروف إنجليزي صغيرة وأرقام وشرطة — مثلاً <bdi>almoqawel</bdi> أو <bdi>elnour-market</bdi></small>
    ${s.slug?`<div class="web-link"><bdi>${esc(webLink())}</bdi><div class="row-acts"><button class="btn ghost sm" onclick="copyText(webLink())">📋 نسخ</button><a class="btn green sm" style="text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('اطلب من '+(s.name||'')+' أونلاين 🛒\n'+webLink())}">💬 ابعته واتساب</a><button class="btn navy sm" onclick="webQR()">🔳 QR للطباعة</button></div></div>`:''}</div>
   <div class="card"><div class="sec-t">🏪 بيانات المحل على الموقع</div><div class="form">
@@ -4122,7 +4127,7 @@ window.addEventListener('hashchange',()=>setTimeout(webBadge,300));
  window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();BIP=e;if(!WANT)setTimeout(bar,4000);});
  window.addEventListener('appinstalled',()=>{insClose();});
  if(WANT)window.addEventListener('load',()=>setTimeout(()=>insBig(false),600));
- window.insNav=()=>SA()?'':`<a href="javascript:void 0" onclick="insBig(true)"><span class="ic">📲</span>ثبّت البرنامج على الشاشة</a>`;
+ window.insNav=()=>SA()?'':`<a href="javascript:void 0" onclick="seenNew('inst');insBig(true)"><span class="ic">📲</span>ثبّت البرنامج على الشاشة${newB('inst')}</a>`;
  window.insLink=()=>location.origin+location.pathname+'?install';})();
 </script>
 </body>
