@@ -639,7 +639,7 @@ div:has(> .xbtn:not(.dk)){flex-wrap:wrap}.xbtn:not(.dk){flex:1 1 100%;padding:10
   </header>
   <aside class="side" id="side">
     <nav id="nav"></nav>
-    <div class="side-foot"><div id="curUser" style="color:#f6b26b;font-weight:700;margin-bottom:6px"></div><button class="btn sm ghost" id="logoutBtn" onclick="logout()" style="color:#cfd9ea;border-color:#2c4a75;display:none;margin-bottom:8px">🚪 تسجيل خروج</button><br>إدارة الحسابات والمخازن<br><small>الإصدار 9.3</small><div class="emp-sig"><b dir="ltr">M Power Software</b><div>برنامج M Power POS</div><div dir="ltr">© M Power Software</div></div></div>
+    <div class="side-foot"><div id="curUser" style="color:#f6b26b;font-weight:700;margin-bottom:6px"></div><button class="btn sm ghost" id="logoutBtn" onclick="logout()" style="color:#cfd9ea;border-color:#2c4a75;display:none;margin-bottom:8px">🚪 تسجيل خروج</button><br>إدارة الحسابات والمخازن<br><small>الإصدار 9.4</small><div class="emp-sig"><b dir="ltr">M Power Software</b><div>برنامج M Power POS</div><div dir="ltr">© M Power Software</div></div></div>
   </aside>
   <div class="scrim" id="scrim"></div>
   <main id="view"><div class="empty" style="padding:60px 20px;font-size:17px">⏳ جاري فتح البرنامج...<br><small style="color:#f28c28;font-weight:700" dir="ltr">M Power Software</small></div></main>
@@ -3880,7 +3880,7 @@ function mpLockPage(){const s=mpState(),pg=CUR;const nm=(NAV.find(n=>n[0]===pg)|
   view().innerHTML=`<div class="card" style="max-width:520px;margin:30px auto;text-align:center"><div style="font-size:58px">🔒</div><h2>${esc(nm)} في نسخة إمباور جولد</h2>
    <p class="muted" style="margin:8px 0 16px;line-height:1.9">التقارير، العملاء، الخزينة، تحليل الفواتير، طباعة الباركود، حركة الصنف... كله بيتفتح مع إمباور جولد.</p>
    <a class="btn gold full" href="#gold" style="text-decoration:none;justify-content:center">⭐ اعرف أكتر عن إمباور جولد</a><a class="btn ghost full" href="#home" style="margin-top:8px;text-decoration:none;justify-content:center">رجوع</a></div>`;}
-const MP_ED='pc';const MP_VER='9.3';
+const MP_ED='pc';const MP_VER='9.4';
 const MP_PKGS=()=>MP_ED==='pc'?[['💻','نسخة الكمبيوتر',1500,'جهاز كمبيوتر واحد'],['💻📱','كمبيوتر + موبايل',2000,'الكمبيوتر والموبايل على نفس الداتا ومتزامنين']]:[['📱','نسخة الموبايل',1500,'موبايل واحد'],['📱💻','موبايل + كمبيوتر',2000,'الموبايل والكمبيوتر على نفس الداتا ومتزامنين']];
 function mpWaBuy(k){const l=MP.lic||{},pk=MP_PKGS()[k||0];return'https://wa.me/'+MPC.wa+'?text='+encodeURIComponent(`السلام عليكم 👋\nعايز أشتري ⭐ إمباور جولد — ${pk[1]} (${pk[2]} ج)\n🏪 المحل: ${l.shop||S.set.shop||''}\n📧 الإيميل: ${l.email||MP.sess?.email||''}\n📱 الموبايل: ${l.phone||S.set.phone||''}`);}
 function pgGold(){const s=mpState();if(s==='renew')return mpLockPage();
@@ -4078,7 +4078,8 @@ async function webItemSave(id){const w=Object.assign({},WEB.items.get(id));Objec
 function webItemDel(id){confirmBox('تشيل الصنف ده من الموقع؟ (الصنف نفسه في البرنامج مش هيتأثر)',async()=>{const w=WEB.items.get(id);try{await mpRpc('mp_store_items_del',{p_ids:[id]});if(w)webFileDel([w.img,w.t]);WEB.items.delete(id);toast('اتشال من الموقع');webItemsList();}catch(e){toast(WERR(e));}},'شيل');}
 function webShrink(file,max,q){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);
   c.toBlob(b=>{if(b&&b.type==='image/webp')return res(b);c.toBlob(b2=>b2?res(b2):rej(new Error('الصورة مش مدعومة')),'image/jpeg',q);},'image/webp',q);};im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('الصورة مش مدعومة'));};im.src=u;});}
-async function webUp(path,blob){try{await mpEnsureToken();const rel=path.split('/').slice(1).join('/');const r2=await fetch(R2W+'/up?p=mp&path='+encodeURIComponent(rel),{method:'POST',headers:{Authorization:'Bearer '+MP.sess.at,'Content-Type':blob.type},body:blob});if(r2.ok){const j=await r2.json();if(j&&j.key)return 'r2:'+j.key;}}catch(e){}
+async function webUp(path,blob){try{await mpEnsureToken();const rel=path.split('/').slice(1).join('/');const r2=await fetch(R2W+'/up?p=mp&path='+encodeURIComponent(rel),{method:'POST',headers:{Authorization:'Bearer '+MP.sess.at,'Content-Type':blob.type},body:blob});if(r2.ok){const j=await r2.json();if(j&&j.key)return 'r2:'+j.key;}WEB.r2err='HTTP '+r2.status+' '+(await r2.text().catch(()=>'')).slice(0,120);}catch(e){WEB.r2err=String(e&&e.message||e);}
+  if(!WEB.r2warn){WEB.r2warn=1;toast('⚠️ الصورة اترفعت على السيرفر الاحتياطي (R2: '+WEB.r2err+')',6000);}
   return webUpSb(path,blob);}
 async function webUpSb(path,blob){const r=await mpReq('/storage/v1/object/store/'+path,{method:'POST',body:blob,headers:{'Content-Type':blob.type,'x-upsert':'true','cache-control':'31536000'},raw:true});if(!r.ok)throw new Error('رفع الصورة فشل ('+r.status+')');return path;}
 function webFileDel(P){P=(P||[]).filter(Boolean);const K=P.filter(x=>x.startsWith('r2:')).map(x=>x.slice(3));P=P.filter(x=>!x.startsWith('r2:'));
@@ -4093,6 +4094,14 @@ async function webBulkImg(files){files=[...(files||[])];if(!files.length)return;
   try{if(add.length)await webPut(add);}catch(e){return toast(WERR(e));}
   for(const f of files){const it=M.get(key(f.name.replace(/\.[^.]+$/,'')));if(!it)continue;i++;toast(`⏳ بيرفع ${i} من ${files.length-miss.length}...`,1500);try{await webImgFor(it.id,f);ok++;}catch(e){miss.push(f.name);}}
   modal('📁 رفع الصور',`<div class="kv"><span>✅ اترفع</span><b>${ok}</b></div><div class="kv"><span>⚠️ ملقيناش صنف ليهم</span><b>${miss.length}</b></div>${miss.length?`<div class="note" style="max-height:200px;overflow:auto;font-size:12px">${miss.map(esc).join('<br>')}</div><small class="muted">اسم الصورة لازم يكون باركود الصنف أو كوده أو اسمه بالظبط.</small>`:''}`,`<button class="btn pri" onclick="closeModal();webItems()">تمام</button>`);}
+async function webR2Test(){modal('🖼️ اختبار رفع الصور (R2)','<div id="r2T" class="note">⏳ بيختبر...</div>');const L=[],out=()=>{const b=$('#r2T');if(b)b.innerHTML=L.join('<br>');};
+  L.push('📌 الإصدار: <b>'+MP_VER+'</b>');try{const r=await fetch(R2W+'/');L.push('1) الـ Worker: '+(r.ok?'✅ شغال':'❌ '+r.status));}catch(e){L.push('1) الـ Worker: ❌ مش بيرد ('+esc(e.message)+')');out();return;}out();
+  try{await mpEnsureToken();if(!MP.sess){L.push('2) ❌ مش داخل بحساب');out();return;}
+    const c=document.createElement('canvas');c.width=c.height=8;c.getContext('2d').fillRect(0,0,8,8);const bl=await new Promise(r=>c.toBlob(r,'image/webp',.8))||await new Promise(r=>c.toBlob(r,'image/jpeg',.8));
+    const r=await fetch(R2W+'/up?p=mp&path='+encodeURIComponent('test/t.'+(bl.type==='image/webp'?'webp':'jpg')),{method:'POST',headers:{Authorization:'Bearer '+MP.sess.at,'Content-Type':bl.type},body:bl});const t=await r.text();
+    L.push('2) رفع صورة تجربة: '+(r.ok?'✅ نجح':'❌ HTTP '+r.status)+'<br><small dir="ltr">'+esc(t.slice(0,200))+'</small>');
+    if(r.ok){try{const k=JSON.parse(t).key;const ok=await new Promise(res=>{const im=new Image();im.onload=()=>res(true);im.onerror=()=>res(false);im.src=R2PUB+'/'+k+'?t='+Date.now();setTimeout(()=>res(false),10000);});L.push('3) عرض الصورة من R2: '+(ok?'✅ تمام':'❌ مش ظاهرة'));webFileDel(['r2:'+k]);}catch(e){L.push('3) قراءة: ❌ '+esc(e.message));}}
+  }catch(e){L.push('2) ❌ '+esc(e.message));}out();}
 // ---- الإعدادات ----
 function webSet(){const b=$('#webB');if(!b)return;const s=(WEB.me&&WEB.me.store)||{},fees=Array.isArray(s.fees)?s.fees:[];WEB.fees=fees.map(x=>({...x}));
   const sug=(S.set.shop||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'';
@@ -4112,7 +4121,7 @@ function webSet(){const b=$('#webB');if(!b)return;const s=(WEB.me&&WEB.me.store)
   <div><div class="card"><div class="sec-t">🛵 التوصيل</div><div id="wsFees"></div><button class="btn ghost sm" onclick="WEB.fees.push({a:'',f:0});webFees()">➕ منطقة</button>
    <div class="form" style="margin-top:10px"><div><label>توصيل أي منطقة تانية</label><input class="inp" id="wsFD" inputmode="decimal" value="${N(s.fee_default)||''}" placeholder="0"></div><div><label>أقل قيمة للطلب</label><input class="inp" id="wsM" inputmode="decimal" value="${N(s.min_order)||''}" placeholder="0"></div></div>
    <small class="muted">💵 الدفع كاش عند الاستلام.</small></div>
-  <button class="btn pri" style="width:100%;padding:14px" onclick="webSave()">💾 حفظ إعدادات الموقع</button></div></div>`;webFees();}
+  <button class="btn pri" style="width:100%;padding:14px" onclick="webSave()">💾 حفظ إعدادات الموقع</button><button class="btn ghost" style="width:100%;margin-top:8px" onclick="webR2Test()">🖼️ اختبار رفع الصور (R2)</button></div></div>`;webFees();}
 function webFees(){const b=$('#wsFees');if(!b)return;b.innerHTML=WEB.fees.length?WEB.fees.map((x,i)=>`<div style="display:flex;gap:6px;margin-bottom:6px"><input class="inp" value="${esc(x.a)}" placeholder="المنطقة" oninput="WEB.fees[${i}].a=this.value"><input class="inp" style="max-width:110px" inputmode="decimal" value="${N(x.f)||''}" placeholder="السعر" oninput="WEB.fees[${i}].f=N(this.value)"><button class="btn xs red" onclick="WEB.fees.splice(${i},1);webFees()">✕</button></div>`).join(''):'<small class="muted">مفيش مناطق — الزبون مش هيختار منطقة، وهيتحسب «توصيل أي منطقة تانية».</small>';}
 async function webSave(){const sl=val('wsS').trim();if(!/^[a-z0-9][a-z0-9-]{2,29}$/.test(sl))return toast('اسم اللينك: 3 حروف إنجليزي على الأقل');
   const p={slug:sl,name:val('wsN').trim(),phone:val('wsP').trim(),wa:val('wsW').trim(),addr:val('wsA').trim(),hours:val('wsH').trim(),color:val('wsC'),note:val('wsNo').trim(),open:$('#wsO').checked,show_stock:$('#wsSt').checked,
