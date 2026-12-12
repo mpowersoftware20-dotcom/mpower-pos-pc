@@ -3822,7 +3822,7 @@ async function mpGate(){
   if(!MP.sess||!MP.lic){const ok=await mpAuthScreen(MP.sess?'in':'reg');if(!ok)return false;}
   else if(MP.lic.blocked==='device'||MP.lic.blocked==='edition'){if(navigator.onLine){try{const r=await mpRpc('mp_status',{p_device:mpDev(),p_edition:MP_ED});if(r.ok){mpSaveLic(Object.assign({},r.acc,{blocked:null}),r.now);}}catch{}}
     if(MP.lic.blocked==='device'||MP.lic.blocked==='edition'){await mpDeviceScreen();return false;}}
-  mpPaint();if(!S.items.length&&!S.invoices.length&&!S.purchases.length)setTimeout(()=>mpOfferRestore(true),1200);setTimeout(()=>mpCheck(),2500);setInterval(()=>mpCheck(),30*60*1000);setInterval(()=>mpAutoBackup(),10*60*1000);
+  mpPaint();if(!S.items.length&&!S.invoices.length&&!S.purchases.length)setTimeout(()=>mpOfferRestore(true),1200);setTimeout(()=>mpCheck(),2500);setInterval(()=>mpCheck(),5*60*1000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Date.now()-(window._mpVisT||0)>60000){window._mpVisT=Date.now();try{mpCheck();}catch(e){}}});setInterval(()=>mpAutoBackup(),10*60*1000);
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')mpAutoBackup(true);});
   addEventListener('online',()=>setTimeout(()=>{mpCheck();mpAutoBackup();},3000));
   return true;}
@@ -3852,7 +3852,7 @@ async function mpSyncInit(){if(!syMP()||!navigator.onLine||!BOOTED)return;const 
   }catch(e){}finally{mpSyncInit.busy=false;MP_SYF=false;}}
 // ===== داتا رفعتها الإدارة للعميل =====
 async function mpPushCheck(){const l=MP.lic;if(!l||!l.push_at||!l.push_path||!MP.sess||!navigator.onLine)return;let seen=null;try{seen=localStorage.getItem('mp_push_seen');}catch{}
-  if(seen===l.push_at||mpPushCheck.busy||$('#modalHost .ov'))return;mpPushCheck.busy=true;
+  if(seen===l.push_at||mpPushCheck.busy)return;if($('#modalHost .ov')){clearTimeout(mpPushCheck.t);mpPushCheck.t=setTimeout(mpPushCheck,20000);return;}mpPushCheck.busy=true;
   try{const r=await mpReq('/storage/v1/object/authenticated/backups/'+l.push_path.split('/').map(encodeURIComponent).join('/'),{raw:true});if(!r.ok)throw new Error('HTTP '+r.status);
     const buf=await r.arrayBuffer(),name=l.push_path.split('/').pop(),mark=()=>{try{localStorage.setItem('mp_push_seen',l.push_at);}catch{}mpRpc('mp_push_done',{}).catch(()=>{});};
     await new Promise(res=>{modal('📦 داتا جديدة من M Power',`<div style="text-align:center;font-size:44px">📦</div><p style="line-height:1.9;text-align:center">فريق <b>M Power Software</b> جهّزلك ملف بيانات${l.push_note?'<br><b>'+esc(l.push_note)+'</b>':''}<br><small class="muted">${esc(name)}</small></p><div class="note">${/\.xlsx$/i.test(name)?'هتختار بعدها «إضافة» أو «دمج» للأصناف والعملاء.':'⚠️ الداتا اللي على الجهاز دلوقتي هتتمسح ويتحط مكانها الملف ده.'}</div>`,
@@ -3880,7 +3880,7 @@ function mpLockPage(){const s=mpState(),pg=CUR;const nm=(NAV.find(n=>n[0]===pg)|
   view().innerHTML=`<div class="card" style="max-width:520px;margin:30px auto;text-align:center"><div style="font-size:58px">🔒</div><h2>${esc(nm)} في نسخة إمباور جولد</h2>
    <p class="muted" style="margin:8px 0 16px;line-height:1.9">التقارير، العملاء، الخزينة، تحليل الفواتير، طباعة الباركود، حركة الصنف... كله بيتفتح مع إمباور جولد.</p>
    <a class="btn gold full" href="#gold" style="text-decoration:none;justify-content:center">⭐ اعرف أكتر عن إمباور جولد</a><a class="btn ghost full" href="#home" style="margin-top:8px;text-decoration:none;justify-content:center">رجوع</a></div>`;}
-const MP_ED='pc';const MP_VER='9.4';
+const MP_ED='pc';const MP_VER='9.5';
 const MP_PKGS=()=>MP_ED==='pc'?[['💻','نسخة الكمبيوتر',1500,'جهاز كمبيوتر واحد'],['💻📱','كمبيوتر + موبايل',2000,'الكمبيوتر والموبايل على نفس الداتا ومتزامنين']]:[['📱','نسخة الموبايل',1500,'موبايل واحد'],['📱💻','موبايل + كمبيوتر',2000,'الموبايل والكمبيوتر على نفس الداتا ومتزامنين']];
 function mpWaBuy(k){const l=MP.lic||{},pk=MP_PKGS()[k||0];return'https://wa.me/'+MPC.wa+'?text='+encodeURIComponent(`السلام عليكم 👋\nعايز أشتري ⭐ إمباور جولد — ${pk[1]} (${pk[2]} ج)\n🏪 المحل: ${l.shop||S.set.shop||''}\n📧 الإيميل: ${l.email||MP.sess?.email||''}\n📱 الموبايل: ${l.phone||S.set.phone||''}`);}
 function pgGold(){const s=mpState();if(s==='renew')return mpLockPage();
