@@ -639,7 +639,7 @@ div:has(> .xbtn:not(.dk)){flex-wrap:wrap}.xbtn:not(.dk){flex:1 1 100%;padding:10
   </header>
   <aside class="side" id="side">
     <nav id="nav"></nav>
-    <div class="side-foot"><div id="curUser" style="color:#f6b26b;font-weight:700;margin-bottom:6px"></div><button class="btn sm ghost" id="logoutBtn" onclick="logout()" style="color:#cfd9ea;border-color:#2c4a75;display:none;margin-bottom:8px">🚪 تسجيل خروج</button><br>إدارة الحسابات والمخازن<br><small>الإصدار 9.4</small><div class="emp-sig"><b dir="ltr">M Power Software</b><div>برنامج M Power POS</div><div dir="ltr">© M Power Software</div></div></div>
+    <div class="side-foot"><div id="curUser" style="color:#f6b26b;font-weight:700;margin-bottom:6px"></div><button class="btn sm ghost" id="logoutBtn" onclick="logout()" style="color:#cfd9ea;border-color:#2c4a75;display:none;margin-bottom:8px">🚪 تسجيل خروج</button><br>إدارة الحسابات والمخازن<br><small>الإصدار <span id="mpVerLbl"></span></small><div class="emp-sig"><b dir="ltr">M Power Software</b><div>برنامج M Power POS</div><div dir="ltr">© M Power Software</div></div></div>
   </aside>
   <div class="scrim" id="scrim"></div>
   <main id="view"><div class="empty" style="padding:60px 20px;font-size:17px">⏳ جاري فتح البرنامج...<br><small style="color:#f28c28;font-weight:700" dir="ltr">M Power Software</small></div></main>
@@ -1186,7 +1186,7 @@ function invoiceCanvas(inv,isPurch=false){
   const net=isPurch?inv.total:inv.net,pr=l=>isPurch?l.buy:l.price,you=isPurch?'لكم':'عليكم';
   const ttl=isPurch?(ret?'مرتجع مشتريات':'فاتورة مشتريات'):ret?'مرتجع مبيعات':'فاتورة بيع';
   const A=typeof invAcc==='function'?invAcc(inv,isPurch):null,cnt=L.reduce((a,l)=>a+N(l.qty),0);
-  const cash=N(inv.rem)<=0.009,kindLbl=ret?'مرتجع':cash?'نقدي':'آجل';
+  const cash=N(inv.rem)<=0.009&&!N(inv.xpay),kindLbl=ret?'مرتجع':cash?'نقدي':'آجل';
   let cells=A?(ret?(invNow(inv,isPurch,A)!=null?[['إجمالي المرتجع',net],['المرتجع نقداً',inv.paid],['الباقي '+you,invNow(inv,isPurch,A)]]:[['إجمالي المرتجع',net],['سابق '+you,A.prev],['بعد المرتجع',A.prev-net],['المرتجع نقداً',inv.paid],['الباقي '+you,A.after]])
                    :(invNow(inv,isPurch,A)!=null?[['إجمالي الفاتورة',net],['المدفوع اليوم',N(inv.paid)+N(inv.xpay)],['الباقي '+you,invNow(inv,isPurch,A)]]:[['إجمالي الفاتورة',net],['سابق '+you,A.prev],['الإجمالي '+you,A.prev+net],['المدفوع اليوم',N(inv.paid)+N(inv.xpay)],['الباقي '+you,A.after]]))
                :(ret?[['إجمالي المرتجع',net],['المرتجع نقداً',inv.paid],['خُصم من الحساب',inv.rem]]
@@ -1277,7 +1277,7 @@ function invoiceHTML(inv,fmt,isPurch=false){
   const net=isPurch?inv.total:inv.net,pb=invPB(inv,isPurch);
   if(fmt==='a4'){
     const A=invAcc(inv,isPurch),ret=inv.kind==='return',cnt=inv.lines.reduce((a,l)=>a+N(l.qty),0),you=isPurch?'لكم':'عليكم';
-    const cash=ret?N(inv.rem)<=0:N(inv.rem)<=0.009;const kindLbl=ret?'مرتجع':cash?'نقدي':'آجل';
+    const cash=ret?N(inv.rem)<=0:N(inv.rem)<=0.009&&!N(inv.xpay);const kindLbl=ret?'مرتجع':cash?'نقدي':'آجل';
     let cells=A?(ret?(invNow(inv,isPurch,A)!=null?[['إجمالي المرتجع',net],['المرتجع نقداً',inv.paid],['الباقي '+you,invNow(inv,isPurch,A)]]:[['إجمالي المرتجع',net],['سابق '+you,A.prev],['بعد المرتجع',A.prev-net],['المرتجع نقداً',inv.paid],['الباقي '+you,A.after]])
                      :(invNow(inv,isPurch,A)!=null?[['إجمالي الفاتورة',net],['المدفوع اليوم',N(inv.paid)+N(inv.xpay)],['الباقي '+you,invNow(inv,isPurch,A)]]:[['إجمالي الفاتورة',net],['سابق '+you,A.prev],['الإجمالي '+you,A.prev+net],['المدفوع اليوم',N(inv.paid)+N(inv.xpay)],['الباقي '+you,A.after]]))
                  :(ret?[['إجمالي المرتجع',net],['المرتجع نقداً',inv.paid],['خُصم من الحساب',inv.rem]]
@@ -2534,7 +2534,7 @@ async function rbSave(){const D=rbData();if(!(D.amt>0))return toast('اكتب ا
 function rbDel(grp){const L=S.ledger.filter(e=>e.type==='rebate'&&(e.grp||e.id)===grp);if(!L.length)return;if(CU()&&!canAct('del'))return toast('🔒 مش مسموح لك تحذف');const tot=r2(L.reduce((s,e)=>s+N(e.rb),0)),e0=L[0];
   confirmBox(`تلغي خصم الشريحة ده بالكامل؟ (${fm(tot)} على ${L.length} ${L.length>1?'فواتير':'فاتورة'}) — رصيد المورد والأرباح هيرجعوا زي ما كانوا.`,async()=>{AUD.skip.add('ledger');try{for(const e of L)await removeRec('ledger',e.id);}finally{AUD.skip.delete('ledger');}try{audit('del','الموردين','إلغاء خصم شريحة '+fm(tot));}catch(x){}toast('🗑️ اتلغى الخصم');statement(e0.party,e0.pid);},'إلغاء الخصم');}
 // ===== المدفوع أكتر من الفاتورة = سداد من حساب العميل السابق =====
-function custPrev(c){if(!c)return 0;const oid=cart.editId;let b=bal('c',c.id);if(oid)for(const e of S.ledger)if(e.party==='c'&&e.pid===c.id&&(e.ref===oid||e.ref2===oid))b-=N(e.amt);return r2(b);}
+function custPrev(c){if(!c)return 0;const oid=cart.editId;let b=0;for(const e of S.ledger)if(e.party==='c'&&e.pid===c.id)b+=N(e.amt);if(oid)for(const e of S.ledger)if(e.party==='c'&&e.pid===c.id&&(e.ref===oid||e.ref2===oid))b-=N(e.amt);return r2(b);}
 function payExtra(t,c){const ex=t.rem<0?r2(-t.rem):0;if(cart.kind!=='sale'||!c||!ex)return{apply:0,change:ex,prev:0};const pv=Math.max(0,custPrev(c));const apply=r2(Math.min(ex,pv));return{apply,change:r2(ex-apply),prev:pv};}
 function stepLine(i,d){const l=cart.lines[i];l.qty=Math.max(0,N(l.qty)+d);if(!l.qty)cart.lines.splice(i,1);renderCart();}
 function delLine(i){const l=cart.lines[i];if(!l)return;confirmBox('هل إنت متأكد إنك عايز تحذف الصنف <b>'+esc(l.name)+'</b> من الفاتورة؟',()=>{closeModal();cart.lines.splice(i,1);renderCart();},'نعم، احذف');}
@@ -2629,7 +2629,7 @@ async function saveInvoice(print){if(lossAsk('saveInvoice('+(print?'true':'false
   invDone(inv);if(old)toast('✅ اتعدّلت الفاتورة رقم '+inv.no+' والمخزن وحساب العميل اتظبطوا');
 }
 function invDone(inv){if(inv&&inv.kind==='sale')chaChing();
-  modal('✅ تم حفظ الفاتورة',`<div class="done-box"><div class="ok">✓</div><b style="font-size:18px">${inv.kind==='sale'?'فاتورة بيع':'مرتجع'} رقم ${inv.no}</b><div class="muted" style="margin:4px 0 2px">${esc(inv.cname||'عميل نقدي')}</div><div style="font-size:26px;font-weight:800;color:#c96a0a">${fm(inv.net)}</div>${inv.rem?`<div class="neg">المتبقي آجل: ${fm(inv.rem)}</div>`:''}</div>
+  modal('✅ تم حفظ الفاتورة',`<div class="done-box"><div class="ok">✓</div><b style="font-size:18px">${inv.kind==='sale'?'فاتورة بيع':'مرتجع'} رقم ${inv.no}</b><div class="muted" style="margin:4px 0 2px">${esc(inv.cname||'عميل نقدي')}</div><div style="font-size:26px;font-weight:800;color:#c96a0a">${fm(inv.net)}</div>${inv.rem?`<div class="neg">المتبقي آجل: ${fm(inv.rem)}</div>`:''}${N(inv.xpay)?`<div class="pos" style="font-weight:700">💰 اتخصم ${fm(inv.xpay)} من حسابه القديم — رصيده دلوقتي: ${fm(inv.balAfter)}</div>`:''}</div>
   <div class="grid-btns"><button class="btn pri" onclick="printInvoice(S.invoices.find(x=>x.id==='${inv.id}'),'80')">🖨️ طباعة 80مم</button><button class="btn navy" onclick="printInvoice(S.invoices.find(x=>x.id==='${inv.id}'),'a4')">📄 طباعة A4</button>
   <button class="btn blue" onclick="viewPDF(S.invoices.find(x=>x.id==='${inv.id}'))">👁️ فتح PDF</button><button class="btn teal" onclick="sharePDFOnly(S.invoices.find(x=>x.id==='${inv.id}'))">📤 مشاركة PDF</button><button class="btn ghost" onclick="downloadPDF(S.invoices.find(x=>x.id==='${inv.id}'))">⬇️ تنزيل</button><button class="btn green" onclick="shareInvoice(S.invoices.find(x=>x.id==='${inv.id}'))">💬 واتساب</button></div>`,
   `<button class="btn pri" onclick="closeModal();$('#posQ')?.focus()">فاتورة جديدة</button>`);
@@ -3131,6 +3131,7 @@ function partyForm(party,id,onSaved){
   <div class="w2"><label>🔗 نفس الشخص ${party==='c'?'مورد':'عميل'} كمان؟ <small class="muted">(الرصيدين بيفضلوا منفصلين، وبيظهر «الصافي» بينهم)</small></label><select class="inp" id="pLink"><option value="">— لأ —</option>${(party==='c'?S.suppliers:S.customers).slice().sort((a,b)=>norm(a.name)===norm(c.name)?-1:norm(b.name)===norm(c.name)?1:String(a.name).localeCompare(String(b.name),'ar')).map(o=>`<option value="${o.id}" ${c.link===o.id?'selected':''}>${esc(o.name)}${norm(o.name)===norm(c.name)?' ⭐ نفس الاسم':''}</option>`).join('')}</select>${id&&netOf(party,id)?`<div class="note" style="margin-top:6px">رصيده كعميل: <b>${fm(netOf(party,id).cb)}</b> · رصيده كمورد: <b>${fm(netOf(party,id).sb)}</b><br><b>الصافي: ${netTxt(netOf(party,id))}</b></div>`:''}</div></div>`,
   `<button class="btn pri" id="pSave">💾 حفظ</button>${id?`<button class="btn ghost" onclick="statement('${party}','${id}')">📄 كشف حساب</button><button class="btn red" style="margin-inline-start:auto" onclick="delParty('${party}','${id}')">حذف</button>`:''}<button class="btn ghost" onclick="closeModal()">إلغاء</button>`);
   $('#pSave').onclick=async()=>{const name=val('pName');if(!name)return toast('اكتب الاسم');
+    {const wp=waPhone(val('pPhone'));if(wp){const d=S[P.store].find(x=>x.id!==id&&waPhone(x.phone)===wp);if(d){const f=$('#pPhone');if(f){f.style.outline='3px solid #dc2626';f.focus();}return toast('⚠️ الرقم ده متسجل قبل كده لـ «'+d.name+'» — مينفعش يتكرر',5000);}}}
     const o=id?c:{id:uid(),created:new Date().toISOString()};const oldL=o.link||'',nl=val('pLink')||'';Object.assign(o,{name,phone:val('pPhone'),addr:val('pAddr'),note:val('pNote'),link:nl});await save(P.store,o);
     const OS=party==='c'?'suppliers':'customers';if(oldL&&oldL!==nl){const x=S[OS].find(z=>z.id===oldL);if(x&&x.link===o.id){x.link='';await save(OS,x);}}if(nl){const x=S[OS].find(z=>z.id===nl);if(x&&x.link!==o.id){if(x.link){const y=S[P.store].find(z=>z.id===x.link);if(y&&y.id!==o.id){y.link='';await save(P.store,y);}}x.link=o.id;await save(OS,x);}}
     const op=id?0:N(val('pOpen'));if(op)await save('ledger',{id:uid(),party,pid:o.id,date:today(),created:new Date().toISOString(),type:'open',amt:op,note:'رصيد أول المدة'});
@@ -3960,7 +3961,7 @@ function mpLockPage(){const s=mpState(),pg=CUR;const nm=(NAV.find(n=>n[0]===pg)|
   view().innerHTML=`<div class="card" style="max-width:520px;margin:30px auto;text-align:center"><div style="font-size:58px">🔒</div><h2>${esc(nm)} في نسخة إمباور جولد</h2>
    <p class="muted" style="margin:8px 0 16px;line-height:1.9">التقارير، العملاء، الخزينة، تحليل الفواتير، طباعة الباركود، حركة الصنف... كله بيتفتح مع إمباور جولد.</p>
    <a class="btn gold full" href="#gold" style="text-decoration:none;justify-content:center">⭐ اعرف أكتر عن إمباور جولد</a><a class="btn ghost full" href="#home" style="margin-top:8px;text-decoration:none;justify-content:center">رجوع</a></div>`;}
-const MP_ED='pc';const MP_VER='9.5';
+const MP_ED='pc';const MP_VER='9.6';try{document.addEventListener('DOMContentLoaded',()=>{const e=document.getElementById('mpVerLbl');if(e)e.textContent=MP_VER;});const e0=document.getElementById('mpVerLbl');if(e0)e0.textContent=MP_VER;}catch(e){}
 const MP_PKGS=()=>MP_ED==='pc'?[['💻','نسخة الكمبيوتر',1500,'جهاز كمبيوتر واحد'],['💻📱','كمبيوتر + موبايل',2000,'الكمبيوتر والموبايل على نفس الداتا ومتزامنين']]:[['📱','نسخة الموبايل',1500,'موبايل واحد'],['📱💻','موبايل + كمبيوتر',2000,'الموبايل والكمبيوتر على نفس الداتا ومتزامنين']];
 function mpWaBuy(k){const l=MP.lic||{},pk=MP_PKGS()[k||0];return'https://wa.me/'+MPC.wa+'?text='+encodeURIComponent(`السلام عليكم 👋\nعايز أشتري ⭐ إمباور جولد — ${pk[1]} (${pk[2]} ج)\n🏪 المحل: ${l.shop||S.set.shop||''}\n📧 الإيميل: ${l.email||MP.sess?.email||''}\n📱 الموبايل: ${l.phone||S.set.phone||''}`);}
 function pgGold(){const s=mpState();if(s==='renew')return mpLockPage();
