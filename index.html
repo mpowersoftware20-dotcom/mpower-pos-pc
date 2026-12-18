@@ -624,6 +624,8 @@ div:has(> .xbtn:not(.dk)){flex-wrap:wrap}.xbtn:not(.dk){flex:1 1 100%;padding:10
 .web-link{background:#f1f5f9;border-radius:12px;padding:10px;margin-top:10px;word-break:break-all;font-size:13px}.web-link .row-acts{margin-top:8px}
 .nw{display:inline-block;background:linear-gradient(135deg,#ff3d3d,#ff8a00);color:#fff;font-size:10px;font-weight:900;letter-spacing:.5px;padding:1px 6px;border-radius:8px;margin-inline-start:6px;vertical-align:middle;line-height:16px;animation:nwP 1.6s ease-in-out infinite;font-family:Arial,sans-serif}@keyframes nwP{50%{transform:scale(1.12)}}@media (prefers-reduced-motion:reduce){.nw{animation:none}}
 body.vip .top{background:linear-gradient(120deg,#2b1d00,#7a5508 45%,#c99a2e)!important}body.vip .side{background:linear-gradient(180deg,#2b1d00,#4a3405)!important}body.vip #bottom{background:linear-gradient(90deg,#2b1d00,#5a4006)!important}
+
+html,body{overscroll-behavior:none}
 </style>
 </head>
 <body>
@@ -2211,13 +2213,19 @@ function go(){
 }
 
 // ================= الرئيسية =================
+const HOME_BOX=['مبيعات اليوم','فواتير اليوم','عدد الأصناف','أصناف ناقصة','مديونيات العملاء','مستحقات الموردين','رصيد الخزينة','آخر الفواتير'];
+function homeHid(k){const h=(S.set&&S.set.homeHide)||{};if(!h[k])return false;return S.set.homeHideAll===true||!!CU();}
+function homeCard(){const h=S.set.homeHide||{};return `<div class="sec-t">🏠 مربعات الشاشة الرئيسية</div><div class="note" style="margin:0 0 8px">شيل العلامة من أي مربع عشان يختفي من الشاشة الرئيسية بس — الصفحة نفسها والأرقام جواها بتفضل شغالة عادي.</div>
+ <div class="form">${HOME_BOX.map(k=>`<div><label><input type="checkbox" class="chk" ${h[k]?'':'checked'} onchange="homeSet('${k}',!this.checked)"> ${k}</label></div>`).join('')}
+ <div class="w2"><label>الإخفاء يسري على</label><select class="inp" onchange="S.set.homeHideAll=this.value==='1';saveSet();toast('اتحفظ')"><option value="0" ${S.set.homeHideAll?'':'selected'}>الموظفين بس (المدير يشوف كل حاجة)</option><option value="1" ${S.set.homeHideAll?'selected':''}>الكل — حتى المدير</option></select></div></div>`;}
+async function homeSet(k,hide){const h=Object.assign({},S.set.homeHide||{});if(hide)h[k]=true;else delete h[k];S.set.homeHide=h;await saveSet();audit('edit','الإعدادات',(hide?'إخفاء ':'إظهار ')+k+' من الرئيسية');toast(hide?'اتخفى من الرئيسية':'هيظهر في الرئيسية');}
 function pgHome(){
   const t=today(),ti=S.invoices.filter(i=>i.date===t);
   const sales=ti.reduce((s,i)=>s+(i.kind==='sale'?N(i.net):-N(i.net)),0);
   const low=S.items.filter(isLow).length;
   const cD=S.customers.reduce((s,c)=>s+Math.max(0,bal('c',c.id)),0),sD=S.suppliers.reduce((s,c)=>s+Math.max(0,bal('s',c.id)),0);const fk=v=>Math.abs(v)>=1e6?(v/1e6).toFixed(2)+' مليون':Math.abs(v)>=1e5?Math.round(v/1e3)+' ألف':fm(v);
   const st=[['#1f56b3','💰','مبيعات اليوم',fm(sales),'invoices'],['#2e9e5b','🧾','فواتير اليوم',ti.filter(i=>i.kind==='sale').length,'invoices'],['#f28c28','📦','عدد الأصناف',f(S.items.length),'items'],
-    ['#d64545','⚠️','أصناف ناقصة',low,'rep/low'],['#7a4fd0','👥','مديونيات العملاء',fk(cD),'cust'],['#1aa3a3','🏭','مستحقات الموردين',fk(sD),'supp'],['#0f2a4d','💵','رصيد الخزينة',fk(cashBalance()),'cash']].filter(x=>can(x[4].split('/')[0]));
+    ['#d64545','⚠️','أصناف ناقصة',low,'rep/low'],['#7a4fd0','👥','مديونيات العملاء',fk(cD),'cust'],['#1aa3a3','🏭','مستحقات الموردين',fk(sD),'supp'],['#0f2a4d','💵','رصيد الخزينة',fk(cashBalance()),'cash']].filter(x=>can(x[4].split('/')[0])&&!homeHid(x[2]));
   const mods=[['#f28c28','🛒','نقطة البيع','فاتورة بيع سريعة بالباركود أو الاسم','pos'],['#c96a0a','📈','تحليل الفواتير','برقم الفاتورة أو بالتاريخ — بيع وشراء ومرتجع','anal'],['#1f56b3','📦','الأصناف والمخزن','الأصناف والأسعار والأرصدة','items'],['#e0662a','🏷️','طباعة الباركود','ملصقات للأصناف بالسعر','labels'],
     ['#2e9e5b','🚚','المشتريات','فواتير الشراء من الموردين','purch'],['#1aa3a3','🔍','استعلام عن صنف','السعر والرصيد والمكان فورًا','inq'],['#0e7c66','🏬','إدارة المخازن','أرصدة كل مخزن · تحويل · جرد · هالك','wh'],['#7a4fd0','🔄','حركة صنف','آخر بيع وآخر شراء لأي صنف','move'],['#7a4fd0','👥','العملاء','الحسابات وكشف الحساب','cust'],
     ['#0f2a4d','🏭','الموردين','المستحقات والمدفوعات','supp'],['#0e7c66',ICO_MAN,'التقفيل اليومي','مبيعات وخزينة اليوم في صفحة واحدة','close'],['#d64545','📊','التقارير','المبيعات والأرباح والجرد','rep'],['#1d4f91','🤖','المساعد الذكي','اسأل عن البرنامج وأرقام محلك','bot'],['#2e9e5b','🕒','الحضور والانصراف','سيلفي ومكان وساعة لكل موظف','att'],['#6b7a90','⚙️','الإعدادات','استيراد Excel والنسخ الاحتياطي','set']].filter(m=>can(m[4]));
@@ -2228,7 +2236,7 @@ function pgHome(){
   ${!S.items.length?`<div class="note">👋 البرنامج فاضي. ابدأ بـ <a href="#items">إضافة صنف</a>، أو لو عندك أصناف على برنامج قديم أو Excel <a target="_blank" href="https://wa.me/${MPC.wa}?text=${encodeURIComponent('السلام عليكم 👋\nعايز أنقل أصنافي على M Power POS')}">كلمنا ننقلهالك</a>.</div>`:''}
   <div class="stats">${st.map(([c,i,l,v,h])=>`<a class="stat" href="#${h}" style="text-decoration:none;color:inherit"><div class="b" style="background:${c}">${i}</div><div><div class="v">${v}</div><div class="l">${l}</div></div></a>`).join('')}</div>
   ${mpState()==='trial'?`<a href="#gold" class="mp-trialbar">🎁 التجربة المجانية — باقي <b>${mpDaysLeft()}</b> ${mpDaysLeft()===1?'يوم':'أيام'}<span>⭐ فعّل إمباور جولد</span></a>`:''}<div class="mods">${mods.map(([c,i,t,s,h])=>`<a class="mod${mpPageOK(h)?'':' mp-lock'}" href="#${h}" style="--c:${c}">${mpPageOK(h)?'':'<span class="mp-lkb">🔒 جولد</span>'}<div class="b">${i}</div><b>${t}</b><small>${s}</small></a>`).join('')}</div>
-  ${recent.length?`<div class="card" style="margin-top:14px"><div class="sec-t">آخر الفواتير <a href="#invoices" class="btn sm ghost" style="text-decoration:none">عرض الكل</a></div>${invTable(recent)}</div>`:''}
+  ${recent.length&&!homeHid('آخر الفواتير')?`<div class="card" style="margin-top:14px"><div class="sec-t">آخر الفواتير <a href="#invoices" class="btn sm ghost" style="text-decoration:none">عرض الكل</a></div>${invTable(recent)}</div>`:''}
   <div style="text-align:center;margin:22px 0 6px;color:#8a97ab;font-size:12px" dir="ltr">⚡ <b style="color:#f28c28">M Power Software</b> — M Power POS</div>`;
 }
 
@@ -3430,7 +3438,7 @@ function exportCSV(list,name){const h=['الكود','الباركود','الاس
 
 // ================= الإعدادات =================
 let SET_TAB='shop';
-const SET_TABS=[['shop','🏪','المحل والبيع','الاسم والترقيم والاستعلام',['بيانات المحل','التقرير اليومي','لوجو المحل','الفاتورة والترقيم','خيارات البيع','متوسط التكلفة','إدارة المحافظ','بعد حفظ فاتورة الشراء','شاشة الاستعلام','العرض']],['print','🖨️','الطباعة','الطابعات وتصميم الباركود',['طابعة الكاشير','شكل الفاتورة','طابعة الباركود','تصميم ملصق']],['data','💾','البيانات والنسخ','تحميل الداتا والنسخ',['مكان حفظ النسخة','المزامنة','تحميل الداتا','النسخ الاحتياطي','تذكير','Excel','تصحيح']],['sec','👥','المستخدمين والصلاحيات','المدير والكاشير والصلاحيات',['اسم المستخدم','المستخدمين']],['ref','✨','دليل الأرقام','البحث المؤكد',['البحث المؤكد']]];
+const SET_TABS=[['shop','🏪','المحل والبيع','الاسم والترقيم والاستعلام',['بيانات المحل','التقرير اليومي','لوجو المحل','مربعات الشاشة الرئيسية','الفاتورة والترقيم','خيارات البيع','متوسط التكلفة','إدارة المحافظ','بعد حفظ فاتورة الشراء','شاشة الاستعلام','العرض']],['print','🖨️','الطباعة','الطابعات وتصميم الباركود',['طابعة الكاشير','شكل الفاتورة','طابعة الباركود','تصميم ملصق']],['data','💾','البيانات والنسخ','تحميل الداتا والنسخ',['مكان حفظ النسخة','المزامنة','تحميل الداتا','النسخ الاحتياطي','تذكير','Excel','تصحيح']],['sec','👥','المستخدمين والصلاحيات','المدير والكاشير والصلاحيات',['اسم المستخدم','المستخدمين']],['ref','✨','دليل الأرقام','البحث المؤكد',['البحث المؤكد']]];
 async function setOpt(k,v){const ov=S.set[k];S.set[k]=v;await saveSet();audit('edit','الإعدادات','خيار: '+k,`من «${ov??'—'}» لـ «${v}»`);toast('✅ اتحفظ',1200);}
 function applyZoom(){const z=N(S.set.uiZoom)||100;document.body.style.zoom=z===100?'':String(z/100);}
 const PERM_PAGES=()=>NAV.filter(n=>!['home','set','audit'].includes(n[0]));
@@ -3468,6 +3476,7 @@ function pgSet(arg){
   <div class="w2"><label>العنوان</label><input class="inp" id="sAddr" value="${esc(s.addr)}"></div><div class="w2"><label>تذييل الفاتورة</label><input class="inp" id="sFoot" value="${esc(s.footer)}" placeholder="مثال: شكراً لزيارتكم — البضاعة المباعة تُرد خلال 14 يوم"></div></div>
   <small style="display:block;color:var(--muted);margin:4px 0 0">💡 لو عندك أكتر من رقم تليفون افصل بينهم بشَرطة ( - ) وكل رقم هيظهر لوحده في الفاتورة.</small></div>
   <div class="card"><div class="sec-t">🖼️ لوجو المحل (بيظهر في الفاتورة)</div><div id="lgBox">${lgCard()}</div></div>
+  <div class="card">${homeCard()}</div>
   ${repCard()}
   <div class="card" id="avgBox">${avgCard()}</div>
   <div class="card" id="walBox" onclick="seenNew('walset')">${walCard()}</div>
@@ -3964,7 +3973,7 @@ async function mpSyncInit(){if(!syMP()||!navigator.onLine||!BOOTED)return;const 
 // ===== داتا رفعتها الإدارة للعميل =====
 async function mpPushGet(){toast('⏳ بدوّر على الملف...',2000);try{const r=await mpRpc('mp_status',{p_device:mpDev(),p_edition:mpEdP()});if(r&&r.ok&&r.acc)mpSaveLic(Object.assign({},MP.lic||{},r.acc),r.now);}catch(e){}mpPushCheck(true);}
 async function mpPushCheck(force){const l=MP.lic;if(!l||!l.push_at||!l.push_path||!MP.sess||!navigator.onLine){if(force===true)toast(navigator.onLine?'مفيش ملف داتا مستنيك':'📶 محتاج نت');return;}let seen=null;try{seen=localStorage.getItem('mp_push_seen');}catch{}
-  if((seen===l.push_at&&force!==true)||mpPushCheck.busy)return;if($('#modalHost .ov')){clearTimeout(mpPushCheck.t);mpPushCheck.t=setTimeout(mpPushCheck,20000);return;}mpPushCheck.busy=true;
+  const pdone=l.push_done_at&&new Date(l.push_done_at)>=new Date(l.push_at);if(((seen===l.push_at||pdone)&&force!==true)||mpPushCheck.busy)return;if($('#modalHost .ov')){clearTimeout(mpPushCheck.t);mpPushCheck.t=setTimeout(mpPushCheck,20000);return;}mpPushCheck.busy=true;
   try{const r=await mpReq('/storage/v1/object/authenticated/backups/'+l.push_path.split('/').map(encodeURIComponent).join('/'),{raw:true});if(!r.ok)throw new Error('HTTP '+r.status);
     const buf=await r.arrayBuffer(),name=l.push_path.split('/').pop(),mark=()=>{try{localStorage.setItem('mp_push_seen',l.push_at);}catch{}mpRpc('mp_push_done',{}).catch(()=>{});};
     await new Promise(res=>{modal('📦 داتا جديدة من M Power',`<div style="text-align:center;font-size:44px">📦</div><p style="line-height:1.9;text-align:center">فريق <b>M Power Software</b> جهّزلك ملف بيانات${l.push_note?'<br><b>'+esc(l.push_note)+'</b>':''}<br><small class="muted">${esc(name)}</small></p><div class="note">${/\.xlsx$/i.test(name)?'هتختار بعدها «إضافة» أو «دمج» للأصناف والعملاء.':'⚠️ الداتا اللي على الجهاز دلوقتي هتتمسح ويتحط مكانها الملف ده.'}</div>`,
@@ -3972,7 +3981,7 @@ async function mpPushCheck(force){const l=MP.lic;if(!l||!l.push_at||!l.push_path
       $('#mpPn').onclick=()=>{closeModal();res();};
       $('#mpPy').onclick=async()=>{closeModal();try{
         if(/\.xlsx$/i.test(name)){location.hash='set/data';await new Promise(r=>setTimeout(r,400));const box=$('#imBox');if(box)box.scrollIntoView({behavior:'smooth',block:'center'});await importFile(new File([buf],name));}
-        else{const txt=/\.gz$/i.test(name)?await mpGunzip(buf):new TextDecoder().decode(buf);await fullLoad(JSON.parse(txt));}
+        else{const txt=/\.gz$/i.test(name)?await mpGunzip(buf):new TextDecoder().decode(buf);const o=JSON.parse(txt);const cnt=['items','customers','suppliers','invoices','purchases'].reduce((n,k)=>n+((o&&o[k])||[]).length,0);if(!cnt){mark();toast('⚠️ الملف ده فاضي — ماحطّيتوش عشان داتاك ماتتمسحش',6000);res();return;}await fullLoad(o);}
         mark();}catch(e){toast('⚠️ مقدرتش أفتح الملف: '+(e.message||e),6000);}res();};});
   }catch(e){}finally{mpPushCheck.busy=false;}}
 function mpPaint(){try{document.body.classList.toggle('vip',mpFeat('vip_theme'));}catch(e){}{const bn=$('#brandName');if(bn&&S.set&&S.set.shop&&S.set.shop!=='اسم المحل')bn.textContent=S.set.shop;}const b=$('#mpPill');if(!b)return;const s=mpState();b.style.display=s==='none'?'none':'';
@@ -4019,7 +4028,7 @@ window.mpDeskBackup=()=>{try{if(MP_VIEW||!BOOTED)return null;return JSON.stringi
 const mpEdP=()=>mpNative()?MP_ED:'web:'+MP_ED;
 // ===== المميزات الحصرية (بتتفعّل لكل عميل من الإدارة) =====
 const MP_FEATS={vip_theme:'👑 الثيم الذهبي'}; // key: 'اسم الميزة' — بتتضاف هنا مع كل ميزة حصرية جديدة
-const mpFeat=k=>!!(MP.lic&&MP.lic.features&&MP.lic.features[k]);const MP_VER='9.7';try{document.addEventListener('DOMContentLoaded',()=>{const e=document.getElementById('mpVerLbl');if(e)e.textContent=MP_VER;});const e0=document.getElementById('mpVerLbl');if(e0)e0.textContent=MP_VER;}catch(e){}
+const mpFeat=k=>!!(MP.lic&&MP.lic.features&&MP.lic.features[k]);const MP_VER='10.0';try{document.addEventListener('DOMContentLoaded',()=>{const e=document.getElementById('mpVerLbl');if(e)e.textContent=MP_VER;});const e0=document.getElementById('mpVerLbl');if(e0)e0.textContent=MP_VER;}catch(e){}
 const MP_PKGS=()=>MP_ED==='pc'?[['💻','نسخة الكمبيوتر',1500,'جهاز كمبيوتر واحد'],['💻📱','كمبيوتر + موبايل',2000,'الكمبيوتر والموبايل على نفس الداتا ومتزامنين']]:[['📱','نسخة الموبايل',1500,'موبايل واحد'],['📱💻','موبايل + كمبيوتر',2000,'الموبايل والكمبيوتر على نفس الداتا ومتزامنين']];
 function mpWaBuy(k){const l=MP.lic||{},pk=MP_PKGS()[k||0];return'https://wa.me/'+MPC.wa+'?text='+encodeURIComponent(`السلام عليكم 👋\nعايز أشتري ⭐ إمباور جولد — ${pk[1]} (${pk[2]} ج)\n🏪 المحل: ${l.shop||S.set.shop||''}\n📧 الإيميل: ${l.email||MP.sess?.email||''}\n📱 الموبايل: ${l.phone||S.set.phone||''}`);}
 function pgGold(){const s=mpState();if(s==='renew')return mpLockPage();
@@ -4056,12 +4065,20 @@ async function mpGzip(str){const cs=new CompressionStream('gzip');const b=new Bl
 async function mpGunzip(buf){const ds=new DecompressionStream('gzip');const b=new Blob([buf]).stream().pipeThrough(ds);return await new Response(b).text();}
 function mpBkPath(){return'/storage/v1/object/backups/'+MP.sess.uid+'/latest.json.gz';}
 async function mpBackupNow(manual,force){if(!MP.sess||!MP.sess.uid)return;if(MP.busy)return;if(!navigator.onLine){if(manual)toast('مفيش إنترنت دلوقتي — هيترفع لوحده لما النت يرجع');return;}
-  MP.busy=true;try{syBadge();}catch{}try{if(manual)toast('⏳ برفع النسخة...');const gz=await mpGzip(JSON.stringify(backupObj()));
-    await mpReq(mpBkPath(),{method:'POST',body:new Blob([gz],{type:'application/gzip'}),headers:{'x-upsert':'true','Content-Type':'application/gzip'}});
+  MP.busy=true;try{syBadge();}catch{}try{if(manual)toast('⏳ برفع النسخة...');const bo=backupObj(),cnt=['items','customers','suppliers','invoices','purchases'].reduce((n,k)=>n+(bo[k]||[]).length,0),lb0=mpLS(MPK.b)||{};
+    // حماية: برنامج فاضي مايكتبش فوق نسخة فيها داتا
+    if(!cnt&&(N(lb0.n)>0||N(MP.lic&&MP.lic.backup_size)>3000)){MP.dirty=false;try{localStorage.removeItem('mp_dirty');}catch{}if(manual||force)toast('⚠️ البرنامج فاضي — مارفعتش النسخة عشان نسختك السليمة على السيرفر ماتتمسحش',6000);return;}
+    const gz=await mpGzip(JSON.stringify(bo)),blob=()=>new Blob([gz],{type:'application/gzip'}),hd={'x-upsert':'true','Content-Type':'application/gzip'};
+    await mpReq(mpBkPath(),{method:'POST',body:blob(),headers:hd});
+    // نسخة لكل يوم (آخر 30 يوم)
+    const day=new Date().toISOString().slice(0,10);try{await mpReq('/storage/v1/object/backups/'+MP.sess.uid+'/daily/'+day+'.json.gz',{method:'POST',body:blob(),headers:hd});if(lb0.prune!==day)mpBkPrune(day);}catch(e){}
     try{await mpRpc('mp_backup_done',{p_size:gz.length});}catch{}
-    mpLS(MPK.b,{at:new Date().toISOString(),size:gz.length});MP.dirty=false;try{localStorage.removeItem('mp_dirty');}catch{}
+    mpLS(MPK.b,{at:new Date().toISOString(),size:gz.length,n:cnt,prune:lb0.prune===day?day:(lb0.prune||'')});MP.dirty=false;try{localStorage.removeItem('mp_dirty');}catch{}
     const e=$('#mpLast');if(e)e.textContent='✅ دلوقتي';if(manual)toast('✅ النسخة الاحتياطية اترفعت على السيرفر');
   }catch(e){if(manual||force)toast('⚠️ الرفع ما نجحش: '+mpErrAr(e),5000);if(force)throw e;}finally{MP.busy=false;try{syBadge();}catch{}}}
+async function mpBkPrune(day){try{const L=await mpReq('/storage/v1/object/list/backups',{method:'POST',body:{prefix:MP.sess.uid+'/daily/',limit:200,sortBy:{column:'name',order:'asc'}}});
+  const lim=new Date(Date.now()-30*864e5).toISOString().slice(0,10),old=(L||[]).map(x=>x.name).filter(n=>/^\d{4}-\d{2}-\d{2}\.json\.gz$/.test(n)&&n.slice(0,10)<lim);
+  if(old.length)await mpReq('/storage/v1/object/backups',{method:'DELETE',body:{prefixes:old.map(n=>MP.sess.uid+'/daily/'+n)}});const lb=mpLS(MPK.b)||{};lb.prune=day;mpLS(MPK.b,lb);}catch(e){}}
 async function mpAutoBackup(leaving){if(mpState()==='none'||mpState()==='device')return;let d=MP.dirty;try{d=d||localStorage.getItem('mp_dirty')==='1';}catch{}if(!d)return;
   const lb=mpLS(MPK.b)||{};const age=lb.at?Date.now()-new Date(lb.at):1e12;if(!leaving&&age<3*3600e3)return;mpBackupNow(false);}
 async function mpOfferRestore(auto){if(!MP.sess||!navigator.onLine){if(!auto)toast('محتاج إنترنت');return;}
