@@ -3913,7 +3913,7 @@ function mpDeviceScreen(){return new Promise(res=>{document.querySelector('.mp-o
    document.body.appendChild(d);
    d.querySelector('#mpRetry').onclick=async()=>{try{const r=await mpAfterAuth();if(r.ok){d.remove();res(true);location.reload();}else toast('لسه ما اتفعّلتش');}catch(e){toast('⚠️ '+mpErrAr(e));}};
    d.querySelector('#mpOther').onclick=()=>{mpClear();d.remove();location.reload();};return;}
-  d.innerHTML=`<div class="mp-hero" style="padding-bottom:60px"><div class="mp-logo">M</div><h1>M Power POS</h1></div><div class="mp-card" style="text-align:center"><div style="font-size:52px">${l.ed==='web'?'🌐':l.ed==='pc'?'💻':'📱'}</div><h3>${N(l.max)>1?'الحساب وصل لأقصى عدد أجهزة '+(l.ed==='web'?'للويب سايت ':'')+'('+N(l.max)+')':(l.ed==='web'?'الويب سايت مفتوح على جهاز تاني':'الحساب ده شغال على جهاز تاني')}</h3>
+  d.innerHTML=`<div class="mp-hero" style="padding-bottom:60px"><div class="mp-logo">M</div><h1>M Power POS</h1></div><div class="mp-card" style="text-align:center"><div style="font-size:52px">${/^web/.test(l.ed||'')?'🌐':l.ed==='pc'?'💻':'📱'}</div><h3>${N(l.max)>1?'الحساب وصل لأقصى عدد أجهزة '+(l.ed==='web'?'للويب سايت ':'')+'('+N(l.max)+')':(l.ed==='web'?'الويب سايت مفتوح على جهاز تاني':'الحساب ده شغال على جهاز تاني')}</h3>
   <p class="muted" style="margin:8px 0 12px;line-height:1.8">الحساب <b dir="ltr">${esc(l.email||MP.sess?.email||'')}</b> مفتوح دلوقتي على:<br>${Array.isArray(l.devices)&&l.devices.length?l.devices.map(x=>'<b>'+esc(x.name||'جهاز')+'</b>').join('<br>'):'<b>'+esc(l.device_name||'جهاز تاني')+'</b>'}</p>
   <div class="note" style="text-align:right;line-height:1.8">${N(l.max)>1?'عدد الأجهزة المسموح بيه للحساب ده '+N(l.max)+'.':'النسخة بتشتغل على جهاز واحد بس.'} اخرج من الجهاز التاني الأول (حسابي ← تسجيل خروج)، أو لو الموبايل ضاع أو اتفرمت كلّمنا وهنحوّلها على الجهاز ده.</div>
   <a class="btn green full" style="margin-top:12px;text-decoration:none" target="_blank" href="https://wa.me/${MPC.wa}?text=${encodeURIComponent('السلام عليكم 👋\nعايز أنقل حساب M Power POS على موبايل جديد\n📧 الإيميل: '+(l.email||MP.sess?.email||''))}">💬 كلمنا واتساب لنقل الحساب</a>
@@ -3939,7 +3939,7 @@ function mpClear(){MP.sess=null;MP.lic=null;mpLS(MPK.s,null);mpLS(MPK.l,null);}
 // ---- البوابة عند فتح البرنامج ----
 async function mpGate(){
   MP.sess=mpLS(MPK.s);MP.lic=mpLS(MPK.l);
-  if(!MP.sess||!MP.lic){const ok=await mpAuthScreen(MP.sess?'in':'reg');if(!ok)return false;}
+  if(!MP.sess||!MP.lic){let ok=await mpHandClaim();if(ok&&MP.lic&&MP.lic.blocked){await mpDeviceScreen();return false;}if(!ok){ok=await mpAuthScreen(MP.sess?'in':'reg');if(!ok)return false;}}
   else if(MP.lic.blocked==='device'||MP.lic.blocked==='edition'||MP.lic.blocked==='moved'){if(navigator.onLine){try{const r=await mpRpc('mp_status',{p_device:mpDev(),p_edition:mpEdP()});if(r.ok){mpSaveLic(Object.assign({},r.acc,{blocked:null}),r.now);}}catch{}}
     if(MP.lic.blocked==='device'||MP.lic.blocked==='edition'||MP.lic.blocked==='moved'){await mpDeviceScreen();return false;}}
   mpPaint();if(!S.items.length&&!S.invoices.length&&!S.purchases.length)setTimeout(()=>mpOfferRestore(true),1200);setTimeout(()=>mpCheck(),2500);setInterval(()=>mpCheck(),5*60*1000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Date.now()-(window._mpVisT||0)>60000){window._mpVisT=Date.now();try{mpCheck();}catch(e){}}});setInterval(()=>mpAutoBackup(),10*60*1000);
@@ -4007,14 +4007,23 @@ const mpNative=()=>{try{return !!(window.MPN||window.MPD)||/MPowerApp|MPowerDesk
 // ===== تنزيل التطبيق (APK / EXE) =====
 const MP_REL='https://github.com/mpowersoftware20-dotcom/mpower-apps/releases/latest/download/';
 function mpAppFile(){const u=navigator.userAgent;if(/Android/i.test(u))return{f:'MPowerPOS.apk',n:'تطبيق أندرويد',ic:'📱'};if(/Windows NT 6\.[0-3]/.test(u))return{f:'MPowerPOS-Win7-Setup.exe',n:'برنامج ويندوز 7 / 8',ic:'💻'};if(/Windows/.test(u))return{f:'MPowerPOS-Setup.exe',n:'برنامج ويندوز',ic:'💻'};return null;}
+function mpHandCopy(hc){if(!hc)return;const t='MPWR:'+hc;try{const x=document.createElement('textarea');x.value=t;x.setAttribute('readonly','');x.style.cssText='position:fixed;opacity:0;top:0';document.body.appendChild(x);x.select();document.execCommand('copy');x.remove();}catch(e){}try{navigator.clipboard&&navigator.clipboard.writeText(t).catch(()=>{});}catch(e){}}
+// التطبيق: يدخل لوحده بالكود اللي المتصفح نسخه
+async function mpHandClaim(){try{if(!navigator.onLine)return false;const src=window.MPN&&MPN.clip?()=>MPN.clip():window.MPD&&MPD.clip?()=>MPD.clip():null;if(!src)return false;
+  const m=String((await src())||'').trim().match(/^MPWR:([0-9a-f]{40})$/);if(!m)return false;
+  const rt=await mpReq('/rest/v1/rpc/mp_hand_get',{method:'POST',body:{p_code:m[1]},auth:false});try{(window.MPN&&MPN.clipClear)?MPN.clipClear():(window.MPD&&MPD.clipClear&&MPD.clipClear());}catch(e){}
+  if(!rt||typeof rt!=='string')return false;const j=await mpReq('/auth/v1/token?grant_type=refresh_token',{method:'POST',body:{refresh_token:rt},auth:false});if(!mpSetSess(j))return false;
+  await mpAfterAuth();toast('✅ دخلت لوحدك — بياناتك بتنزل دلوقتي',5000);return true;}catch(e){return false;}}
 async function mpAppDl(){const a=mpAppFile();if(!a)return toast('التطبيق متاح لأندرويد وويندوز بس');if(!navigator.onLine)return toast('📶 اتصل بالنت الأول — لازم نأمّن بياناتك قبل التنزيل',4500);
   modal(a.ic+' نزّل '+a.n,`<div id="adl" style="text-align:center;padding:8px"><div style="font-size:46px">☁️</div><b>بأمّن كل بياناتك على السحابة الأول…</b><p class="muted">متقفلش الصفحة — ثواني</p></div>`);
   const box=()=>document.getElementById('adl')||{};
   try{if(typeof syOn==='function'&&syOn()){await syRun();try{await syCount();}catch(e){}if(N(SY.pend)>0)throw new Error('لسه فيه '+N(SY.pend)+' حركة ماترفعتش للسحابة — اتأكد من النت وجرّب كمان شوية');}
     MP.busy=false;await mpBackupNow(false,true);
     try{await mpRpc('mp_dev_handoff',{p_device:mpDev()});}catch(e){}
+    // كود دخول تلقائي للتطبيق (بيتنسخ لما يدوس «نزّل دلوقتي»)
+    let hc='';try{const b=crypto.getRandomValues(new Uint8Array(20));hc=[...b].map(x=>x.toString(16).padStart(2,'0')).join('');await mpEnsureToken();if(!MP.sess.rt)throw 0;await mpRpc('mp_hand_put',{p_code:hc,p_rt:MP.sess.rt});MP.sess.rt='';mpLS(MPK.s,MP.sess);}catch(e){hc='';}
     try{localStorage.setItem('mp_moved',String(Date.now()));}catch(e){}
-    box().innerHTML=`<div style="font-size:46px">✅</div><b>كل بياناتك متأمّنة</b><div class="note" style="text-align:right;line-height:2;margin-top:10px">1️⃣ دوس «نزّل دلوقتي»<br>2️⃣ ${a.ic==='📱'?'افتح الملف ودوس <b>تثبيت</b> (لو سألك: اسمح بالتثبيت من المصدر ده)':'افتح الملف وهيتسطّب لوحده ويعمل أيقونة على سطح المكتب'}<br>3️⃣ افتح التطبيق وادخل <b>بنفس الإيميل والباسورد</b> — بياناتك هتنزل لوحدها</div><a class="btn green full" style="margin-top:12px;text-decoration:none;justify-content:center" href="${MP_REL+a.f}">⬇️ نزّل دلوقتي</a>`;}
+    box().innerHTML=`<div style="font-size:46px">✅</div><b>كل بياناتك متأمّنة</b><div class="note" style="text-align:right;line-height:2;margin-top:10px">1️⃣ دوس «نزّل دلوقتي»<br>2️⃣ ${a.ic==='📱'?'افتح الملف ودوس <b>تثبيت</b> (لو سألك: اسمح بالتثبيت من المصدر ده)':'افتح الملف وهيتسطّب لوحده ويعمل أيقونة على سطح المكتب'}<br>3️⃣ افتح التطبيق ${hc?'<b>وهيدخل لوحده</b> من غير إيميل ولا باسورد':'وادخل <b>بنفس الإيميل والباسورد</b>'} — بياناتك هتنزل لوحدها</div><a class="btn green full" style="margin-top:12px;text-decoration:none;justify-content:center" href="${MP_REL+a.f}" onclick="mpHandCopy('${hc}')">⬇️ نزّل دلوقتي</a>`;}
   catch(e){box().innerHTML=`<div style="font-size:46px">⚠️</div><b>${esc(e.message||String(e))}</b>`;}}
 function mpAppCard(){if(mpNative()||MP_VIEW||!mpAppFile())return'';const a=mpAppFile();return `<div class="card" style="background:linear-gradient(135deg,#0f2a4d,#1d4f91);color:#fff"><div style="display:flex;gap:12px;align-items:center"><div style="font-size:40px">${a.ic}</div><div style="flex:1"><b style="font-size:16px">نزّل ${a.n} 📲</b><div style="opacity:.85;font-size:13px;line-height:1.7">أسرع، بيفتح من أيقونة، وبياناتك مش بتتمسح لو المتصفح اتمسح — والتحديثات بتوصل لوحدها</div></div></div><button class="btn full" style="margin-top:10px;background:#f28c28;color:#fff" onclick="mpAppDl()">📲 نزّل التطبيق</button></div>`;}
 // ===== جسر التطبيق (أندرويد) =====
@@ -4028,7 +4037,7 @@ window.mpDeskBackup=()=>{try{if(MP_VIEW||!BOOTED)return null;return JSON.stringi
 const mpEdP=()=>mpNative()?MP_ED:'web:'+MP_ED;
 // ===== المميزات الحصرية (بتتفعّل لكل عميل من الإدارة) =====
 const MP_FEATS={vip_theme:'👑 الثيم الذهبي'}; // key: 'اسم الميزة' — بتتضاف هنا مع كل ميزة حصرية جديدة
-const mpFeat=k=>!!(MP.lic&&MP.lic.features&&MP.lic.features[k]);const MP_VER='10.0';try{document.addEventListener('DOMContentLoaded',()=>{const e=document.getElementById('mpVerLbl');if(e)e.textContent=MP_VER;});const e0=document.getElementById('mpVerLbl');if(e0)e0.textContent=MP_VER;}catch(e){}
+const mpFeat=k=>!!(MP.lic&&MP.lic.features&&MP.lic.features[k]);const MP_VER='10.1';try{document.addEventListener('DOMContentLoaded',()=>{const e=document.getElementById('mpVerLbl');if(e)e.textContent=MP_VER;});const e0=document.getElementById('mpVerLbl');if(e0)e0.textContent=MP_VER;}catch(e){}
 const MP_PKGS=()=>MP_ED==='pc'?[['💻','نسخة الكمبيوتر',1500,'جهاز كمبيوتر واحد'],['💻📱','كمبيوتر + موبايل',2000,'الكمبيوتر والموبايل على نفس الداتا ومتزامنين']]:[['📱','نسخة الموبايل',1500,'موبايل واحد'],['📱💻','موبايل + كمبيوتر',2000,'الموبايل والكمبيوتر على نفس الداتا ومتزامنين']];
 function mpWaBuy(k){const l=MP.lic||{},pk=MP_PKGS()[k||0];return'https://wa.me/'+MPC.wa+'?text='+encodeURIComponent(`السلام عليكم 👋\nعايز أشتري ⭐ إمباور جولد — ${pk[1]} (${pk[2]} ج)\n🏪 المحل: ${l.shop||S.set.shop||''}\n📧 الإيميل: ${l.email||MP.sess?.email||''}\n📱 الموبايل: ${l.phone||S.set.phone||''}`);}
 function pgGold(){const s=mpState();if(s==='renew')return mpLockPage();
