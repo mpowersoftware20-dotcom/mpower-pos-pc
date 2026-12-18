@@ -622,7 +622,9 @@ div:has(> .xbtn:not(.dk)){flex-wrap:wrap}.xbtn:not(.dk){flex:1 1 100%;padding:10
 .web-th{width:44px;height:44px;border-radius:8px;object-fit:cover;background:#eef2f7;display:inline-flex;align-items:center;justify-content:center}
 .web-if{text-align:center;margin-bottom:10px}.web-pic{width:180px;height:180px;margin:0 auto 8px;border-radius:14px;background:#eef2f7;display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:34px;color:#94a3b8}.web-pic img{width:100%;height:100%;object-fit:cover}.web-pic small{font-size:12px}
 .web-link{background:#f1f5f9;border-radius:12px;padding:10px;margin-top:10px;word-break:break-all;font-size:13px}.web-link .row-acts{margin-top:8px}
-.nw{display:inline-block;background:linear-gradient(135deg,#ff3d3d,#ff8a00);color:#fff;font-size:10px;font-weight:900;letter-spacing:.5px;padding:1px 6px;border-radius:8px;margin-inline-start:6px;vertical-align:middle;line-height:16px;animation:nwP 1.6s ease-in-out infinite;font-family:Arial,sans-serif}@keyframes nwP{50%{transform:scale(1.12)}}@media (prefers-reduced-motion:reduce){.nw{animation:none}}</style>
+.nw{display:inline-block;background:linear-gradient(135deg,#ff3d3d,#ff8a00);color:#fff;font-size:10px;font-weight:900;letter-spacing:.5px;padding:1px 6px;border-radius:8px;margin-inline-start:6px;vertical-align:middle;line-height:16px;animation:nwP 1.6s ease-in-out infinite;font-family:Arial,sans-serif}@keyframes nwP{50%{transform:scale(1.12)}}@media (prefers-reduced-motion:reduce){.nw{animation:none}}
+body.vip .top{background:linear-gradient(120deg,#2b1d00,#7a5508 45%,#c99a2e)!important}body.vip .side{background:linear-gradient(180deg,#2b1d00,#4a3405)!important}body.vip #bottom{background:linear-gradient(90deg,#2b1d00,#5a4006)!important}
+</style>
 </head>
 <body>
 <div id="app">
@@ -721,11 +723,13 @@ div:has(> .xbtn:not(.dk)){flex-wrap:wrap}.xbtn:not(.dk){flex:1 1 100%;padding:10
 function idbOpenSafe(n,v){const P={};const go=ver=>{const r=ver?indexedDB.open(n,ver):indexedDB.open(n);
   r.onupgradeneeded=e=>{P.result=r.result;P.onupgradeneeded&&P.onupgradeneeded(e);};r.onsuccess=e=>{P.result=r.result;P.onsuccess&&P.onsuccess(e);};r.onblocked=e=>{P.onblocked&&P.onblocked(e);};
   r.onerror=e=>{if(ver&&r.error&&r.error.name==='VersionError'){try{e.preventDefault();}catch(x){}return go(0);}P.error=r.error;P.onerror&&P.onerror(e);};};go(v);return P;}
+// ===== وضع المعاينة من الإدارة (?view=<id>) — داتا العميل في قاعدة منفصلة وللقراءة بس =====
+const MP_VIEW=(()=>{try{const u=new URLSearchParams(location.search).get('view');return u&&/^[0-9a-f-]{36}$/i.test(u)?{uid:u}:null;}catch(e){return null;}})();
 const DB = (() => {
   let db;
   const STORES = ['items','customers','suppliers','invoices','purchases','ledger','expenses','whmoves','att','chat','meta'];
   const open = () => new Promise((res,rej)=>{
-    const r=idbOpenSafe('pos_standard_v1',5);
+    const r=idbOpenSafe(MP_VIEW?'pos_view_'+MP_VIEW.uid:'pos_standard_v1',5);
     r.onupgradeneeded=()=>{const d=r.result; STORES.forEach(s=>{if(!d.objectStoreNames.contains(s))d.createObjectStore(s,{keyPath:s==='meta'?'key':'id'});});};
     const to=setTimeout(()=>rej(new Error('قاعدة البيانات مش بترد. اقفل أي تاب تانية فاتح فيها البرنامج، وحدّث الصفحة')),8000);
     r.onsuccess=()=>{clearTimeout(to);db=r.result;db.onversionchange=()=>{db.close();location.reload();};res();}; r.onerror=()=>{clearTimeout(to);rej(r.error||new Error('المتصفح رفض التخزين — لو فاتح في وضع التصفح المتخفي (Incognito) افتح في Chrome العادي'));};
@@ -763,7 +767,7 @@ function toast(m,ms=2600){const t=$('#toast');t.innerHTML='<div>'+esc(m)+'</div>
 const CHA_SRC='data:audio/mpeg;base64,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VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//tSxMGDx8ggJw9/oSAHAEABAAAEVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVX/+1LEoYPAAAGkAAAAIAAANIAAAARVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMuMTAwVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/7UsShg8AAAaQAAAAgAAA0gAAABFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVMQU1FMy4xMDBVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//tQxKIDwAABpAAAACAAADSAAAAEVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/7UsShg8AAAaQAAAAgAAA0gAAABFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV';
 function chaChing(){if(S.set&&S.set.cashSnd===false)return;try{const a=chaChing.a||(chaChing.a=new Audio(CHA_SRC));a.volume=1;a.currentTime=0;const pr=a.play();if(pr&&pr.catch)pr.catch(()=>{});}catch(e){}}
 function beep(){try{const a=new (window.AudioContext||window.webkitAudioContext)();const o=a.createOscillator();o.frequency.value=1200;o.connect(a.destination);o.start();setTimeout(()=>{o.stop();a.close()},90);}catch{}}
-function download(blob,name){const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;a.rel='noopener';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(url);a.remove()},120000);return url;}
+function download(blob,name){if(window.MPN){blobB64(blob).then(b=>mpnCall('saveFile',name,blob.type||'application/octet-stream',b)).then(()=>toast('⬇️ اتحفظ في التنزيلات: '+name,3500)).catch(e=>toast('⚠️ '+e.message));return '';}const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;a.rel='noopener';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(url);a.remove()},120000);return url;}
 function copyText(t){t=String(t??'');const ok=()=>toast('📋 اتنسخ: '+t);if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(t).then(ok,fb);else fb();function fb(){const a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();try{document.execCommand('copy');ok();}catch{toast('مقدرتش أنسخ');}a.remove();}}
 const itemBar=it=>it?(it.barcode||it.code||''):'';
 const isEAN=b=>/^\d{8,14}$/.test(String(b||'').trim());
@@ -801,7 +805,7 @@ async function loadAll(){
   S.held=(await DB.get('meta','held'))?.value||[];
   DV++;fixNumbering();await migBars();await migPartNo();await migPrices();audSnapAll();
 }
-const AUD_NAME='pos_std_audit';
+const AUD_NAME=MP_VIEW?'pos_view_audit':'pos_std_audit';
 // ================= سجل المراقبة (مين عمل إيه وإمتى) =================
 const AUD={skip:new Set(),db:null,snap:{}};
 const AUD_KIND={items:'صنف',customers:'عميل',suppliers:'مورد',invoices:'فاتورة بيع',purchases:'فاتورة مشتريات',ledger:'حساب',expenses:'خزينة',whmoves:'حركة مخزن'};
@@ -885,7 +889,7 @@ async function audExport(){const all=(await audAll()).sort((a,b)=>b.t.localeComp
   const rows=[['التاريخ','الوقت','المستخدم','العملية','على إيه','البيان','التفاصيل'],...all.map(e=>[e.d,e.tm||'',e.user,(AUD_ACT[e.act]||AUD_ACT.other)[0],e.kind,e.title,e.detail])];
   download(await zipDeflate(xlsxFiles({'سجل المراقبة':rows})),'سجل-المراقبة-'+today()+'.xlsx');toast('اتنزل السجل');}
 
-const SY_LS='pos_std_sync',SY_DBN='pos_std_sync_q';
+const SY_LS=MP_VIEW?'pos_view_sync':'pos_std_sync',SY_DBN=MP_VIEW?'pos_view_sync_q':'pos_std_sync_q';
 // ================= المزامنة مع السيرفر (Supabase) =================
 // كل تغيير بيتحفظ هنا الأول وبيتحط في «طابور»، ولما النت يكون موجود بيتبعت للسيرفر، وكل شوية بنسحب اللي الأجهزة التانية عملته.
 const SY={bulk:false,db:null,busy:false,timer:null,applying:false,pend:0,last:'',err:'',sharedJSON:''};
@@ -1020,8 +1024,8 @@ function syCard(){const c=syCfg(),on=syOn();setTimeout(async()=>{try{const r=awa
    ${MP.lic&&MP.lic.plan==='gold'?`<div class="note" style="margin-top:8px">الحساب ده مسموح له بجهاز واحد دلوقتي. لو عايز أكتر من جهاز كلّمنا.</div>`:''}<a class="btn green" style="margin-top:10px;text-decoration:none;display:inline-block" target="_blank" href="https://wa.me/${MPC.wa}?text=${encodeURIComponent('السلام عليكم 👋\nعايز أشغّل M Power POS على أكتر من جهاز\n📧 '+(MP.sess?.email||''))}">💬 كلمنا واتساب</a>`}</div>`;}
 
 let DV=0; // عدّاد تغيير البيانات (للكاش)
-async function save(store,o){DV++;abDirty();mpDirty();sySave(store,o,store==='items'?(AUD.snap.items?.get(o.id)?.qty??null):null);audSave(store,o);const a=S[store];const i=a.findIndex(x=>x.id===o.id);if(i<0)a.push(o);else a[i]=o;await DB.put(store,o);return o;}
-async function removeRec(store,id){DV++;abDirty();mpDirty();audDel(store,id);syDel(store,id);S[store]=S[store].filter(x=>x.id!==id);await DB.del(store,id);}
+async function save(store,o){if(MP_VIEW&&BOOTED){toast('👁️ وضع المعاينة — للقراءة بس، مفيش أي تعديل بيتحفظ');throw new Error('وضع المعاينة');}DV++;abDirty();mpDirty();sySave(store,o,store==='items'?(AUD.snap.items?.get(o.id)?.qty??null):null);audSave(store,o);const a=S[store];const i=a.findIndex(x=>x.id===o.id);if(i<0)a.push(o);else a[i]=o;await DB.put(store,o);return o;}
+async function removeRec(store,id){if(MP_VIEW&&BOOTED){toast('👁️ وضع المعاينة — للقراءة بس');throw new Error('وضع المعاينة');}DV++;abDirty();mpDirty();audDel(store,id);syDel(store,id);S[store]=S[store].filter(x=>x.id!==id);await DB.del(store,id);}
 const saveSet=()=>{try{syMeta();}catch{}return DB.put('meta',{key:'settings',value:S.set});};
 const saveHeld=()=>DB.put('meta',{key:'held',value:S.held});
 const item=id=>S.items.find(i=>i.id===id);
@@ -1549,8 +1553,8 @@ const BT={cash:null,label:null},BTB={cash:false,label:false};
 const BT_ROLE={cash:'طابعة الكاشير',label:'طابعة الباركود'};
 const BT_SERVICES=['000018f0-0000-1000-8000-00805f9b34fb','e7810a71-73ae-499d-8c15-faa9aef0c3f2','49535343-fe7d-4ae5-8fa9-9fafd205e455','0000ff00-0000-1000-8000-00805f9b34fb','0000ffe0-0000-1000-8000-00805f9b34fb','0000fee7-0000-1000-8000-00805f9b34fb','0000ae30-0000-1000-8000-00805f9b34fb','0000af30-0000-1000-8000-00805f9b34fb','0000ff10-0000-1000-8000-00805f9b34fb','0000fff0-0000-1000-8000-00805f9b34fb'];
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-const btOk=()=>'bluetooth' in navigator;
-const btOn=r=>!!(BT[r]&&(BT[r].demo||(BT[r].ch&&BT[r].dev.gatt.connected)));
+const btOk=()=>!!window.MPN||'bluetooth' in navigator;
+const btOn=r=>!!(BT[r]&&(BT[r].demo||BT[r].native||(BT[r].ch&&BT[r].dev.gatt.connected)));
 const BT_DEMO={cash:['XP-58IIH طابعة كاشير (تجريبية)','POS-80 Printer (تجريبية)'],label:['XP-365B طابعة باركود (تجريبية)','GP-1324D Label (تجريبية)']};
 const BTOPEN={cash:false,label:false};
 const btSaved=r=>{const v=S.set['bt_'+r]||'';return v.startsWith('demo:')?v.slice(5):v;};
@@ -1578,7 +1582,7 @@ async function btConnectDev(role,dev){
   if(!dev._algL){dev._algL=1;dev.addEventListener('gattserverdisconnected',()=>btPaint());}
 }
 function btBusy(role,v){BTB[role]=v;btPaint();}
-async function btPick(role){
+async function btPick(role){if(window.MPN)return btPickN(role);
   if(!btOk())return btModal(role);
   let dev;
   try{dev=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:BT_SERVICES});}
@@ -1590,6 +1594,7 @@ async function btPick(role){
 }
 async function btEnsure(role){
   if(btOn(role))return true;
+  if(window.MPN&&S.set['bta_'+role]&&!btIsDemoSaved(role)){BT[role]={native:true,addr:S.set['bta_'+role],name:btSaved(role)};btPaint();return true;}
   if(btIsDemoSaved(role)){BT[role]={demo:true,name:btSaved(role)};btPaint();return true;}
   const b=BT[role];
   if(b&&b.dev){try{btBusy(role,true);await btConnectDev(role,b.dev);btBusy(role,false);return true;}catch{btBusy(role,false);}}
@@ -1599,9 +1604,13 @@ async function btEnsure(role){
   return false;
 }
 async function btReconnect(role){if(await btEnsure(role))toast('✅ متصل بـ '+BT[role].name);else toast('مش لاقي الطابعة — دوس «بحث» واختارها تاني',4000);if($('#btModal'))btModal(role);}
-async function btForget(role){try{BT[role]?.dev?.gatt?.disconnect();}catch{}BT[role]=null;delete S.set['bt_'+role];await saveSet();BTOPEN[role]=false;btPaint();closeModal();toast('تم فصل '+BT_ROLE[role]+' — الطباعة هترجع للطباعة العادية');}
+async function btForget(role){try{BT[role]?.dev?.gatt?.disconnect();}catch{}BT[role]=null;delete S.set['bt_'+role];delete S.set['bta_'+role];await saveSet();BTOPEN[role]=false;btPaint();closeModal();toast('تم فصل '+BT_ROLE[role]+' — الطباعة هترجع للطباعة العادية');}
 async function btAuto(){for(const r of ['cash','label'])if(S.set['bt_'+r])btEnsure(r).catch(()=>{});}
-async function btWrite(role,data){
+function btPickN(role){let L;try{L=JSON.parse(window.MPN.btList()||'[]');}catch(e){L=[];}
+  if(!Array.isArray(L)){toast(L&&L.error==='off'?'افتح البلوتوث في الموبايل الأول':'اسمح للتطبيق باستخدام البلوتوث ودوس تاني',4500);return;}
+  modal('🔵 اختار '+BT_ROLE[role],L.length?`<p class="muted" style="margin-top:0">دي الأجهزة المتقرنة بالموبايل — دوس على الطابعة:</p>${L.map((x,i)=>`<button class="btn ghost full" style="margin-bottom:6px;justify-content:space-between" data-i="${i}"><b>🖨️ ${esc(x.name||'جهاز')}</b><small class="muted" dir="ltr">${esc(x.addr)}</small></button>`).join('')}`:`<div class="note">مفيش طابعات متقرنة. افتح <b>إعدادات البلوتوث</b> في الموبايل، شغّل الطابعة واعمل <b>اقتران / Pair</b> (الرقم السري غالباً 0000 أو 1234)، وبعدين ارجع دوس تاني.</div>`,`<button class="btn ghost" onclick="closeModal()">إلغاء</button>`);
+  document.querySelectorAll('#modalHost [data-i]').forEach(b=>b.onclick=async()=>{const x=L[+b.dataset.i];S.set['bt_'+role]=x.name||'طابعة';S.set['bta_'+role]=x.addr;await saveSet();BT[role]={native:true,addr:x.addr,name:x.name||'طابعة'};BTOPEN[role]=false;closeModal();btPaint();toast('✅ اتظبطت '+BT_ROLE[role]+': '+(x.name||''));});}
+async function btWrite(role,data){if(BT[role]&&BT[role].native)return mpnCall('btWrite',BT[role].addr,u8B64(data instanceof Uint8Array?data:new Uint8Array(data)));
   const ch=BT[role].ch,nr=ch.properties.writeWithoutResponse&&ch.writeValueWithoutResponse;
   let size=N(S.set.btChunk)||100;
   for(let i=0;i<data.length;){
@@ -2214,6 +2223,7 @@ function pgHome(){
     ['#0f2a4d','🏭','الموردين','المستحقات والمدفوعات','supp'],['#0e7c66',ICO_MAN,'التقفيل اليومي','مبيعات وخزينة اليوم في صفحة واحدة','close'],['#d64545','📊','التقارير','المبيعات والأرباح والجرد','rep'],['#1d4f91','🤖','المساعد الذكي','اسأل عن البرنامج وأرقام محلك','bot'],['#2e9e5b','🕒','الحضور والانصراف','سيلفي ومكان وساعة لكل موظف','att'],['#6b7a90','⚙️','الإعدادات','استيراد Excel والنسخ الاحتياطي','set']].filter(m=>can(m[4]));
   const recent=[...S.invoices].sort((a,b)=>b.created.localeCompare(a.created)).slice(0,6);
   view().innerHTML=`<div class="page-h"><h2>الرئيسية</h2><small>${new Date().toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'})}</small></div>
+  ${mpAppFile()&&!mpNative()&&!MP_VIEW&&!localStorage.getItem('mp_appx')?`<div class="note" style="display:flex;gap:10px;align-items:center;border-color:#1d4f91;background:#eef4ff"><span style="font-size:26px">${mpAppFile().ic}</span><span style="flex:1;line-height:1.7"><b>نزّل ${mpAppFile().n}</b> — أسرع، وبياناتك مش بتتمسح لو المتصفح اتمسح</span><button class="btn sm pri" onclick="mpAppDl()">📲 نزّل</button><button class="btn sm ghost" title="إخفاء" onclick="localStorage.setItem('mp_appx','1');go()">✖</button></div>`:''}
   ${bkDue()?`<div class="note" style="border-color:#f28c28">⏰ آخر نسخة احتياطية: <b>${esc(S.set.lastBackup||'مفيش')}</b> — <a href="#set/data">خد نسخة دلوقتي</a> عشان بياناتك ما تضيعش.</div>`:''}
   ${!S.items.length?`<div class="note">👋 البرنامج فاضي. ابدأ بـ <a href="#items">إضافة صنف</a>، أو لو عندك أصناف على برنامج قديم أو Excel <a target="_blank" href="https://wa.me/${MPC.wa}?text=${encodeURIComponent('السلام عليكم 👋\nعايز أنقل أصنافي على M Power POS')}">كلمنا ننقلهالك</a>.</div>`:''}
   <div class="stats">${st.map(([c,i,l,v,h])=>`<a class="stat" href="#${h}" style="text-decoration:none;color:inherit"><div class="b" style="background:${c}">${i}</div><div><div class="v">${v}</div><div class="l">${l}</div></div></a>`).join('')}</div>
@@ -3730,7 +3740,7 @@ function xfParse(book){
   o.ledger.forEach(e=>{e.created=e.created||(e.date+'T00:00');});o.expenses.forEach(e=>{e.created=e.created||(e.date+'T00:00');});
   return o;}
 
-const AB_DBN='pos_std_fs',BK_APP='pos_std',BK_PREFIX='pos-auto-';
+const AB_DBN=MP_VIEW?'pos_view_fs':'pos_std_fs',BK_APP='pos_std',BK_PREFIX='pos-auto-';
 // ================= نسخ احتياطي تلقائي على هارد الكمبيوتر =================
 const AB={ok:typeof window.showDirectoryPicker==='function',h:null,timer:null,busy:false,dirty:false,dt:null};
 function abDirty(){if(!AB.ok||!S.set.abOn)return;AB.dirty=true;if((S.set.abMode||'change')==='change'){clearTimeout(AB.dt);AB.dt=setTimeout(()=>abRun(false),90*1000);}}
@@ -3817,7 +3827,7 @@ function mpDev(){let d=null;try{d=localStorage.getItem(MPK.d);if(!d){d=(crypto.r
 function mpDevName(){const u=navigator.userAgent;let m=u.match(/Android [\d.]+; ([^;)]+?)(?: Build|\))/);if(m&&m[1]&&!/^K$/.test(m[1]))return '📱 '+m[1].trim();if(/Android/.test(u))return '📱 أندرويد';if(/iPhone|iPad/.test(u))return '📱 آيفون';if(/Windows/.test(u))return '💻 كمبيوتر ويندوز';if(/Mac/.test(u))return '💻 ماك';return '💻 جهاز';}
 function mpNow(){const l=MP.lic;return Math.max(Date.now(),l&&l.maxSeen||0);}
 function mpSaveLic(acc,serverNow){const o=Object.assign({},MP.lic||{},acc||{});const sn=serverNow?new Date(serverNow).getTime():0;o.maxSeen=Math.max(o.maxSeen||0,Date.now(),sn);o.checked=new Date().toISOString();MP.lic=o;mpLS(MPK.l,o);mpPaint();return o;}
-function mpState(){const l=MP.lic;if(!l||!MP.sess)return'none';if(l.blocked==='device'||l.blocked==='edition')return'device';if(l.plan==='off')return'off';if(l.plan==='gold')return l.cloud_until&&mpNow()>new Date(l.cloud_until)?'renew':'gold';const left=(new Date(l.trial_ends)-mpNow())/864e5;return left>0?'trial':'expired';}
+function mpState(){const l=MP.lic;if(!l||!MP.sess)return'none';if(l.blocked==='device'||l.blocked==='edition'||l.blocked==='moved')return'device';if(l.plan==='off')return'off';if(l.plan==='gold')return l.cloud_until&&mpNow()>new Date(l.cloud_until)?'renew':'gold';const left=(new Date(l.trial_ends)-mpNow())/864e5;return left>0?'trial':'expired';}
 const MP_CLOUD_FEE=500;
 function mpCloudLeft(){const l=MP.lic;if(!l||!l.cloud_until)return 9999;return Math.ceil((new Date(l.cloud_until)-mpNow())/864e5);}
 function mpEdCount(){const l=MP.lic||{};if(l.max_mobile==null)return 1;return Math.max(1,(N(l.max_mobile)>0?1:0)+(N(l.max_pc)>0?1:0));}
@@ -3845,8 +3855,8 @@ const mpRpc=(fn,args={})=>mpReq('/rest/v1/rpc/'+fn,{method:'POST',body:args});
 function mpErrAr(e){const m=String(e&&e.message||e||'');if(/Failed to fetch|NetworkError|Load failed/i.test(m))return'مفيش إنترنت — أول تسجيل محتاج نت';if(/Invalid login|invalid_credentials/i.test(m))return'الإيميل أو كلمة السر غلط';if(/already registered|already been registered|exists/i.test(m))return'الإيميل ده متسجل قبل كده — ادخل من «دخول»';if(/Password should|weak|at least 6/i.test(m))return'كلمة السر لازم 6 حروف أو أرقام على الأقل';if(/valid email|invalid email|Unable to validate email/i.test(m))return'اكتب إيميل صحيح';if(/Email not confirmed/i.test(m))return'لازم تأكد الإيميل الأول من الرسالة اللي وصلتك';if(/rate limit|too many/i.test(m))return'محاولات كتير — استنى دقيقة وجرب تاني';return m;}
 // ---- الدخول / التسجيل ----
 async function mpAfterAuth(shop,phone){
-  const r=await mpRpc('mp_login',{p_device:mpDev(),p_device_name:mpDevName(),p_shop:shop||null,p_phone:phone||null,p_edition:MP_ED});
-  if(!r.ok&&(r.error==='other_device'||r.error==='edition_off')){mpSaveLic({blocked:r.error==='edition_off'?'edition':'device',device_name:r.device_name,devices:r.devices,max:r.max,email:MP.sess.email},r.now);return r;}
+  const r=await mpRpc('mp_login',{p_device:mpDev(),p_device_name:mpDevName(),p_shop:shop||null,p_phone:phone||null,p_edition:mpEdP()});
+  if(!r.ok&&(r.error==='other_device'||r.error==='edition_off'||r.error==='moved')){mpSaveLic({blocked:r.error==='edition_off'?'edition':r.error==='moved'?'moved':'device',ed:r.ed,device_name:r.device_name,devices:r.devices,max:r.max,email:MP.sess.email},r.now);return r;}
   const acc=Object.assign({},r.acc);acc.blocked=null;mpSaveLic(acc,r.now);
   if(shop&&(!S.set.shop||S.set.shop==='اسم المحل')){S.set.shop=shop;if(phone&&!S.set.phone)S.set.phone=phone;try{await saveSet();}catch{}const bn=$('#brandName');if(bn)bn.textContent=shop;}
   return r;}
@@ -3873,11 +3883,18 @@ function mpAuthScreen(mode='reg',msg=''){return new Promise(res=>{
       else j=await mpReq('/auth/v1/token?grant_type=password',{method:'POST',body:{email:em,password:pw},auth:false});
       mpSetSess(j);if(!MP.sess.email)MP.sess.email=em;mpLS(MPK.s,MP.sess);
       const r=await mpAfterAuth(shop,ph);d.remove();
-      if(!r.ok&&(r.error==='other_device'||r.error==='edition_off')){await mpDeviceScreen();return res(false);}
+      if(!r.ok&&(r.error==='other_device'||r.error==='edition_off'||r.error==='moved')){await mpDeviceScreen();return res(false);}
       res(true);
     }catch(x){E.textContent='⚠️ '+mpErrAr(x);B.disabled=false;B.textContent=old;}};
   };draw();document.body.appendChild(d);});}
 function mpDeviceScreen(){return new Promise(res=>{document.querySelector('.mp-ov')?.remove();const l=MP.lic||{};const d=document.createElement('div');d.className='mp-ov';
+  if(l.blocked==='moved'){const a=mpAppFile()||{f:'',n:'التطبيق',ic:'📲'};
+   d.innerHTML=`<div class="mp-hero" style="padding-bottom:60px"><div class="mp-logo">M</div><h1>M Power POS</h1></div><div class="mp-card" style="text-align:center"><div style="font-size:52px">${a.ic}</div><h3>البرنامج اتنقل للتطبيق ✅</h3>
+   <p class="muted" style="margin:8px 0 12px;line-height:1.9">على الجهاز ده، البرنامج بقى شغال من <b>${a.n}</b>.<br>افتحه من أيقونة <b>M Power POS</b> — كل بياناتك هناك.</p>
+   ${a.f?`<a class="btn green full" style="text-decoration:none;justify-content:center" href="${MP_REL+a.f}">⬇️ مش لاقي التطبيق؟ نزّله تاني</a>`:''}
+   <button class="btn ghost full" style="margin-top:8px" id="mpBack">↩️ رجّعني أشتغل من المتصفح</button></div><div class="mp-foot" dir="ltr">⚡ M Power Software</div>`;
+   document.body.appendChild(d);
+   d.querySelector('#mpBack').onclick=async()=>{try{await mpRpc('mp_dev_unmove',{p_device:mpDev()});}catch(e){}try{localStorage.removeItem('mp_moved');}catch(e){}MP.lic.blocked=null;mpLS(MPK.l,MP.lic);location.reload();};return;}
   if(l.blocked==='edition'){const pc=MP_ED==='pc',nm=pc?'💻 نسخة الكمبيوتر':'📱 نسخة الموبايل',oth=pc?'الموبايل':'الكمبيوتر';
    d.innerHTML=`<div class="mp-hero" style="padding-bottom:60px"><div class="mp-logo">M</div><h1>M Power POS</h1></div><div class="mp-card" style="text-align:center"><div style="font-size:52px">${pc?'💻':'📱'}</div><h3>${nm} مش مفعّلة على حسابك</h3>
    <p class="muted" style="margin:8px 0 12px;line-height:1.8">الحساب <b dir="ltr">${esc(l.email||MP.sess?.email||'')}</b> متفعّل على نسخة ${oth} بس.</p>
@@ -3887,7 +3904,7 @@ function mpDeviceScreen(){return new Promise(res=>{document.querySelector('.mp-o
    document.body.appendChild(d);
    d.querySelector('#mpRetry').onclick=async()=>{try{const r=await mpAfterAuth();if(r.ok){d.remove();res(true);location.reload();}else toast('لسه ما اتفعّلتش');}catch(e){toast('⚠️ '+mpErrAr(e));}};
    d.querySelector('#mpOther').onclick=()=>{mpClear();d.remove();location.reload();};return;}
-  d.innerHTML=`<div class="mp-hero" style="padding-bottom:60px"><div class="mp-logo">M</div><h1>M Power POS</h1></div><div class="mp-card" style="text-align:center"><div style="font-size:52px">📱</div><h3>${N(l.max)>1?'الحساب وصل لأقصى عدد أجهزة ('+N(l.max)+')':'الحساب ده شغال على جهاز تاني'}</h3>
+  d.innerHTML=`<div class="mp-hero" style="padding-bottom:60px"><div class="mp-logo">M</div><h1>M Power POS</h1></div><div class="mp-card" style="text-align:center"><div style="font-size:52px">${l.ed==='web'?'🌐':l.ed==='pc'?'💻':'📱'}</div><h3>${N(l.max)>1?'الحساب وصل لأقصى عدد أجهزة '+(l.ed==='web'?'للويب سايت ':'')+'('+N(l.max)+')':(l.ed==='web'?'الويب سايت مفتوح على جهاز تاني':'الحساب ده شغال على جهاز تاني')}</h3>
   <p class="muted" style="margin:8px 0 12px;line-height:1.8">الحساب <b dir="ltr">${esc(l.email||MP.sess?.email||'')}</b> مفتوح دلوقتي على:<br>${Array.isArray(l.devices)&&l.devices.length?l.devices.map(x=>'<b>'+esc(x.name||'جهاز')+'</b>').join('<br>'):'<b>'+esc(l.device_name||'جهاز تاني')+'</b>'}</p>
   <div class="note" style="text-align:right;line-height:1.8">${N(l.max)>1?'عدد الأجهزة المسموح بيه للحساب ده '+N(l.max)+'.':'النسخة بتشتغل على جهاز واحد بس.'} اخرج من الجهاز التاني الأول (حسابي ← تسجيل خروج)، أو لو الموبايل ضاع أو اتفرمت كلّمنا وهنحوّلها على الجهاز ده.</div>
   <a class="btn green full" style="margin-top:12px;text-decoration:none" target="_blank" href="https://wa.me/${MPC.wa}?text=${encodeURIComponent('السلام عليكم 👋\nعايز أنقل حساب M Power POS على موبايل جديد\n📧 الإيميل: '+(l.email||MP.sess?.email||''))}">💬 كلمنا واتساب لنقل الحساب</a>
@@ -3895,13 +3912,27 @@ function mpDeviceScreen(){return new Promise(res=>{document.querySelector('.mp-o
   document.body.appendChild(d);
   d.querySelector('#mpRetry').onclick=async()=>{try{const r=await mpAfterAuth();if(r.ok){d.remove();res(true);location.reload();}else toast('لسه شغال على الجهاز التاني');}catch(e){toast('⚠️ '+mpErrAr(e));}};
   d.querySelector('#mpOther').onclick=()=>{mpClear();d.remove();location.reload();};});}
+async function mpViewLoad(){const box=document.getElementById('view');const msg=t=>{if(box)box.innerHTML='<div style="padding:60px 20px;text-align:center;font-weight:800;font-size:17px;line-height:1.9">'+t+'</div>';};
+  let s=mpLS('mpa_s');if(!s||!s.at){msg('👁️ المعاينة بتشتغل بس من صفحة الإدارة.<br><small style="font-weight:600">سجّل دخول الإدارة على نفس المتصفح وافتحها من هناك.</small>');return false;}
+  const call=async(fn,b)=>{if(Date.now()>N(s.exp)){const r=await fetch(MPC.url+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:MPC.key,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:s.rt})});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error('سجّل دخول الإدارة تاني');s=Object.assign({},s,{at:j.access_token,rt:j.refresh_token||s.rt,exp:Date.now()+(N(j.expires_in)||3600)*1000-60000});mpLS('mpa_s',s);}
+    const r=await fetch(MPC.url+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:MPC.key,Authorization:'Bearer '+s.at,'Content-Type':'application/json'},body:JSON.stringify(b)});const t=await r.text();let j=null;try{j=t?JSON.parse(t):null;}catch(e){j=t;}
+    if(!r.ok)throw new Error(/not_admin/.test(t)?'الإيميل اللي داخل بيه مش إيميل الإدارة':/mp_admin_view/.test(t)?'شغّل كود تحديث السيرفر v10 الأول':((j&&(j.message||j.error))||('HTTP '+r.status)));return j;};
+  try{msg('👁️ بحمّل برنامج العميل...');const acc=await call('mp_admin_view_acc',{p_user:MP_VIEW.uid});if(!acc)throw new Error('الحساب ده مش موجود');MP_VIEW.acc=acc;
+    for(const st of DB.STORES)await DB.clear(st);for(const k of SY_STORES)S[k]=[];S.set=Object.assign({},DEF);S.held=[];
+    let since=0,got=0;for(let g=0;g<1000;g++){const rows=await call('mp_admin_view_pull',{p_user:MP_VIEW.uid,since,lim:1000})||[];if(!rows.length)break;await syApply(rows);got+=rows.length;since=Math.max(since,...rows.map(r=>N(r.seq)));msg('👁️ بحمّل برنامج <b>'+esc(acc.shop||acc.email)+'</b>...<br>'+f(got)+' سجل');}
+    MP.sess={email:acc.email,view:true};MP.lic=Object.assign({},acc,{blocked:null});document.title='👁️ '+(acc.shop||acc.email)+' — معاينة';return true;}
+  catch(e){msg('⚠️ '+esc(e.message||String(e)));return false;}}
+function mpViewBar(){const a=MP_VIEW.acc||{};try{mpPaint();}catch(e){}const b=document.createElement('div');b.id='mpViewBar';
+  b.style.cssText='position:fixed;top:0;left:0;right:0;z-index:99990;background:linear-gradient(90deg,#7c3aed,#4f46e5);color:#fff;padding:7px 12px;display:flex;gap:8px;align-items:center;font-weight:800;font-size:13px;box-shadow:0 2px 10px rgba(0,0,0,.25);direction:rtl';
+  b.title=a.email||'';b.innerHTML='<span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0">👁️ معاينة: '+esc(a.shop||a.email||'—')+' · قراءة بس</span><span style="flex:1"></span><button onclick="location.reload()" style="background:#fff2;color:#fff;border:0;border-radius:8px;padding:5px 10px;font-weight:800;cursor:pointer">🔄 تحديث</button><button onclick="window.close()" style="background:#fff;color:#4f46e5;border:0;border-radius:8px;padding:5px 10px;font-weight:800;cursor:pointer">✖ قفل</button>';
+  document.body.appendChild(b);const st=document.createElement('style');st.textContent='.top{top:40px!important}#view{margin-top:40px}.side{top:calc(var(--head) + 40px)!important}';document.head.appendChild(st);}
 function mpClear(){MP.sess=null;MP.lic=null;mpLS(MPK.s,null);mpLS(MPK.l,null);}
 // ---- البوابة عند فتح البرنامج ----
 async function mpGate(){
   MP.sess=mpLS(MPK.s);MP.lic=mpLS(MPK.l);
   if(!MP.sess||!MP.lic){const ok=await mpAuthScreen(MP.sess?'in':'reg');if(!ok)return false;}
-  else if(MP.lic.blocked==='device'||MP.lic.blocked==='edition'){if(navigator.onLine){try{const r=await mpRpc('mp_status',{p_device:mpDev(),p_edition:MP_ED});if(r.ok){mpSaveLic(Object.assign({},r.acc,{blocked:null}),r.now);}}catch{}}
-    if(MP.lic.blocked==='device'||MP.lic.blocked==='edition'){await mpDeviceScreen();return false;}}
+  else if(MP.lic.blocked==='device'||MP.lic.blocked==='edition'||MP.lic.blocked==='moved'){if(navigator.onLine){try{const r=await mpRpc('mp_status',{p_device:mpDev(),p_edition:mpEdP()});if(r.ok){mpSaveLic(Object.assign({},r.acc,{blocked:null}),r.now);}}catch{}}
+    if(MP.lic.blocked==='device'||MP.lic.blocked==='edition'||MP.lic.blocked==='moved'){await mpDeviceScreen();return false;}}
   mpPaint();if(!S.items.length&&!S.invoices.length&&!S.purchases.length)setTimeout(()=>mpOfferRestore(true),1200);setTimeout(()=>mpCheck(),2500);setInterval(()=>mpCheck(),5*60*1000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Date.now()-(window._mpVisT||0)>60000){window._mpVisT=Date.now();try{mpCheck();}catch(e){}}});setInterval(()=>mpAutoBackup(),10*60*1000);
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')mpAutoBackup(true);});
   addEventListener('online',()=>setTimeout(()=>{mpCheck();mpAutoBackup();},3000));
@@ -3914,8 +3945,8 @@ async function mpV7(){if(!navigator.onLine||!MP.sess)return;try{await mpRpc('mp_
   modal(K[0]+' '+(n.title||'رسالة من M Power'),`<div style="border-right:4px solid ${K[1]};padding:6px 12px;line-height:1.9;white-space:pre-wrap;font-size:15px">${esc(n.body||'')}</div><small class="muted" style="display:block;margin-top:8px">📣 من M Power Software${U.length>1?' · فيه '+(U.length-1)+' رسالة كمان':''}</small>`,
    `<button class="btn pri" onclick="mpNtcOk(${n.id})">👍 تمام</button>`);}
 function mpNtcOk(id){let seen=[];try{seen=JSON.parse(localStorage.getItem('mp_ntc_seen')||'[]');}catch(e){}seen.push(id);try{localStorage.setItem('mp_ntc_seen',JSON.stringify(seen.slice(-100)));}catch(e){}closeModal();setTimeout(()=>mpV7(),600);}
-async function mpCheck(){if(!navigator.onLine||!MP.sess)return;try{const r=await mpRpc('mp_status',{p_device:mpDev(),p_edition:MP_ED});
-    if(!r.ok&&(r.error==='other_device'||r.error==='edition_off')){mpSaveLic({blocked:r.error==='edition_off'?'edition':'device',device_name:r.device_name,devices:r.devices,max:r.max},r.now);await mpDeviceScreen();return;}
+async function mpCheck(){if(MP_VIEW||!navigator.onLine||!MP.sess)return;try{const r=await mpRpc('mp_status',{p_device:mpDev(),p_edition:mpEdP()});
+    if(!r.ok&&(r.error==='other_device'||r.error==='edition_off'||r.error==='moved')){mpSaveLic({blocked:r.error==='edition_off'?'edition':r.error==='moved'?'moved':'device',ed:r.ed,device_name:r.device_name,devices:r.devices,max:r.max},r.now);await mpDeviceScreen();return;}
     if(r.ok){const was=mpState();mpSaveLic(Object.assign({},r.acc,{blocked:null}),r.now);const now=mpState();if(was==='renew'&&now==='gold')toast('✅ اشتراك الصيانة اتجدد لحد '+mpCloudDate(),5000);else if(was!=='gold'&&now==='gold')mpCongrats();setTimeout(()=>mpRenewWarn(),2500);if(was!==now)go();setTimeout(()=>mpSyncInit(),800);setTimeout(()=>mpPushCheck(),1500);setTimeout(()=>mpV7(),2500);}
   }catch(e){if(e.status===401||e.status===400){/* محتاج يدخل تاني */}}}
 // ===== مزامنة تلقائية بين أجهزة المحل (جولد) =====
@@ -3931,7 +3962,7 @@ async function mpSyncInit(){if(!syMP()||!navigator.onLine||!BOOTED)return;const 
     else{mark();await syStart();}
   }catch(e){}finally{mpSyncInit.busy=false;MP_SYF=false;}}
 // ===== داتا رفعتها الإدارة للعميل =====
-async function mpPushGet(){toast('⏳ بدوّر على الملف...',2000);try{const r=await mpRpc('mp_status',{p_device:mpDev(),p_edition:MP_ED});if(r&&r.ok&&r.acc)mpSaveLic(Object.assign({},MP.lic||{},r.acc),r.now);}catch(e){}mpPushCheck(true);}
+async function mpPushGet(){toast('⏳ بدوّر على الملف...',2000);try{const r=await mpRpc('mp_status',{p_device:mpDev(),p_edition:mpEdP()});if(r&&r.ok&&r.acc)mpSaveLic(Object.assign({},MP.lic||{},r.acc),r.now);}catch(e){}mpPushCheck(true);}
 async function mpPushCheck(force){const l=MP.lic;if(!l||!l.push_at||!l.push_path||!MP.sess||!navigator.onLine){if(force===true)toast(navigator.onLine?'مفيش ملف داتا مستنيك':'📶 محتاج نت');return;}let seen=null;try{seen=localStorage.getItem('mp_push_seen');}catch{}
   if((seen===l.push_at&&force!==true)||mpPushCheck.busy)return;if($('#modalHost .ov')){clearTimeout(mpPushCheck.t);mpPushCheck.t=setTimeout(mpPushCheck,20000);return;}mpPushCheck.busy=true;
   try{const r=await mpReq('/storage/v1/object/authenticated/backups/'+l.push_path.split('/').map(encodeURIComponent).join('/'),{raw:true});if(!r.ok)throw new Error('HTTP '+r.status);
@@ -3944,7 +3975,7 @@ async function mpPushCheck(force){const l=MP.lic;if(!l||!l.push_at||!l.push_path
         else{const txt=/\.gz$/i.test(name)?await mpGunzip(buf):new TextDecoder().decode(buf);await fullLoad(JSON.parse(txt));}
         mark();}catch(e){toast('⚠️ مقدرتش أفتح الملف: '+(e.message||e),6000);}res();};});
   }catch(e){}finally{mpPushCheck.busy=false;}}
-function mpPaint(){{const bn=$('#brandName');if(bn&&S.set&&S.set.shop&&S.set.shop!=='اسم المحل')bn.textContent=S.set.shop;}const b=$('#mpPill');if(!b)return;const s=mpState();b.style.display=s==='none'?'none':'';
+function mpPaint(){try{document.body.classList.toggle('vip',mpFeat('vip_theme'));}catch(e){}{const bn=$('#brandName');if(bn&&S.set&&S.set.shop&&S.set.shop!=='اسم المحل')bn.textContent=S.set.shop;}const b=$('#mpPill');if(!b)return;const s=mpState();b.style.display=s==='none'?'none':'';
   b.className='mp-pill '+(s==='renew'?'expired':s)+(s==='gold'&&mpCloudLeft()<=15?' warn':'');b.innerHTML=s==='renew'?'⛔ جدّد الاشتراك':s==='gold'?(mpCloudLeft()<=15?'⏳ جدّد خلال '+Math.max(mpCloudLeft(),0)+' يوم':'⭐ جولد'):s==='trial'?`🎁 باقي ${mpDaysLeft()} ${mpDaysLeft()===1?'يوم':mpDaysLeft()===2?'يومين':'أيام'}`:s==='off'?'⏸️ موقوف':'⛔ التجربة خلصت';
   try{window.netPaint&&netPaint();syBadge();}catch(e){}b.onclick=()=>{if(s==='gold'&&mpCloudLeft()<=15)return mpRenewWarn(true);location.hash=s==='gold'?'acct':s==='renew'?'acct':'gold';};}
 // ---- الصفحات ----
@@ -3961,7 +3992,34 @@ function mpLockPage(){const s=mpState(),pg=CUR;const nm=(NAV.find(n=>n[0]===pg)|
   view().innerHTML=`<div class="card" style="max-width:520px;margin:30px auto;text-align:center"><div style="font-size:58px">🔒</div><h2>${esc(nm)} في نسخة إمباور جولد</h2>
    <p class="muted" style="margin:8px 0 16px;line-height:1.9">التقارير، العملاء، الخزينة، تحليل الفواتير، طباعة الباركود، حركة الصنف... كله بيتفتح مع إمباور جولد.</p>
    <a class="btn gold full" href="#gold" style="text-decoration:none;justify-content:center">⭐ اعرف أكتر عن إمباور جولد</a><a class="btn ghost full" href="#home" style="margin-top:8px;text-decoration:none;justify-content:center">رجوع</a></div>`;}
-const MP_ED='pc';const MP_VER='9.6';try{document.addEventListener('DOMContentLoaded',()=>{const e=document.getElementById('mpVerLbl');if(e)e.textContent=MP_VER;});const e0=document.getElementById('mpVerLbl');if(e0)e0.textContent=MP_VER;}catch(e){}
+const MP_ED='pc';
+// نوع الجهاز: تطبيق (APK/EXE) بيتحسب بنسخته — المتصفح بيتحسب «ويب سايت» لو الإدارة حددت عدد أجهزة للويب
+const mpNative=()=>{try{return !!(window.MPN||window.MPD)||/MPowerApp|MPowerDesk|Electron/i.test(navigator.userAgent);}catch(e){return false;}};
+// ===== تنزيل التطبيق (APK / EXE) =====
+const MP_REL='https://github.com/mpowersoftware20-dotcom/mpower-apps/releases/latest/download/';
+function mpAppFile(){const u=navigator.userAgent;if(/Android/i.test(u))return{f:'MPowerPOS.apk',n:'تطبيق أندرويد',ic:'📱'};if(/Windows NT 6\.[0-3]/.test(u))return{f:'MPowerPOS-Win7-Setup.exe',n:'برنامج ويندوز 7 / 8',ic:'💻'};if(/Windows/.test(u))return{f:'MPowerPOS-Setup.exe',n:'برنامج ويندوز',ic:'💻'};return null;}
+async function mpAppDl(){const a=mpAppFile();if(!a)return toast('التطبيق متاح لأندرويد وويندوز بس');if(!navigator.onLine)return toast('📶 اتصل بالنت الأول — لازم نأمّن بياناتك قبل التنزيل',4500);
+  modal(a.ic+' نزّل '+a.n,`<div id="adl" style="text-align:center;padding:8px"><div style="font-size:46px">☁️</div><b>بأمّن كل بياناتك على السحابة الأول…</b><p class="muted">متقفلش الصفحة — ثواني</p></div>`);
+  const box=()=>document.getElementById('adl')||{};
+  try{if(typeof syOn==='function'&&syOn()){await syRun();try{await syCount();}catch(e){}if(N(SY.pend)>0)throw new Error('لسه فيه '+N(SY.pend)+' حركة ماترفعتش للسحابة — اتأكد من النت وجرّب كمان شوية');}
+    MP.busy=false;await mpBackupNow(false,true);
+    try{await mpRpc('mp_dev_handoff',{p_device:mpDev()});}catch(e){}
+    try{localStorage.setItem('mp_moved',String(Date.now()));}catch(e){}
+    box().innerHTML=`<div style="font-size:46px">✅</div><b>كل بياناتك متأمّنة</b><div class="note" style="text-align:right;line-height:2;margin-top:10px">1️⃣ دوس «نزّل دلوقتي»<br>2️⃣ ${a.ic==='📱'?'افتح الملف ودوس <b>تثبيت</b> (لو سألك: اسمح بالتثبيت من المصدر ده)':'افتح الملف وهيتسطّب لوحده ويعمل أيقونة على سطح المكتب'}<br>3️⃣ افتح التطبيق وادخل <b>بنفس الإيميل والباسورد</b> — بياناتك هتنزل لوحدها</div><a class="btn green full" style="margin-top:12px;text-decoration:none;justify-content:center" href="${MP_REL+a.f}">⬇️ نزّل دلوقتي</a>`;}
+  catch(e){box().innerHTML=`<div style="font-size:46px">⚠️</div><b>${esc(e.message||String(e))}</b>`;}}
+function mpAppCard(){if(mpNative()||MP_VIEW||!mpAppFile())return'';const a=mpAppFile();return `<div class="card" style="background:linear-gradient(135deg,#0f2a4d,#1d4f91);color:#fff"><div style="display:flex;gap:12px;align-items:center"><div style="font-size:40px">${a.ic}</div><div style="flex:1"><b style="font-size:16px">نزّل ${a.n} 📲</b><div style="opacity:.85;font-size:13px;line-height:1.7">أسرع، بيفتح من أيقونة، وبياناتك مش بتتمسح لو المتصفح اتمسح — والتحديثات بتوصل لوحدها</div></div></div><button class="btn full" style="margin-top:10px;background:#f28c28;color:#fff" onclick="mpAppDl()">📲 نزّل التطبيق</button></div>`;}
+// ===== جسر التطبيق (أندرويد) =====
+const MPN_CB={};let MPN_ID=0;window.__mpnCb=(id,ok,msg)=>{const c=MPN_CB[id];if(c){delete MPN_CB[id];ok?c.res(msg):c.rej(new Error(msg||'حصل خطأ'));}};
+const mpnCall=(fn,...a)=>new Promise((res,rej)=>{const id=String(++MPN_ID);MPN_CB[id]={res,rej};try{window.MPN[fn](id,...a.map(String));}catch(e){delete MPN_CB[id];rej(e);}});
+const u8B64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s);};
+const blobB64=async b=>u8B64(new Uint8Array(await b.arrayBuffer()));
+if(window.MPN){try{navigator.canShare=()=>true;navigator.share=async o=>{const fl=o&&o.files&&o.files[0];if(fl)return mpnCall('share',fl.name||'file',fl.type||'application/octet-stream',await blobB64(fl),(o&&(o.text||o.title))||'');return mpnCall('share','','text/plain','',[o&&o.text,o&&o.url].filter(Boolean).join('\n'));};window.print=()=>window.MPN.print();}catch(e){}}
+// ===== برنامج الكمبيوتر (EXE): نسخة احتياطية عند القفل وكل ساعة =====
+window.mpDeskBackup=()=>{try{if(MP_VIEW||!BOOTED)return null;return JSON.stringify(backupObj());}catch(e){return null;}};
+const mpEdP=()=>mpNative()?MP_ED:'web:'+MP_ED;
+// ===== المميزات الحصرية (بتتفعّل لكل عميل من الإدارة) =====
+const MP_FEATS={vip_theme:'👑 الثيم الذهبي'}; // key: 'اسم الميزة' — بتتضاف هنا مع كل ميزة حصرية جديدة
+const mpFeat=k=>!!(MP.lic&&MP.lic.features&&MP.lic.features[k]);const MP_VER='9.7';try{document.addEventListener('DOMContentLoaded',()=>{const e=document.getElementById('mpVerLbl');if(e)e.textContent=MP_VER;});const e0=document.getElementById('mpVerLbl');if(e0)e0.textContent=MP_VER;}catch(e){}
 const MP_PKGS=()=>MP_ED==='pc'?[['💻','نسخة الكمبيوتر',1500,'جهاز كمبيوتر واحد'],['💻📱','كمبيوتر + موبايل',2000,'الكمبيوتر والموبايل على نفس الداتا ومتزامنين']]:[['📱','نسخة الموبايل',1500,'موبايل واحد'],['📱💻','موبايل + كمبيوتر',2000,'الموبايل والكمبيوتر على نفس الداتا ومتزامنين']];
 function mpWaBuy(k){const l=MP.lic||{},pk=MP_PKGS()[k||0];return'https://wa.me/'+MPC.wa+'?text='+encodeURIComponent(`السلام عليكم 👋\nعايز أشتري ⭐ إمباور جولد — ${pk[1]} (${pk[2]} ج)\n🏪 المحل: ${l.shop||S.set.shop||''}\n📧 الإيميل: ${l.email||MP.sess?.email||''}\n📱 الموبايل: ${l.phone||S.set.phone||''}`);}
 function pgGold(){const s=mpState();if(s==='renew')return mpLockPage();
@@ -3980,7 +4038,7 @@ function pgGold(){const s=mpState();if(s==='renew')return mpLockPage();
 function pgAcct(){const l=MP.lic||{},s=mpState(),lb=mpLS(MPK.b)||{};
   const pl=s==='renew'?'⛔ جولد — الاشتراك محتاج تجديد':s==='gold'?'⭐ M Power Gold':s==='trial'?`🎁 تجريبي — باقي ${mpDaysLeft()} يوم`:s==='off'?'⏸️ موقوف':'⛔ التجربة خلصت';
   view().innerHTML=`<div class="page-h"><h2>👤 حسابي</h2><small dir="ltr">M Power Software</small></div><div class="posgrid"><div>
-  <div class="card"><div class="sec-t">الحساب</div><div class="kv"><span>المحل</span><b>${esc(l.shop||S.set.shop||'')}</b></div><div class="kv"><span>الإيميل</span><b dir="ltr">${esc(l.email||MP.sess?.email||'')}</b></div>
+  ${mpAppCard()}<div class="card"><div class="sec-t">الحساب</div><div class="kv"><span>المحل</span><b>${esc(l.shop||S.set.shop||'')}</b></div><div class="kv"><span>الإيميل</span><b dir="ltr">${esc(l.email||MP.sess?.email||'')}</b></div>
    <div class="kv"><span>النسخة</span><b>${pl}</b></div><div class="kv"><span>الجهاز</span><b>${esc(mpDevName())} (الجهاز ده)</b></div>
    ${(s==='gold'||s==='renew')&&l.cloud_until?`<div class="kv"><span>☁️ الصيانة والتخزين السحابي</span><b style="color:${mpCloudLeft()<=15?'#b42318':'inherit'}">لحد ${mpCloudDate()}${mpCloudLeft()>0?' (باقي '+mpCloudLeft()+' يوم)':' — خلص'}</b></div>
    <div class="kv"><span>التجديد السنوي</span><b>${f(mpCloudFee())} ج</b></div>${mpCloudLeft()<=30?`<a class="btn green full" style="text-decoration:none;justify-content:center;margin-top:10px" target="_blank" href="${mpWaRenew()}">💬 جدّد الاشتراك — الأيام الباقية بتتضاف</a>`:''}`:''}${s!=='gold'&&s!=='renew'?`<a class="btn gold full" href="#gold" style="text-decoration:none;justify-content:center;margin-top:10px">⭐ فعّل إمباور جولد</a>`:''}</div>
@@ -4025,10 +4083,11 @@ addEventListener('unhandledrejection',e=>{const m=e.reason&&e.reason.message||St
 const PAGES={web:pgWeb,wal:pgWal,wh:pgWh,close:pgClose,gold:pgGold,acct:pgAcct,home:pgHome,pup:pgPup,audit:pgAudit,anal:pgAnal,pos:pgPos,invoices:pgInvoices,items:pgItems,labels:pgLabels,purch:pgPurch,inq:pgInq,move:pgMove,cust:()=>pgParty('c'),supp:()=>pgParty('s'),cash:pgCash,rep:pgRep,set:pgSet};
 (async()=>{
   if(!window.indexedDB)return bootError('المتصفح ده مش بيدعم تخزين البيانات. افتح البرنامج من Google Chrome.');
-  try{await DB.open();await loadAll();}catch(e){return bootError(e.message||String(e));}
+  try{await DB.open();if(MP_VIEW&&!(await mpViewLoad()))return;await loadAll();}catch(e){return bootError(e.message||String(e));}
   {const v=document.getElementById('view');if(v)v.innerHTML='';}
-  if(!(await mpGate()))return;
-  if(S.set.auth&&S.set.auth.h){if(!authed())await loginScreen();$('#logoutBtn').style.display='';const un=$('#curUser');if(un)un.textContent='👤 '+curName()+(CU()?'':' (المدير)');}
+  if(MP_VIEW){if(S.set.auth&&S.set.auth.h)try{sessionStorage.setItem('pos_std_ok',S.set.auth.h);}catch(e){}}
+  else if(!(await mpGate()))return;
+  if(!MP_VIEW&&S.set.auth&&S.set.auth.h){if(!authed())await loginScreen();$('#logoutBtn').style.display='';const un=$('#curUser');if(un)un.textContent='👤 '+curName()+(CU()?'':' (المدير)');}
   try{ntfSince();ntfBadge();}catch{}
   applyZoom();
   $('#menuBtn').onclick=()=>{$('#side').classList.toggle('open');$('#scrim').classList.toggle('open');};
@@ -4038,7 +4097,7 @@ const PAGES={web:pgWeb,wal:pgWal,wh:pgWh,close:pgClose,gold:pgGold,acct:pgAcct,h
   {const bn=$('#brandName');if(bn&&S.set.shop&&S.set.shop!=='اسم المحل')bn.textContent=S.set.shop;}
   $('#dateBadge').textContent=new Date().toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
   if(navigator.storage?.persist)navigator.storage.persist();
-  window.onhashchange=go;go();BOOTED=true;btAuto();abStart();syStart();
+  window.onhashchange=go;go();BOOTED=true;if(MP_VIEW){mpViewBar();}else{btAuto();abStart();syStart();}
 })();
 
 
