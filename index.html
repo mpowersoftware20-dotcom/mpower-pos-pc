@@ -641,7 +641,7 @@ html,body{overscroll-behavior:none}
 body.thg-ny-home main{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cg fill='%23cfe6ff' fill-opacity='.16'%3E%3Ccircle cx='30' cy='40' r='2'/%3E%3Ccircle cx='120' cy='30' r='1.6'/%3E%3Ccircle cx='170' cy='90' r='2.2'/%3E%3Ccircle cx='80' cy='120' r='1.6'/%3E%3Ccircle cx='40' cy='160' r='2'/%3E%3Ccircle cx='150' cy='170' r='1.6'/%3E%3C/g%3E%3C/svg%3E") repeat,radial-gradient(ellipse at 50% -10%,#1d4a7a 0,transparent 55%),linear-gradient(#0a1f3c,#07152b)!important;background-attachment:fixed!important;padding-top:118px!important}
 body.thg-rm-home main{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cg fill='%23ffd86b' fill-opacity='.14'%3E%3Cpath d='M40 30l2 5 5 2-5 2-2 5-2-5-5-2 5-2z'/%3E%3Cpath d='M150 60l1.6 4 4 1.6-4 1.6-1.6 4-1.6-4-4-1.6 4-1.6z'/%3E%3Ccircle cx='100' cy='120' r='1.6'/%3E%3Ccircle cx='60' cy='160' r='1.4'/%3E%3C/g%3E%3C/svg%3E") repeat,radial-gradient(ellipse at 50% -10%,#6a2f9e 0,transparent 55%),linear-gradient(#1c0f33,#120a24)!important;background-attachment:fixed!important;padding-top:118px!important}
 .thg-fx{display:none;position:fixed;inset:0;top:50px;pointer-events:none;z-index:3;overflow:hidden}
-body.thg-ny-home .thg-fx,body.thg-rm-home .thg-fx{display:block}
+body.thg-ny .thg-fx,body.thg-rm .thg-fx{display:block}
 .thg-fx i{position:absolute;top:-24px;animation:thgfall linear infinite}
 @keyframes thgfall{0%{transform:translateY(-24px) translateX(0) rotate(0)}100%{transform:translateY(103vh) translateX(22px) rotate(360deg)}}
 .thg2027{font-family:'Segoe UI',Tahoma,Arial,sans-serif;font-weight:900;letter-spacing:3px;line-height:1;background:linear-gradient(#fff 30%,#bfe0ff);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #a9cdf0) drop-shadow(0 9px 12px rgba(0,0,0,.45)) drop-shadow(0 0 30px rgba(130,195,255,.8))}
@@ -2294,7 +2294,11 @@ function thgEnsure(){if(POS_DESIGN==='none'||MP_VIEW)return;
   if(!document.querySelector('.thg-lant')){const d=document.createElement('div');d.className='thg-lant';d.innerHTML='🏮&nbsp;🌙&nbsp;🏮';document.body.appendChild(d);}
   thgFall();
   try{if(MP.sess&&sessionStorage.getItem('mpp_thg')!==POS_DESIGN){sessionStorage.setItem('mpp_thg',POS_DESIGN);setTimeout(thgSplash,450);}}catch(e){}}
-function thgPage(){const home=POS_DESIGN!=='none'&&!MP_VIEW&&CUR==='home';document.body.classList.toggle('thg-ny-home',home&&POS_DESIGN==='ny2027');document.body.classList.toggle('thg-rm-home',home&&POS_DESIGN==='ramadan');}
+function thgPage(){const act=POS_DESIGN!=='none'&&!MP_VIEW,home=act&&CUR==='home';
+  document.body.classList.toggle('thg-ny',act&&POS_DESIGN==='ny2027');
+  document.body.classList.toggle('thg-rm',act&&POS_DESIGN==='ramadan');
+  document.body.classList.toggle('thg-ny-home',home&&POS_DESIGN==='ny2027');
+  document.body.classList.toggle('thg-rm-home',home&&POS_DESIGN==='ramadan');}
 function thgSplash(){if(POS_DESIGN==='none'||MP_VIEW||!MP.sess)return;const ny=POS_DESIGN==='ny2027';const b=document.createElement('div');b.className='thg-splash '+(ny?'ny':'rm');
   const big=ny?'<div class="big thg2027" style="font-size:min(30vw,250px)">2027</div>':'<div class="big" style="font-size:min(32vw,230px);filter:drop-shadow(0 0 32px rgba(255,216,107,.85))">🌙</div>';
   const msg=ny?'🎉 M Power POS تهنّيكم بسنة سعيدة 2027':'🌙 رمضان كريم — M Power POS تهنّيكم';
@@ -4174,7 +4178,7 @@ window.mpDeskBackup=()=>{try{if(MP_VIEW||!BOOTED)return null;return JSON.stringi
 const mpEdP=()=>mpNative()?MP_ED:'web:'+MP_ED;
 // ===== المميزات الحصرية (بتتفعّل لكل عميل من الإدارة) =====
 const MP_FEATS={vip_theme:'👑 الثيم الذهبي'}; // key: 'اسم الميزة' — بتتضاف هنا مع كل ميزة حصرية جديدة
-const mpFeat=k=>!!(MP.lic&&MP.lic.features&&MP.lic.features[k]);const MP_VER='10.9';try{document.addEventListener('DOMContentLoaded',()=>{const e=document.getElementById('mpVerLbl');if(e)e.textContent=MP_VER;});const e0=document.getElementById('mpVerLbl');if(e0)e0.textContent=MP_VER;}catch(e){}
+const mpFeat=k=>!!(MP.lic&&MP.lic.features&&MP.lic.features[k]);const MP_VER='11.0';try{document.addEventListener('DOMContentLoaded',()=>{const e=document.getElementById('mpVerLbl');if(e)e.textContent=MP_VER;});const e0=document.getElementById('mpVerLbl');if(e0)e0.textContent=MP_VER;}catch(e){}
 const MP_PKGS=()=>MP_ED==='pc'?[['💻','نسخة الكمبيوتر',1500,'جهاز كمبيوتر واحد'],['💻📱','كمبيوتر + موبايل',2000,'الكمبيوتر والموبايل على نفس الداتا ومتزامنين']]:[['📱','نسخة الموبايل',1500,'موبايل واحد'],['📱💻','موبايل + كمبيوتر',2000,'الموبايل والكمبيوتر على نفس الداتا ومتزامنين']];
 function mpWaBuy(k){const l=MP.lic||{},pk=MP_PKGS()[k||0];return'https://wa.me/'+MPC.wa+'?text='+encodeURIComponent(`السلام عليكم 👋\nعايز أشتري ⭐ إمباور جولد — ${pk[1]} (${pk[2]} ج)\n🏪 المحل: ${l.shop||S.set.shop||''}\n📧 الإيميل: ${l.email||MP.sess?.email||''}\n📱 الموبايل: ${l.phone||S.set.phone||''}`);}
 function pgGold(){const s=mpState();if(s==='renew')return mpLockPage();
