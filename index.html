@@ -1412,8 +1412,8 @@ async function printInvoice(inv,fmt,isPurch=false){
   if(fmt!=='a4'&&prnVia('cash')==='usb'){if(await usbPrintReceipt(inv,isPurch))return;toast('⚠️ طابعة الكاشير USB مش متوصلة — هفتحلك الطباعة العادية',5000);}
   if(fmt==='a4'&&prnVia('big')==='qz'&&S.set.qz_big){if(await qzPrintBig(inv,isPurch))return;toast('⚠️ هفتحلك نافذة الطباعة العادية',4000);}
   if(fmt==='a4'){const z=S.set.bigSz||'a5',h=invoiceHTML(inv,'a4',isPurch);
-    if(z==='a4')return doPrint(h,'size:A4;margin:12mm');
-    if(z==='a5')return doPrint('<div class="a5z">'+h+'</div>','size:A5;margin:10mm');
+    if(z==='a4')return doPrint(h,'size:A4;margin:6mm 10mm');
+    if(z==='a5')return doPrint('<div class="a5z">'+h+'</div>','size:A5;margin:5mm 8mm');
     return doPrint(`<div class="a5x2"><div class="a5c"><span class="cpy">أصل</span><div class="a5z">${h}</div></div><div class="a5c"><span class="cpy">صورة</span><div class="a5z">${h}</div></div></div>`,'size:A4 landscape;margin:0');}
   const page='size:80mm auto;margin:0'; // رول 80 مم ثابت
   const nc=fmt==='a4'?1:Math.max(1,N(S.set.rcCopies)||1);
@@ -1631,7 +1631,7 @@ const A4CSS=`/* الفاتورة الكبيرة: A5 + نسختين */
 .a4n .foot{border-top:2px dashed #d6deea;color:#5b6b82}
 .a4 .info{grid-template-columns:1fr}`;
 function bigDoc(inv,isPurch){const z=S.set.bigSz||'a5',h=invoiceHTML(inv,'a4',isPurch);const body=z==='a5'?'<div class="a5z">'+h+'</div>':z==='a4x2'?`<div class="a5x2"><div class="a5c"><span class="cpy">أصل</span><div class="a5z">${h}</div></div><div class="a5c"><span class="cpy">صورة</span><div class="a5z">${h}</div></div></div>`:h;return '<!doctype html><html dir="rtl"><head><meta charset="utf-8"><style>*{box-sizing:border-box}body{margin:0;background:#fff;font-family:Cairo,Tahoma,Arial,sans-serif}'+A4CSS+'</style></head><body>'+body+'</body></html>';}
-async function qzPrintBig(inv,isPurch){if(!S.set.qz_big)return false;try{await qzConnect();const z=S.set.bigSz||'a5';const size=z==='a4x2'?{width:297,height:210}:z==='a4'?{width:210,height:297}:{width:148,height:210};const cfg=qz.configs.create(S.set.qz_big,{units:'mm',size,margins:z==='a4'?12:z==='a4x2'?8:10,orientation:z==='a4x2'?'landscape':'portrait',scaleContent:true,rasterize:false});await qz.print(cfg,[{type:'html',format:'plain',data:bigDoc(inv,isPurch)}]);toast('✅ اتطبعت الفاتورة الكبيرة على '+S.set.qz_big);return true;}catch(e){toast('⚠️ '+(e.message||e),6000);return false;}}
+async function qzPrintBig(inv,isPurch){if(!S.set.qz_big)return false;try{await qzConnect();const z=S.set.bigSz||'a5';const size=z==='a4x2'?{width:297,height:210}:z==='a4'?{width:210,height:297}:{width:148,height:210};const cfg=qz.configs.create(S.set.qz_big,{units:'mm',size,margins:z==='a4'?{top:6,right:10,bottom:6,left:10}:z==='a4x2'?8:{top:5,right:8,bottom:5,left:8},orientation:z==='a4x2'?'landscape':'portrait',scaleContent:true,rasterize:false});await qz.print(cfg,[{type:'html',format:'plain',data:bigDoc(inv,isPurch)}]);toast('✅ اتطبعت الفاتورة الكبيرة على '+S.set.qz_big);return true;}catch(e){toast('⚠️ '+(e.message||e),6000);return false;}}
 async function usbOpen(role,dev){if(!dev.opened)await dev.open();if(dev.configuration===null)await dev.selectConfiguration(1);let pick=null;
   for(const itf of dev.configuration.interfaces)for(const alt of itf.alternates){const ep=alt.endpoints.find(e=>e.direction==='out'&&e.type==='bulk');if(ep&&(!pick||alt.interfaceClass===7))pick={n:itf.interfaceNumber,ep:ep.endpointNumber,cls:alt.interfaceClass};}
   if(!pick)throw new Error('الجهاز ده مش طابعة (مالوش مخرج طباعة)');await dev.claimInterface(pick.n);
@@ -4253,7 +4253,7 @@ window.mpDeskBackup=()=>{try{if(MP_VIEW||!BOOTED)return null;return JSON.stringi
 const mpEdP=()=>mpNative()?MP_ED:'web:'+MP_ED;
 // ===== المميزات الحصرية (بتتفعّل لكل عميل من الإدارة) =====
 const MP_FEATS={vip_theme:'👑 الثيم الذهبي'}; // key: 'اسم الميزة' — بتتضاف هنا مع كل ميزة حصرية جديدة
-const mpFeat=k=>!!(MP.lic&&MP.lic.features&&MP.lic.features[k]);const MP_VER='11.3';try{document.addEventListener('DOMContentLoaded',()=>{const e=document.getElementById('mpVerLbl');if(e)e.textContent=MP_VER;});const e0=document.getElementById('mpVerLbl');if(e0)e0.textContent=MP_VER;}catch(e){}
+const mpFeat=k=>!!(MP.lic&&MP.lic.features&&MP.lic.features[k]);const MP_VER='11.4';try{document.addEventListener('DOMContentLoaded',()=>{const e=document.getElementById('mpVerLbl');if(e)e.textContent=MP_VER;});const e0=document.getElementById('mpVerLbl');if(e0)e0.textContent=MP_VER;}catch(e){}
 const MP_PKGS=()=>MP_ED==='pc'?[['💻','نسخة الكمبيوتر',1500,'جهاز كمبيوتر واحد'],['💻📱','كمبيوتر + موبايل',2000,'الكمبيوتر والموبايل على نفس الداتا ومتزامنين']]:[['📱','نسخة الموبايل',1500,'موبايل واحد'],['📱💻','موبايل + كمبيوتر',2000,'الموبايل والكمبيوتر على نفس الداتا ومتزامنين']];
 function mpWaBuy(k){const l=MP.lic||{},pk=MP_PKGS()[k||0];return'https://wa.me/'+MPC.wa+'?text='+encodeURIComponent(`السلام عليكم 👋\nعايز أشتري ⭐ إمباور جولد — ${pk[1]} (${pk[2]} ج)\n🏪 المحل: ${l.shop||S.set.shop||''}\n📧 الإيميل: ${l.email||MP.sess?.email||''}\n📱 الموبايل: ${l.phone||S.set.phone||''}`);}
 function pgGold(){const s=mpState();if(s==='renew')return mpLockPage();
