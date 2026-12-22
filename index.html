@@ -3621,7 +3621,7 @@ function exportCSV(list,name){const h=['الكود','الباركود','الاس
 
 // ================= الإعدادات =================
 let SET_TAB='shop';
-const SET_TABS=[['shop','🏪','المحل والبيع','الاسم والترقيم والاستعلام',['بيانات المحل','التقرير اليومي','لوجو المحل','مربعات الشاشة الرئيسية','الفاتورة والترقيم','خيارات البيع','متوسط التكلفة','إدارة المحافظ','بعد حفظ فاتورة الشراء','شاشة الاستعلام','العرض']],['print','🖨️','الطباعة','الطابعات وتصميم الباركود',['طابعة الكاشير','شكل الفاتورة','طابعة الباركود','تصميم ملصق']],['data','💾','البيانات والنسخ','تحميل الداتا والنسخ',['مكان حفظ النسخة','المزامنة','تحميل الداتا','النسخ الاحتياطي','تذكير','Excel','تصحيح']],['sec','👥','المستخدمين والصلاحيات','المدير والكاشير والصلاحيات',['اسم المستخدم','المستخدمين']],['ref','✨','دليل الأرقام','البحث المؤكد',['البحث المؤكد']]];
+const SET_TABS=[['shop','🏪','المحل والبيع','الاسم والترقيم والاستعلام',['بيانات المحل','التقرير اليومي','لوجو المحل','مربعات الشاشة الرئيسية','الفاتورة والترقيم','خيارات البيع','متوسط التكلفة','إدارة المحافظ','بعد حفظ فاتورة الشراء','شاشة الاستعلام','العرض']],['print','🖨️','الطباعة','الطابعات وتصميم الباركود',['طابعة الكاشير','شكل الفاتورة','الفاتورة الكبيرة','طابعة الباركود','تصميم ملصق']],['data','💾','البيانات والنسخ','تحميل الداتا والنسخ',['مكان حفظ النسخة','المزامنة','تحميل الداتا','النسخ الاحتياطي','تذكير','Excel','تصحيح']],['sec','👥','المستخدمين والصلاحيات','المدير والكاشير والصلاحيات',['اسم المستخدم','المستخدمين']],['ref','✨','دليل الأرقام','البحث المؤكد',['البحث المؤكد']]];
 async function setOpt(k,v){const ov=S.set[k];S.set[k]=v;await saveSet();audit('edit','الإعدادات','خيار: '+k,`من «${ov??'—'}» لـ «${v}»`);toast('✅ اتحفظ',1200);}
 function applyZoom(){const z=N(S.set.uiZoom)||100;document.body.style.zoom=z===100?'':String(z/100);}
 const PERM_PAGES=()=>NAV.filter(n=>!['home','set','audit'].includes(n[0]));
@@ -4253,7 +4253,7 @@ window.mpDeskBackup=()=>{try{if(MP_VIEW||!BOOTED)return null;return JSON.stringi
 const mpEdP=()=>mpNative()?MP_ED:'web:'+MP_ED;
 // ===== المميزات الحصرية (بتتفعّل لكل عميل من الإدارة) =====
 const MP_FEATS={vip_theme:'👑 الثيم الذهبي'}; // key: 'اسم الميزة' — بتتضاف هنا مع كل ميزة حصرية جديدة
-const mpFeat=k=>!!(MP.lic&&MP.lic.features&&MP.lic.features[k]);const MP_VER='11.4';try{document.addEventListener('DOMContentLoaded',()=>{const e=document.getElementById('mpVerLbl');if(e)e.textContent=MP_VER;});const e0=document.getElementById('mpVerLbl');if(e0)e0.textContent=MP_VER;}catch(e){}
+const mpFeat=k=>!!(MP.lic&&MP.lic.features&&MP.lic.features[k]);const MP_VER='11.5';try{document.addEventListener('DOMContentLoaded',()=>{const e=document.getElementById('mpVerLbl');if(e)e.textContent=MP_VER;});const e0=document.getElementById('mpVerLbl');if(e0)e0.textContent=MP_VER;}catch(e){}
 const MP_PKGS=()=>MP_ED==='pc'?[['💻','نسخة الكمبيوتر',1500,'جهاز كمبيوتر واحد'],['💻📱','كمبيوتر + موبايل',2000,'الكمبيوتر والموبايل على نفس الداتا ومتزامنين']]:[['📱','نسخة الموبايل',1500,'موبايل واحد'],['📱💻','موبايل + كمبيوتر',2000,'الموبايل والكمبيوتر على نفس الداتا ومتزامنين']];
 function mpWaBuy(k){const l=MP.lic||{},pk=MP_PKGS()[k||0];return'https://wa.me/'+MPC.wa+'?text='+encodeURIComponent(`السلام عليكم 👋\nعايز أشتري ⭐ إمباور جولد — ${pk[1]} (${pk[2]} ج)\n🏪 المحل: ${l.shop||S.set.shop||''}\n📧 الإيميل: ${l.email||MP.sess?.email||''}\n📱 الموبايل: ${l.phone||S.set.phone||''}`);}
 function pgGold(){const s=mpState();if(s==='renew')return mpLockPage();
