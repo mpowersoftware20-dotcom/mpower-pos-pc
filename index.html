@@ -2180,8 +2180,60 @@ function botDraw(){const h=botH(),L=$('#botLog');if(!L)return;
   L.innerHTML=(h.length?'':`<div class="bot-m a"><div class="bot-b">أهلاً بيك 👋 أنا <b>مساعد M Power</b>.<br>اسألني إزاي تعمل أي حاجة في البرنامج، أو عن أرقام محلك زي «بعت كام النهارده؟» أو «مين عليه فلوس؟».</div></div>`)+
   h.map((m,ix)=>`<div class="bot-m ${m.r}"><div class="bot-b">${m.r==='a'?botFmt(m.t)+botActs(m.t)+`<button class="bot-spk" title="اسمع الرد" onclick="botSpeakIdx(${ix})">🔊</button>`:esc(m.t).replace(/\n/g,'<br>')}</div></div>`).join('')+(BOT_BUSY?'<div class="bot-m a"><div class="bot-b bot-typ"><i></i><i></i><i></i></div></div>':'');
   L.scrollTop=L.scrollHeight;}
+
+/* ===== 🔎 مساعد البيانات المحلي (يرد من داتا المحل فوري/أوفلاين) ===== */
+const BOT_STOP=['سعر','السعر','البيع','بيع','الشراء','شراء','التكلفه','تكلفه','رصيد','الرصيد','كميه','كمية','عندي','قد','ايه','ايش','فاتوره','فاتورة','فلان','حساب','الحساب','مديونيه','مديونية','عليه','ليه','كام','كم','صنف','الصنف','البند','بند','في','من','ده','دي','اخر','اخري','كل','بتاع','بتاعه','بتاعت','يا','هات','قولي','قوللي','عايز','عاوز','اعرف','الموجود','متوفر','المخزن','ربح','الربح','العميل','عميل','المورد','مورد','فواتير','النهارده','امبارح','الشهر','مبيعات','مصاريف','الخزينه','الخزينة'];
+function botM(x){x=Math.round((N(x)||0)*100)/100;return x.toLocaleString('en-US')+' ج';}
+function botTokens(q){return norm(q).split(/\s+/).filter(w=>w.length>=2&&!BOT_STOP.includes(w));}
+function botFindItem(q){const toks=String(q||'').split(/\s+/).filter(Boolean);for(const t of toks){try{const bc=findByCode0(t);if(bc)return bc;}catch(e){}}
+  const words=botTokens(q);if(!words.length)return null;let best=null,bs=0;
+  for(const it of S.items){if(it.active===false)continue;const nn=norm((it.name||'')+' '+(it.partNo||''));let sc=0;for(const w of words)if(nn.includes(w))sc++;if(sc>bs){bs=sc;best=it;}}
+  return bs>0?best:null;}
+function botFindParty(q,arr){const words=botTokens(q);if(!words.length)return null;let best=null,bs=0;
+  for(const p of arr){const nn=norm(p.name||'');let sc=0;for(const w of words)if(nn.includes(w))sc++;if(sc>bs){bs=sc;best=p;}}return bs>0?best:null;}
+function botLocal(q){try{const n=norm(q);if(!n)return null;const cost=canAct('cost');
+  // مقفول على الداتا: أسئلة عن البرنامج/صاحبه
+  if(/(مين|من).*(عمل|صمم|صاحب|طور|برمج|صنع)|مطور|مبرمج|مين عملك|مين اللي عملك|اسم الشركه|الشركه اللي|مين ورا|انت مين|انت ايه/.test(n))
+    return 'أنا بساعدك في بيانات وأرقام المحل بس 🙂\nاسألني مثلاً: «سعر بيع صنف كذا»، «رصيد صنف كذا»، «فاتورة رقم ...»، أو «حساب العميل فلان».';
+  // فاتورة برقمها
+  let m=n.match(/فاتوره?\s*(?:رقم\s*)?(\d{1,12})/);
+  if(m){const no=m[1];const iv=S.invoices.find(x=>String(x.no)===no)||(S.purchases||[]).find(x=>String(x.no)===no);
+    if(!iv)return 'مفيش فاتورة رقمها '+no+' 🤔';
+    const who=iv.cname||iv.sname||'نقدي';const nl=(iv.lines||[]).length;
+    let t='🧾 فاتورة '+iv.no+' ('+(iv.kind==='return'?'مرتجع':iv.sname?'شراء':'بيع')+')\nالتاريخ: '+(iv.date||'')+'\nالطرف: '+who+'\nالإجمالي: '+botM(iv.total)+'\nمدفوع: '+botM(iv.paid)+(N(iv.rem)>0.5?('\nباقي: '+botM(iv.rem)):'')+'\nعدد الأصناف: '+nl;
+    if(nl)t+='\n— '+iv.lines.slice(0,15).map(l=>l.name+' ×'+N(l.qty)+' = '+botM(N(l.qty)*N(l.price))).join('\n— ')+(nl>15?'\n…':'');
+    return t;}
+  // حساب/مديونية عميل أو مورد
+  if(/حساب|مديونيه|مديونية|عليه كام|عليه فلوس|ليه كام|مستحقات|فلوس|مدين/.test(n)){
+    if(/مورد/.test(n)&&can('supp')){const sp=botFindParty(q,S.suppliers);if(sp){const b=bal('s',sp.id);return 'المورد '+sp.name+': '+(b>0.5?('ليه عندك '+botM(b)):b<-0.5?('ليك عنده '+botM(-b)):'الحساب صافي');}return 'ملقتش المورد ده.';}
+    if(can('cust')){const cu=botFindParty(q,S.customers);if(cu){const b=bal('c',cu.id);return 'العميل '+cu.name+': '+(b>0.5?('عليه '+botM(b)):b<-0.5?('ليه عندك '+botM(-b)):'الحساب صافي');}return 'ملقتش العميل ده.';}}
+  // فواتير عميل / آخر فاتورة فلان
+  if((/فواتير/.test(n)||(/فاتوره?/.test(n)&&!/\d/.test(n)))&&can('cust')){const cu=botFindParty(q,S.customers);
+    if(cu){const ivs=S.invoices.filter(x=>x.cid===cu.id||norm(x.cname||'')===norm(cu.name)).sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
+      if(!ivs.length)return 'مفيش فواتير للعميل '+cu.name;
+      return 'فواتير '+cu.name+' ('+ivs.length+'):\n— '+ivs.slice(0,6).map(iv=>'فاتورة '+iv.no+' ('+iv.date+') '+botM(iv.total)+(N(iv.rem)>0.5?(' · باقي '+botM(iv.rem)):'')).join('\n— ');}}
+  // صنف: سعر/رصيد/ربح
+  if(!/خزينه|خزينة|الكاش|الدرج|مصاريف|مصروفات|مبيعات|مبيعاتي/.test(n)&&/سعر|بيع|شراء|تكلفه|رصيد|كميه|كمية|عندي قد|متوفر|المخزن|ربح|البند|الصنف|\bصنف\b/.test(n)){
+    const it=botFindItem(q);if(!it)return 'ملقتش الصنف ده 🤔 — جرّب بالكود أو الباركود أو جزء من الاسم.';
+    const wSale=/بيع/.test(n),wBuy=/شراء|تكلفه/.test(n),wQty=/رصيد|كميه|كمية|عندي قد|متوفر|المخزن/.test(n),wPro=/ربح/.test(n);
+    if(wSale&&!wBuy&&!wQty&&!wPro)return 'سعر بيع «'+it.name+'»: '+botM(it.retail)+(N(it.whole)>0?(' · جملة '+botM(it.whole)):'');
+    if(wBuy&&!wSale&&!wQty&&!wPro)return cost?('سعر شراء «'+it.name+'»: '+botM(it.buy)+(N(it.avg)>0?(' · متوسط '+botM(it.avg)):'')):'سعر الشراء مش متاح لصلاحيتك.';
+    if(wQty&&!wSale&&!wBuy&&!wPro)return 'رصيد «'+it.name+'»: '+N(it.qty)+' '+(it.unit||'قطعة')+(isLow(it)?' ⚠️ ناقص':'');
+    if(wPro)return cost?('ربح «'+it.name+'»: '+botM(N(it.retail)-N(it.buy))+' للقطعة'):'الربح مش متاح لصلاحيتك.';
+    const L=['📦 '+it.name+(it.code?(' (كود '+it.code+')'):''),'الرصيد: '+N(it.qty)+' '+(it.unit||'قطعة')+(isLow(it)?' ⚠️':''),'سعر البيع: '+botM(it.retail)+(N(it.whole)>0?(' · جملة '+botM(it.whole)):'')];
+    if(cost)L.push('سعر الشراء: '+botM(it.buy)+(N(it.avg)>0?(' · متوسط '+botM(it.avg)):''));
+    return L.join('\n');}
+  // الخزينة / مصاريف / مبيعات / ناقص
+  if(/الخزينه|الخزينة|الكاش|الدرج/.test(n)&&can('cash'))return 'رصيد الخزينة: '+botM(cashBalance());
+  if(/ناقصه|ناقصة|قربت تخلص|خلصانه|خلصان/.test(n)){const lo=S.items.filter(i=>i.active!==false&&isLow(i));return 'عندك '+lo.length+' صنف ناقص'+(lo.length?(':\n— '+lo.slice(0,10).map(i=>i.name+' ('+N(i.qty)+')').join('\n— ')+(lo.length>10?'\n…':'')):' 👍');}
+  if(/مبيعات|بعت كام|مبيعاتي/.test(n)){const t=today(),m2=t.slice(0,7);const td=S.invoices.filter(i=>i.date===t),mo=S.invoices.filter(i=>(i.date||'').slice(0,7)===m2);const ns=a=>r2(a.reduce((s,i)=>s+(i.kind==='sale'?N(i.net):i.kind==='return'?-N(i.net):0),0));
+    return 'مبيعات النهاردة: '+botM(ns(td))+' ('+td.filter(i=>i.kind==='sale').length+' فاتورة)\nمبيعات الشهر: '+botM(ns(mo));}
+  if(/مصاريف|مصروفات/.test(n)){const t=today(),m2=t.slice(0,7);const ex=S.expenses.filter(e=>e.type!=='in');return 'مصاريف النهاردة: '+botM(ex.filter(e=>e.date===t).reduce((s,e)=>s+N(e.amt),0))+'\nمصاريف الشهر: '+botM(ex.filter(e=>(e.date||'').slice(0,7)===m2).reduce((s,e)=>s+N(e.amt),0));}
+  return null;}catch(e){return null;}}
+
 async function botSend(q){q=String((q??(($('#botQ')||{}).value))||'').trim();if(!q||BOT_BUSY)return;const inp=$('#botQ');if(inp){inp.value='';inp.style.height='';}
   const h=botH();const hist=h.slice(-10);h.push({r:'u',t:q,ts:Date.now()});botSaveH(h);
+  {const _loc=botLocal(q);if(_loc!=null){h.push({r:'a',t:_loc,ts:Date.now()});botSaveH(h);return botDraw();}}
   if(!navigator.onLine){h.push({r:'a',t:'المساعد محتاج إنترنت 📶 — البرنامج نفسه شغال عادي من غير نت. جرّب تاني لما النت يرجع.',ts:Date.now()});botSaveH(h);return botDraw();}
   BOT_BUSY=true;botDraw();let rep='';
   try{const j=await mpReq('/functions/v1/ai-chat',{method:'POST',body:{q,hist,snap:botSnap(),page:BOT_FROM,ed:MP_ED}});rep=(j&&j.reply)||'معلش مفهمتش، ممكن توضّح؟';}
@@ -4265,7 +4317,7 @@ window.mpDeskBackup=()=>{try{if(MP_VIEW||!BOOTED)return null;return JSON.stringi
 const mpEdP=()=>mpNative()?MP_ED:'web:'+MP_ED;
 // ===== المميزات الحصرية (بتتفعّل لكل عميل من الإدارة) =====
 const MP_FEATS={vip_theme:'👑 الثيم الذهبي'}; // key: 'اسم الميزة' — بتتضاف هنا مع كل ميزة حصرية جديدة
-const mpFeat=k=>!!(MP.lic&&MP.lic.features&&MP.lic.features[k]);const MP_VER='11.8';try{document.addEventListener('DOMContentLoaded',()=>{const e=document.getElementById('mpVerLbl');if(e)e.textContent=MP_VER;});const e0=document.getElementById('mpVerLbl');if(e0)e0.textContent=MP_VER;}catch(e){}
+const mpFeat=k=>!!(MP.lic&&MP.lic.features&&MP.lic.features[k]);const MP_VER='11.9';try{document.addEventListener('DOMContentLoaded',()=>{const e=document.getElementById('mpVerLbl');if(e)e.textContent=MP_VER;});const e0=document.getElementById('mpVerLbl');if(e0)e0.textContent=MP_VER;}catch(e){}
 const MP_PKGS=()=>MP_ED==='pc'?[['💻','نسخة الكمبيوتر',1500,'جهاز كمبيوتر واحد'],['💻📱','كمبيوتر + موبايل',2000,'الكمبيوتر والموبايل على نفس الداتا ومتزامنين']]:[['📱','نسخة الموبايل',1500,'موبايل واحد'],['📱💻','موبايل + كمبيوتر',2000,'الموبايل والكمبيوتر على نفس الداتا ومتزامنين']];
 function mpWaBuy(k){const l=MP.lic||{},pk=MP_PKGS()[k||0];return'https://wa.me/'+MPC.wa+'?text='+encodeURIComponent(`السلام عليكم 👋\nعايز أشتري ⭐ إمباور جولد — ${pk[1]} (${pk[2]} ج)\n🏪 المحل: ${l.shop||S.set.shop||''}\n📧 الإيميل: ${l.email||MP.sess?.email||''}\n📱 الموبايل: ${l.phone||S.set.phone||''}`);}
 function pgGold(){const s=mpState();if(s==='renew')return mpLockPage();
