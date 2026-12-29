@@ -2143,6 +2143,7 @@ function homeBanners(){try{const own=!CU()||canAct('cost'),out=[];const low=S.it
   const h=N(S.set.repHour??21),hr=new Date().getHours();
   if(own&&h>=0&&hr>=h&&S.set.repSent!==today()&&S.invoices.some(i=>i.date===today()))out.push(`<div class="hb hb-rep" id="repBan"><span>📊 خلّص يومك؟ ابعت تقرير النهارده لصاحب المحل</span><button class="btn green sm" onclick="dayRepSend()">💬 ابعت</button></div>`);
   if(low&&S.set.lowAlert!==false)out.push(`<div class="hb hb-low" onclick="location.hash='rep/low'"><span>⚠️ عندك <b>${low}</b> صنف ناقص أو قرب يخلص</span><span class="btn sm ghost">شوفهم ←</span></div>`);
+  try{if(own){const od=overdueInvs().length;if(od)out.push(`<div class="hb hb-low" onclick="remModal()"><span>🔔 عندك <b>${od}</b> فاتورة عدّت مهلة سدادها</span><span class="btn sm ghost">شوفهم ←</span></div>`);}}catch(e){}
   return out.join('');}catch(e){return'';}}
 
 function extInit(){
@@ -2491,7 +2492,66 @@ function pgHome(){
 
 // ================= نقطة البيع =================
 let cart=newCart();
-function newCart(kind='sale'){return{kind,wh:(S.set&&S.set.posWh&&WHS().some(w=>w.id===S.set.posWh))?S.set.posWh:'main',lines:[],cid:null,ptype:(S.set&&S.set.defPtype)||'retail',disc:0,paid:null,note:'',refNo:null};}
+/* ===== مهلة السداد + التنبيهات ===== */
+function dueDaysDate(days){const d=new Date();d.setDate(d.getDate()+N(days));return d.toISOString().slice(0,10);}
+function dueAsk(inv){
+  if(!inv||inv.kind!=='sale'||!inv.cid||!(N(inv.rem)>0)||inv.due)return;
+  const nm=inv.cname||'العميل';
+  const set=async v=>{inv.due=v||null;await save('invoices',inv);closeModal();toast(v?'✅ مهلة السداد: '+v:'اتسجّلت من غير مهلة');};
+  modal('🕒 مهلة سداد — فاتورة '+inv.no,
+    `<p class="muted" style="margin:0 0 8px">${esc(nm)} · باقي <b>${fm(inv.rem)}</b> آجل. امتى تتوقع السداد؟</p>
+     <div class="pos-actions" style="flex-wrap:wrap">
+      <button class="btn sm ghost" data-dd="3">3 أيام</button><button class="btn sm ghost" data-dd="5">5 أيام</button>
+      <button class="btn sm ghost" data-dd="7">7 أيام</button><button class="btn sm ghost" data-dd="10">10 أيام</button>
+      <button class="btn sm ghost" data-dd="15">15 يوم</button><button class="btn sm ghost" data-dd="30">شهر</button></div>
+     <label style="margin-top:8px;display:block">أو تاريخ محدد</label><input class="inp" id="dueD" type="date" min="${today()}">`,
+    `<button class="btn pri" id="dueY">حفظ التاريخ</button><button class="btn ghost" id="dueN">من غير مهلة</button>`);
+  $('#modalHost').querySelectorAll('[data-dd]').forEach(b=>b.onclick=()=>set(dueDaysDate(b.dataset.dd)));
+  $('#dueY').onclick=()=>{const v=val('dueD');if(!v)return toast('اختار تاريخ');set(v);};
+  $('#dueN').onclick=()=>set(null);
+}
+function remSnoozed(inv){const s=inv.snz;if(!s)return false;if(s==='off')return true;return s>today();}
+function overdueInvs(){const t=today();return (S.invoices||[]).filter(i=>i.kind==='sale'&&i.cid&&i.due&&i.due<t&&N(i.rem)>0&&!remSnoozed(i)&&N(bal('c',i.cid))>0).sort((a,b)=>(a.due||'').localeCompare(b.due||''));}
+function remModal(){
+  const L=overdueInvs();
+  const rows=L.length?L.map(i=>`<div class="card" style="margin-bottom:8px;box-shadow:none;border:1px solid #eef0f4">
+     <div class="kv"><span><b>${esc(i.cname||'عميل')}</b> · فاتورة ${esc(String(i.no))}</span><b>${fm(i.rem)}</b></div>
+     <div class="muted" style="font-size:12px">مهلة السداد كانت ${esc(i.due)} · عليه دلوقتي ${fm(bal('c',i.cid))}</div>
+     <div class="pos-actions" style="flex-wrap:wrap;margin-top:6px">
+       <button class="btn sm ghost" onclick="remSnz('${i.id}',3)">غفوة 3 أيام</button>
+       <button class="btn sm ghost" onclick="remSnz('${i.id}',5)">5 أيام</button>
+       <button class="btn sm ghost" onclick="remSnzDate('${i.id}')">بتاريخ</button>
+       <button class="btn sm red" onclick="remSnz('${i.id}','off')">غفوة نهائية</button>
+       <button class="btn sm pri" onclick="closeModal();statement('c','${i.cid}')">👤 كشف الحساب</button>
+     </div></div>`).join(''):'<p class="muted">مفيش فواتير عدّت مهلتها 👍</p>';
+  modal('🔔 متأخرات السداد',rows);
+}
+async function remSnz(id,v){const i=S.invoices.find(x=>x.id===id);if(!i)return;i.snz=v==='off'?'off':dueDaysDate(v);await save('invoices',i);toast(v==='off'?'اتعملت غفوة نهائية':'اتأجّل '+v+' أيام');remModal();}
+function remSnzDate(id){const i=S.invoices.find(x=>x.id===id);if(!i)return;
+  modal('غفوة بتاريخ','<label>أجّل التنبيه لحد تاريخ</label><input class="inp" id="szD" type="date" min="'+today()+'">','<button class="btn pri" id="szY">حفظ</button>');
+  $('#szY').onclick=async()=>{const v=val('szD');if(!v)return toast('اختار تاريخ');i.snz=v;await save('invoices',i);closeModal();toast('اتأجّل لحد '+v);};}
+function dueInject(){const ex=document.getElementById('sDueRow');
+  const show=cart&&cart.kind==='sale'&&cart.cid&&cart.paid!=null;
+  if(!show){if(ex)ex.remove();return;}
+  const chips=[3,5,7,10,15,30].map(d=>{const dd=dueDaysDate(d);return '<button type="button" class="btn sm '+(cart.due===dd?'pri':'ghost')+'" style="padding:5px 9px" onclick="duePick('+d+')">'+(d===30?'شهر':d)+'</button>';}).join('');
+  const html='<div class="sumrow" id="sDueRow"><span>\ud83d\udd52 \u0645\u0647\u0644\u0629 \u0627\u0644\u0633\u062f\u0627\u062f</span><div style="display:flex;gap:4px;flex-wrap:wrap;align-items:center;justify-content:flex-end">'+chips+'<input type="date" class="inp" style="width:140px;padding:6px" id="sDueD" min="'+today()+'" value="'+(cart.due||'')+'" onchange="duePickDate(this.value)"></div></div>';
+  if(ex)ex.outerHTML=html;else{const aa=document.getElementById('sPaidRow');if(aa)aa.insertAdjacentHTML('afterend',html);}}
+function duePick(d){cart.due=dueDaysDate(d);dueInject();}
+function duePickDate(v){cart.due=v||null;dueInject();}
+// تنبيهات العملاء اللي عدّوا مهلة السداد — بتتحط في جرس التنبيهات
+function remNotify(){try{
+  if(typeof overdueInvs!=='function'||typeof ntfAll!=='function')return;
+  const L=overdueInvs();if(!L.length)return;
+  const all=ntfAll(),have=new Set(all.map(x=>x.id)),add=[];
+  for(const i of L){const id='due_'+i.id+'_'+(i.due||'');if(have.has(id))continue;
+    add.push({id,t:new Date().toISOString(),kind:'due',ic:'🔔',seen:false,
+      title:'العميل '+((i.cname||'عميل'))+' عدّى مهلة السداد',
+      detail:'فاتورة رقم '+i.no+' — كانت مهلتها '+(i.due||'')+'، وعليه دلوقتي '+fm(bal('c',i.cid)),
+      ref:{s:'invoices',id:i.id}});}
+  if(!add.length)return;add.sort((a,b)=>b.t.localeCompare(a.t));ntfSet(add.concat(all));
+  if(ntfIsAdmin())toast('🔔 '+add[0].title+(add.length>1?' (+'+(add.length-1)+' عميل تاني)':''),5000);
+}catch(e){}}
+function newCart(kind='sale'){return{kind,wh:(S.set&&S.set.posWh&&WHS().some(w=>w.id===S.set.posWh))?S.set.posWh:'main',lines:[],cid:null,ptype:(S.set&&S.set.defPtype)||'retail',disc:0,paid:null,note:'',refNo:null,due:null};}
 const dscLn=l=>N(l.dsc)>0&&l.lp!=null&&N(l.lp)>N(l.price);
 const dscSum=inv=>r2((inv.lines||[]).reduce((a,l)=>a+(dscLn(l)?N(l.qty)*(N(l.lp)-N(l.price)):0),0));
 const lnSP=l=>r2(N(l.price)*(1-Math.min(100,Math.max(0,N(l.dsc)))/100));
@@ -2849,7 +2909,7 @@ function sMode(){cart.paid=cart.paid==null?0:null;refreshSum();if(cart.paid!=nul
 function updPrevTot(t){const a=$('#sPrevW'),b=$('#sTotW');if(!a||!b)return;const c=cart.kind==='sale'?cust(cart.cid):null;if(!c){a.style.display='none';b.style.display='none';return;}
   const prev=custPrev(c);a.style.display='';b.style.display='';$('#sPrevV').textContent=fm(prev);$('#sTotV').textContent=fm(r2(prev+t.rem));}
 function mobTotUpd(t){let m=$('#mTot');if(!m){m=document.createElement('div');m.id='mTot';document.body.appendChild(m);}m.innerHTML=`<span>الإجمالي (${cart.lines.length} صنف) <b>${f(t.total)}</b></span><span class="mt-net">الصافي ${fm(t.net)}</span>`;}
-function refreshSum(){setTimeout(()=>walInject('s','#sPaidRow',cart&&cart.kind!=='sale'),0);setTimeout(draftSave,0);
+function refreshSum(){setTimeout(()=>walInject('s','#sPaidRow',cart&&cart.kind!=='sale'),0);setTimeout(()=>{try{dueInject();}catch(e){}},0);setTimeout(draftSave,0);
   const t=totals(),p=$('#sPaid');if(!$('#sTot'))return;updPrevTot(t);
   $('#sCnt').textContent=cart.lines.length;$('#sTot').textContent=f(t.total);$('#sNet').textContent=fm(t.net);mobTotUpd(t);const di=$('#sDiscI');if(di){di.style.display=(t.disc||t.pre!==t.total)?'':'none';di.innerHTML=(t.pre!==t.total?`<span>قبل خصم الأصناف: <s>${fm(t.pre)}</s> ← بعد: <b>${fm(t.total)}</b></span>`:'')+(t.disc?`<span>قبل خصم الفاتورة: <s>${fm(t.total)}</s></span><span>الخصم${cart.dPct!=null?' '+f(N(cart.dPct))+'%':''}: <b style="color:#c62828">−${fm(t.disc)}</b></span><span>بعد الخصم: <b>${fm(t.net)}</b></span>`:'');}
   const sm=$('#sMode'),cash=cart.paid==null;if(sm){sm.className='pay-mode '+(cash?'cash':'credit');sm.innerHTML=cash?'💵 نقدي':'🕒 آجل';const rw=$('#sPaidRow');if(rw)rw.style.display=cash?'none':'';}
@@ -2885,7 +2945,7 @@ async function saveInvoice(print){if(lossAsk('saveInvoice('+(print?'true':'false
   if(old){const os=old.kind==='sale'?1:-1;for(const l of old.lines){const it=item(l.iid);if(it){it.qty=r2(N(it.qty)+os*N(l.qty));await save('items',it);}}
     for(const e of S.ledger.filter(e=>e.ref===old.id||e.ref2===old.id))await removeRec('ledger',e.id);}
   const no=old?old.no:takeNo(cart.kind,SHOWN_NO);
-  const inv={id:old?old.id:uid(),no,kind:cart.kind,wh:cart.wh||'main',date:cart.date||(old?old.date:today()),time:old?old.time:nowT(),created:old?old.created:new Date().toISOString(),edited:old?today()+' '+nowT():undefined,cid:c?.id||null,cname:c?.name||'',cphone:c?.phone||'',ptype:cart.ptype,
+  const inv={id:old?old.id:uid(),no,kind:cart.kind,wh:cart.wh||'main',date:cart.date||(old?old.date:today()),time:old?old.time:nowT(),created:old?old.created:new Date().toISOString(),edited:old?today()+' '+nowT():undefined,cid:c?.id||null,due:(cart.kind==='sale'&&cart.cid&&cart.paid!=null&&t.rem>0&&cart.due)?cart.due:null,cname:c?.name||'',cphone:c?.phone||'',ptype:cart.ptype,
     lines:cart.lines.map(l=>({iid:l.iid,code:l.code,name:l.name,...(l.nm0?{nm0:l.nm0}:{}),qty:N(l.qty),price:lnSP(l),...(N(l.dsc)>0?{lp:N(l.price),dsc:N(l.dsc)}:{}),buy:costOf(item(l.iid),l)})),...walInvF(cart),total:t.total,disc:t.disc,net:t.net,paid,rem:r2(t.net-paid),refNo:cart.refNo||null,user:old?.user||curName(),dev:old?.dev||(syOn()?syDev():undefined)};
   const sign=sale?-1:1;
   for(const l of inv.lines){const it=item(l.iid);if(it){it.qty=r2(N(it.qty)+sign*l.qty);await save('items',it);}}
@@ -4465,6 +4525,7 @@ const PAGES={web:pgWeb,wal:pgWal,wh:pgWh,close:pgClose,gold:pgGold,acct:pgAcct,h
   else if(!(await mpGate()))return;
   if(!MP_VIEW&&S.set.auth&&S.set.auth.h){if(!authed())await loginScreen();$('#logoutBtn').style.display='';const un=$('#curUser');if(un)un.textContent='👤 '+curName()+(CU()?'':' (المدير)');}
   try{ntfSince();ntfBadge();}catch{}
+  try{setTimeout(remNotify,2500);setInterval(remNotify,3600000);}catch{}
   applyZoom();
   $('#menuBtn').onclick=()=>{$('#side').classList.toggle('open');$('#scrim').classList.toggle('open');};
   $('#scrim').onclick=()=>{$('#side').classList.remove('open');$('#scrim').classList.remove('open');};
@@ -4637,7 +4698,15 @@ function webSet(){const b=$('#webB');if(!b)return;const s=(WEB.me&&WEB.me.store)
   <div><div class="card"><div class="sec-t">🛵 التوصيل</div><div id="wsFees"></div><button class="btn ghost sm" onclick="WEB.fees.push({a:'',f:0});webFees()">➕ منطقة</button>
    <div class="form" style="margin-top:10px"><div><label>توصيل أي منطقة تانية</label><input class="inp" id="wsFD" inputmode="decimal" value="${N(s.fee_default)||''}" placeholder="0"></div><div><label>أقل قيمة للطلب</label><input class="inp" id="wsM" inputmode="decimal" value="${N(s.min_order)||''}" placeholder="0"></div></div>
    <small class="muted">💵 الدفع كاش عند الاستلام.</small></div>
-  <button class="btn pri" style="width:100%;padding:14px" onclick="webSave()">💾 حفظ إعدادات الموقع</button><button class="btn ghost" style="width:100%;margin-top:8px" onclick="webR2Test()">🖼️ اختبار رفع الصور (R2)</button></div></div>`;webFees();}
+  <div class="card"><div class="sec-t">📣 المساحة الإعلانية (فوق المتجر)</div><small class="muted">صور ماركات مستطيلة (يفضّل 1200×500) — بتتقلب لوحدها فوق خالص في المتجر.</small><div id="wsAds" style="margin-top:10px"></div>
+   <input type="file" id="wsAdF" accept="image/*" multiple style="display:none" onchange="webAdAdd(this.files);this.value=''">
+   <button class="btn ghost sm" style="width:100%;border:2px dashed #f28c28;color:#b45309" onclick="$('#wsAdF').click()">➕ ضيف بانر (صورة)</button>
+   <div class="form" style="margin-top:10px"><div><label>التقليب كل</label><select class="inp" id="wsAdS">${[3,4,5,7,10].map(n=>`<option value="${n}" ${(N(s.ads_sec)||4)===n?'selected':''}>${n} ثواني</option>`).join('')}</select></div></div>
+   <button class="btn navy" style="width:100%;margin-top:8px" onclick="webAdSave()">💾 حفظ المساحة الإعلانية</button></div>
+  <div class="card"><div class="sec-t">🖼️ صور أيقونات الأقسام</div><small class="muted">حط صورة أو لوجو مكان اسم القسم في المتجر (زي العروض والماركات). يفضّل صورة مربعة أو لوجو بخلفية شفافة.</small><div id="wsIco" style="margin-top:10px"></div>
+   <input type="file" id="wsIcoF" accept="image/*" style="display:none" onchange="webIcoUp(this.files&&this.files[0]);this.value=''">
+   <button class="btn navy" style="width:100%;margin-top:8px" onclick="webIcoSave()">💾 حفظ صور الأقسام</button></div>
+  <button class="btn pri" style="width:100%;padding:14px" onclick="webSave()">💾 حفظ إعدادات الموقع</button><button class="btn ghost" style="width:100%;margin-top:8px" onclick="webR2Test()">🖼️ اختبار رفع الصور (R2)</button></div></div>`;webFees();WEB.ads=(Array.isArray(s.ads)?s.ads:[]).map(x=>({...x}));WEB.adDel=[];webAds();WEB.ico=Object.assign({},s.cat_ico&&typeof s.cat_ico==='object'?s.cat_ico:{});WEB.icoPrev={};WEB.icoDel=[];webIco();}
 function webFees(){const b=$('#wsFees');if(!b)return;b.innerHTML=WEB.fees.length?WEB.fees.map((x,i)=>`<div style="display:flex;gap:6px;margin-bottom:6px"><input class="inp" value="${esc(x.a)}" placeholder="المنطقة" oninput="WEB.fees[${i}].a=this.value"><input class="inp" style="max-width:110px" inputmode="decimal" value="${N(x.f)||''}" placeholder="السعر" oninput="WEB.fees[${i}].f=N(this.value)"><button class="btn xs red" onclick="WEB.fees.splice(${i},1);webFees()">✕</button></div>`).join(''):'<small class="muted">مفيش مناطق — الزبون مش هيختار منطقة، وهيتحسب «توصيل أي منطقة تانية».</small>';}
 async function webSave(){const sl=val('wsS').trim();if(!/^[a-z0-9][a-z0-9-]{2,29}$/.test(sl))return toast('اسم اللينك: 3 حروف إنجليزي على الأقل');
   const p={slug:sl,name:val('wsN').trim(),phone:val('wsP').trim(),wa:val('wsW').trim(),addr:val('wsA').trim(),hours:val('wsH').trim(),color:val('wsC'),note:val('wsNo').trim(),open:$('#wsO').checked,show_stock:$('#wsSt').checked,
@@ -4645,6 +4714,30 @@ async function webSave(){const sl=val('wsS').trim();if(!/^[a-z0-9][a-z0-9-]{2,29
   try{toast('⏳ بيحفظ...');const wl=$('#wsL');if(wl&&wl.checked&&S.set.logo){const old=WEB.me.store&&WEB.me.store.logo;if(!old||WEB.logoChanged!==S.set.logo){const bl=await (await fetch(S.set.logo)).blob();const sm=await webShrink(bl,400,.85);p.logo=await webUp(MP.sess.uid+'/logo-'+Date.now().toString(36)+(sm.type==='image/webp'?'.webp':'.jpg'),sm);WEB.logoChanged=S.set.logo;if(old)webFileDel([old]);}}else if(wl&&!wl.checked){if(WEB.me.store&&WEB.me.store.logo)webFileDel([WEB.me.store.logo]);p.logo='';}
     const first=!(WEB.me.store&&WEB.me.store.slug);const r=await mpRpc('mp_store_save',{p});WEB.me.store=r.store;toast('✅ إعدادات الموقع اتحفظت');
     if(first){WEB.tab='items';pgWeb();toast('✅ المتجر اتعمل — ضيف المنتجات دلوقتي',4500);}else webSet();setTimeout(webAvailSync,1500);}catch(e){toast(WERR(e),4500);}}
+/* ===== المساحة الإعلانية + صور أيقونات الأقسام ===== */
+function webAds(){const b=$('#wsAds');if(!b)return;const C=[...new Set([...(WEB.items instanceof Map?WEB.items.values():(WEB.items||[]))].map(i=>i.cat).filter(Boolean))],u=x=>x.prev||webImg(x.img);
+  b.innerHTML=WEB.ads.length?WEB.ads.map((x,i)=>`<div style="display:flex;gap:8px;align-items:center;border:1px solid var(--line,#e3e8f0);border-radius:12px;padding:6px;margin-bottom:6px"><b style="flex:none;width:22px;text-align:center">${i+1}</b><img src="${esc(u(x))}" style="width:96px;height:40px;object-fit:cover;border-radius:8px;flex:none;background:#eee" alt=""><label style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><small class="muted">المساحة ${i+1} تفتح صفحة:</small><select class="inp" onchange="WEB.ads[${i}].cat=this.value"><option value="">ولا حاجة</option><option value="__off" ${x.cat==='__off'?'selected':''}>🔥 العروض (الأصناف اللي عليها خصم)</option>${C.map(c=>`<option value="${esc(c)}" ${x.cat===c?'selected':''}>${esc(c)}</option>`).join('')}</select></label><button class="btn xs ghost" ${i?'':'disabled'} onclick="WEB.ads.splice(${i-1},0,WEB.ads.splice(${i},1)[0]);webAds()">▲</button><button class="btn xs red" onclick="const r=WEB.ads.splice(${i},1)[0];if(r&&r.img&&!r.prev)WEB.adDel.push(r.img);webAds()">✕</button></div>`).join(''):'<small class="muted">مفيش بانرات — المساحة مش هتظهر في المتجر.</small>';}
+function webIco(){const b=$('#wsIco');if(!b)return;const C=[...new Set([...(WEB.items instanceof Map?WEB.items.values():(WEB.items||[]))].map(i=>i.cat).filter(Boolean))].sort();
+  const K=[['__all','📋 الكل'],['__off','🔥 العروض'],['__fav','❤️ المفضلة'],...C.map(c=>[c,c])];
+  b.innerHTML=K.map(([k,t])=>{const p=WEB.ico[k],u=WEB.icoPrev[k]||(p?webImg(p):'');return`<div style="display:flex;gap:8px;align-items:center;border:1px solid var(--line,#e3e8f0);border-radius:12px;padding:6px;margin-bottom:6px">
+   <span style="width:48px;height:48px;flex:none;border-radius:10px;background:#f1f5f9;display:flex;align-items:center;justify-content:center;overflow:hidden">${u?`<img src="${esc(u)}" style="width:100%;height:100%;object-fit:contain" alt="">`:'<small class="muted">—</small>'}</span>
+   <b style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(t)}</b>
+   <button class="btn xs ghost" data-ik="${esc(k)}" onclick="WEB.icoK=this.dataset.ik;$('#wsIcoF').click()">${p?'🔄 غيّر':'➕ صورة'}</button>${p?`<button class="btn xs red" data-ik="${esc(k)}" onclick="webIcoDel(this.dataset.ik)">✕</button>`:''}</div>`;}).join('')+(C.length?'':'<small class="muted">لسه مفيش أقسام في منتجات المتجر.</small>');}
+async function webIcoUp(f){const k=WEB.icoK;if(!f||!k||!/^image\//.test(f.type))return;
+  try{toast('⏳ بيرفع الصورة...');const sm=await webShrink(f,240,.9);const path=await webUp(MP.sess.uid+'/cat-'+Date.now().toString(36)+Math.random().toString(36).slice(2,5)+(sm.type==='image/webp'?'.webp':'.jpg'),sm);
+    if(WEB.ico[k]&&!WEB.icoPrev[k])WEB.icoDel.push(WEB.ico[k]);WEB.ico[k]=path;WEB.icoPrev[k]=URL.createObjectURL(sm);webIco();toast('✅ اترفعت — دوس «حفظ صور الأقسام»');}catch(e){toast(WERR(e),4500);}}
+function webIcoDel(k){if(WEB.ico[k]&&!WEB.icoPrev[k])WEB.icoDel.push(WEB.ico[k]);delete WEB.ico[k];delete WEB.icoPrev[k];webIco();}
+async function webIcoSave(){if(!(WEB.me.store&&WEB.me.store.name))return toast('احفظ بيانات المحل الأول');
+  try{toast('⏳ بيحفظ...');const r=await mpRpc('mp_store_save',{p:{slug:(WEB.me.store&&WEB.me.store.slug)||'',cat_ico:WEB.ico}});
+    if(r&&r.store&&(r.store.cat_ico==null))return toast('⚠️ لازم تشغّل تحديث المتجر (SQL) في Supabase الأول',6000);
+    WEB.me.store=r.store;if(WEB.icoDel.length)webFileDel(WEB.icoDel);WEB.icoDel=[];WEB.icoPrev={};toast('✅ صور الأقسام اتحفظت');}catch(e){toast(WERR(e),4500);}}
+async function webAdAdd(F){F=[...(F||[])].filter(f=>/^image\//.test(f.type));if(!F.length)return;if(WEB.ads.length+F.length>10)return toast('أقصى حاجة 10 بانرات');
+  try{for(const f of F){toast('⏳ بيرفع البانر...');const sm=await webShrink(f,1400,.85);const path=await webUp(MP.sess.uid+'/ad-'+Date.now().toString(36)+Math.random().toString(36).slice(2,5)+(sm.type==='image/webp'?'.webp':'.jpg'),sm);WEB.ads.push({img:path,cat:'',prev:URL.createObjectURL(sm),neu:1});}
+    webAds();toast('✅ اترفع — دوس «حفظ المساحة الإعلانية»');}catch(e){toast(WERR(e),4500);}}
+async function webAdSave(){if(!(WEB.me.store&&WEB.me.store.name))return toast('احفظ بيانات المحل الأول');
+  try{toast('⏳ بيحفظ...');const ads=WEB.ads.map(x=>({img:x.img,cat:x.cat||''}));const r=await mpRpc('mp_store_save',{p:{slug:(WEB.me.store&&WEB.me.store.slug)||'',ads,ads_sec:N(val('wsAdS'))||4}});
+    if(r&&r.store&&!Array.isArray(r.store.ads))return toast('⚠️ لازم تشغّل تحديث المتجر (SQL) في Supabase الأول',6000);
+    WEB.me.store=r.store;if(WEB.adDel.length)webFileDel(WEB.adDel);WEB.adDel=[];WEB.ads.forEach(x=>{delete x.prev;delete x.neu;});toast('✅ المساحة الإعلانية اتحفظت');}catch(e){toast(WERR(e),4500);}}
 function webQR(){const L=webLink();if(!L)return;const s=WEB.me.store,q='https://api.qrserver.com/v1/create-qr-code/?size=600x600&margin=10&data='+encodeURIComponent(L);
   modal('🔳 QR المتجر',`<div style="text-align:center"><img src="${q}" style="width:min(280px,80vw);border-radius:12px" alt="QR"><p class="muted">اطبعه على الكيس أو الكارت أو حطه في المحل</p></div>`,
   `<button class="btn pri" onclick="webQRPrint()">🖨️ طباعة ملصق</button><button class="btn ghost" onclick="closeModal()">إغلاق</button>`);}
