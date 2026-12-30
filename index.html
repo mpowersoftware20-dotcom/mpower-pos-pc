@@ -3622,7 +3622,7 @@ function payForm(party,id){
   `<button class="btn pri" id="pyS">💾 حفظ ${P.payT}</button><button class="btn ghost" onclick="closeModal()">إلغاء</button>`);
   $('#pyS').onclick=async()=>{const a=N(val('pyA'));if(a<=0)return toast('اكتب المبلغ');
     const prevB=bal(party,id),method=val('pyW')?walLbl(walOf(val('pyW'))):'كاش',pyDate=val('pyD')||today();
-    await save('ledger',{id:uid(),party,pid:id,date:pyDate,created:new Date().toISOString(),type:'pay',amt:-a,cash:party==='c'?a:-a,...walPick('py',a,party==='s'),note:val('pyN')||(val('pyW')?walLbl(walOf(val('pyW'))):P.payT)});
+    await save('ledger',{id:uid(),party,pid:id,date:pyDate,created:new Date().toISOString(),user:curName(),type:'pay',amt:-a,cash:party==='c'?a:-a,...walPick('py',a,party==='s'),note:val('pyN')||(val('pyW')?walLbl(walOf(val('pyW'))):P.payT)});
     closeModal();if(party==='c')chaChing();toast(`تم ${P.payT} ${fm(a)} ✓`);if(CUR==='stmt'&&window._stmt)pgStatement(window._stmt.party,window._stmt.id);else if(CUR==='cust'||CUR==='supp')pgParty(party);
     if(party==='c'){const no=S.set.nextRcp||1;S.set.nextRcp=no+1;await saveSet();
       showRcp({shop:S.set.shop,phone:S.set.phone,no,name:c.name,cphone:c.phone,date:pyDate,prev:r2(prevB),paid:r2(a),method,rem:r2(prevB-a)});}};
@@ -3805,15 +3805,15 @@ function pgCash(){
 function expForm(type){
   modal(type==='in'?'+ إيداع في الخزينة':'− مصروف',`<div class="form"><div><label>المبلغ *</label><input class="inp big" id="eA" inputmode="decimal" autofocus></div><div><label>البند</label><input class="inp" id="eC" list="eCL" placeholder="${type==='in'?'رأس مال / أخرى':'إيجار / كهرباء / مرتبات / نقل'}"><datalist id="eCL">${[...new Set(S.expenses.map(e=>e.cat).filter(Boolean))].map(c=>`<option value="${esc(c)}">`).join('')}<option value="إيجار"><option value="كهرباء"><option value="مرتبات"><option value="نقل وشحن"><option value="سحب شخصي"></datalist></div>
   <div><label>التاريخ</label><input type="date" class="inp" id="eD" value="${today()}"></div><div><label>ملاحظة</label><input class="inp" id="eN"></div></div>`,`<button class="btn pri" id="eS">💾 حفظ</button><button class="btn ghost" onclick="closeModal()">إلغاء</button>`);
-  $('#eS').onclick=async()=>{const a=N(val('eA'));if(a<=0)return toast('اكتب المبلغ');await save('expenses',{id:uid(),type,amt:a,cat:val('eC'),note:val('eN'),date:val('eD')||today(),created:new Date().toISOString()});closeModal();toast('تم الحفظ');pgCash();};
+  $('#eS').onclick=async()=>{const a=N(val('eA'));if(a<=0)return toast('اكتب المبلغ');await save('expenses',{id:uid(),type,amt:a,cat:val('eC'),note:val('eN'),date:val('eD')||today(),user:curName(),created:new Date().toISOString()});closeModal();toast('تم الحفظ');pgCash();};
 }
 function delExp(id){confirmBox('حذف الحركة دي؟',async()=>{await removeRec('expenses',id);pgCash();},'حذف');}
 
 // ================= التقفيل اليومي =================
 let CLD=null;
-let CLW='';const clWhs=()=>WHS().filter(w=>w&&w.id);
+let CLW='';let CLU='';let CLU_LIST=[];const clWhs=()=>WHS().filter(w=>w&&w.id);const clUsers=()=>{const set=new Set((S.set.users||[]).map(u=>u.name||u.u).filter(Boolean));S.invoices.forEach(i=>{if(i.user)set.add(i.user);});return [...set];};function clSetU(i){CLU=i<0?'':(CLU_LIST[i]||'');pgClose(CLD);}
 const clProf=a=>a.reduce((s,i)=>s+N(i.net)-i.lines.reduce((x,l)=>x+N(l.qty)*N(l.buy),0),0);
-function closeData(d,wh){const inW=x=>!wh||(x.wh||'main')===wh,inD=x=>x.date===d&&inW(x),S2=S.invoices.filter(i=>inD(i)&&i.kind==='sale'),R2=S.invoices.filter(i=>inD(i)&&i.kind==='return'),P2=S.purchases.filter(inD);
+function closeData(d,wh,user){const inW=x=>!wh||(x.wh||'main')===wh,inU=x=>!user||(x.user||'')===user,inD=x=>x.date===d&&inW(x)&&inU(x),S2=S.invoices.filter(i=>inD(i)&&i.kind==='sale'),R2=S.invoices.filter(i=>inD(i)&&i.kind==='return'),P2=S.purchases.filter(inD);
   const sm=(a,fn)=>r2(a.reduce((s,x)=>s+N(fn(x)),0)),cr=S2.filter(i=>N(i.rem)>0.005),ca=S2.filter(i=>N(i.rem)<=0.005);
   const L=S.ledger.filter(e=>inD(e)&&e.type==='pay'),E=S.expenses.filter(inD),RB=S.ledger.filter(e=>inD(e)&&e.type==='rebate');
   const prev=new Date(d);prev.setDate(prev.getDate()-1);
@@ -3822,9 +3822,9 @@ function closeData(d,wh){const inW=x=>!wh||(x.wh||'main')===wh,inD=x=>x.date===d
     ret:sm(R2,i=>i.net),retCash:sm(R2,i=>i.paid),exp:sm(E.filter(e=>e.type!=='in'),e=>e.amt),dep:sm(E.filter(e=>e.type==='in'),e=>e.amt),
     coll:sm(L.filter(e=>e.party==='c'),e=>e.cash),supPay:sm(L.filter(e=>e.party==='s'),e=>-N(e.cash)),pur:sm(P2,p=>pSg(p)*p.total),purPaid:sm(P2,p=>pSg(p)*p.paid),
     profit:r2(clProf(S2)-clProf(R2)),wh:wh||'',
-    open:cashBalance('',today(prev)),day:cashBalance(d,d),close:cashBalance('',d)};
-  o.rb=r2(RB.reduce((s,e)=>s+N(e.rb),0));{let wi=0,wo=0;if(WALS().length){WALS().forEach(w=>walMoves(w.id,d).forEach(m=>{if(m.date===d&&m.src!==undefined||m.date===d&&m.lid){if(m.v>0)wi+=m.v;else wo-=m.v;}}));}o.walIn=r2(wi);o.walOut=r2(wo);}o.netSales=r2(o.net-o.ret);o.netProfit=r2(o.profit-o.exp+o.rb);
-  if(!wh){const all=S.invoices.filter(i=>i.date===d),ap=S.purchases.filter(x=>x.date===d);
+    open:user?0:cashBalance('',today(prev)),day:user?0:cashBalance(d,d),close:user?0:cashBalance('',d)};
+  o.rb=r2(RB.reduce((s,e)=>s+N(e.rb),0));{let wi=0,wo=0;if(WALS().length){WALS().forEach(w=>walMoves(w.id,d).forEach(m=>{if(m.date===d&&m.src!==undefined||m.date===d&&m.lid){if(m.v>0)wi+=m.v;else wo-=m.v;}}));}o.walIn=r2(wi);o.walOut=r2(wo);}o.netSales=r2(o.net-o.ret);o.netProfit=r2(o.profit-o.exp+o.rb);o.user=user||'';if(user)o.day=r2((o.cash+o.creditPaid)+o.coll+o.dep-o.retCash-o.supPay-o.purPaid-o.exp);
+  if(!wh&&!user){const all=S.invoices.filter(i=>i.date===d),ap=S.purchases.filter(x=>x.date===d);
     o.byWh=clWhs().map(w=>{const k=x=>(x.wh||'main')===w.id,s1=all.filter(i=>k(i)&&i.kind==='sale'),r1=all.filter(i=>k(i)&&i.kind==='return'),p1=ap.filter(k);
       return{id:w.id,name:w.name,n:s1.length,nr:r1.length,net:r2(s1.reduce((a,i)=>a+N(i.net),0)-r1.reduce((a,i)=>a+N(i.net),0)),profit:r2(clProf(s1)-clProf(r1)),pur:r2(p1.reduce((a,x)=>a+pSg(x)*N(x.total),0))};});}
   return o;}
@@ -3839,17 +3839,19 @@ function closeRows(o){const c=canAct('cost'),W=!!o.wh;if(W)return[
   ['مشتريات اليوم',o.np?`(${o.np} فاتورة)`:'',o.pur],['المدفوع في المشتريات','↳',o.purPaid,'',1],...(c?[['💰 مجمل ربح اليوم','(المبيعات − تكلفة البضاعة)',o.profit,'#c96a0a'],...(o.rb?[['🎁 خصم مكتسب من الموردين','',o.rb,'#1e9e57']]:[]),['💵 صافي الربح بعد المصروفات','',o.netProfit,o.netProfit<0?'#c62828':'#1e9e57']]:[])];}
 function closeWhHTML(o){if(o.wh||!o.byWh||o.byWh.length<2)return'';const c=canAct('cost');
   return`<div class="cl-wh"><div class="cl-wh-t">📍 التقفيل حسب المكان</div><table class="cl-tbl cl-wt"><thead><tr><th>المكان</th><th>الفواتير</th><th>صافي المبيعات</th>${c?'<th>الربح</th>':''}<th>المشتريات</th></tr></thead><tbody>${o.byWh.map(w=>`<tr onclick="CLW='${w.id}';pgClose(CLD)" style="cursor:pointer"><td><b>${esc(w.name)}</b></td><td>${w.n}${w.nr?` <small>(+${w.nr} مرتجع)</small>`:''}</td><td class="v">${fm(w.net)}</td>${c?`<td class="v" style="color:#c96a0a">${fm(w.profit)}</td>`:''}<td class="v">${fm(w.pur)}</td></tr>`).join('')}</tbody></table><small class="muted">دوس على أي مكان تشوف تقفيله بالتفصيل</small></div>`;}
-function pgClose(arg){const d=/^\d{4}-\d\d-\d\d$/.test(arg||'')?arg:(CLD||today());CLD=d;const WS=clWhs();if(CLW&&!WS.some(w=>w.id===CLW))CLW='';const o=closeData(d,CLW),R=closeRows(o);
+function pgClose(arg){const d=/^\d{4}-\d\d-\d\d$/.test(arg||'')?arg:(CLD||today());CLD=d;const WS=clWhs();if(CLW&&!WS.some(w=>w.id===CLW))CLW='';CLU_LIST=clUsers();if(CLU&&!CLU_LIST.includes(CLU))CLU='';const o=closeData(d,CLW,CLU),R=closeRows(o);
   const sh=k=>{const x=new Date(d);x.setDate(x.getDate()+k);location.hash='close/'+today(x);};
   view().innerHTML=`<div class="page-h"><h2><span style="display:inline-block;width:34px;height:34px;vertical-align:middle">${ICO_MAN}</span> التقفيل اليومي</h2><small class="muted">${new Date(d).toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</small></div>
   <div class="card" style="max-width:760px;margin:0 auto">
    <div class="cl-bar"><button class="btn ghost sm" id="clN">→ اليوم اللي بعده</button><input type="date" class="inp" id="clD" value="${d}" style="max-width:190px"><button class="btn ghost sm" id="clP">اليوم اللي قبله ←</button>${d!==today()?`<button class="btn navy sm" onclick="location.hash='close/'+today()">النهارده</button>`:''}</div>
    ${WS.length>1?`<div class="cl-chips"><button class="${CLW?'':'on'}" onclick="CLW='';pgClose(CLD)">🏬 الكل</button>${WS.map(w=>`<button class="${CLW===w.id?'on':''}" onclick="CLW='${w.id}';pgClose(CLD)">📍 ${esc(w.name)}</button>`).join('')}</div>`:''}
+   ${CLU_LIST.length?`<div class="cl-chips"><button class="${CLU?'':'on'}" onclick="clSetU(-1)">👥 كل المستخدمين</button>${CLU_LIST.map((u,i)=>`<button class="${CLU===u?'on':''}" onclick="clSetU(${i})">👤 ${esc(u)}</button>`).join('')}</div>`:''}
    <div class="cl-cnt"><span>🧾 <b>${o.n}</b> فاتورة بيع</span><span>↩️ <b>${o.nr}</b> مرتجع</span><span>🚚 <b>${o.np}</b> مشتريات</span></div>
    <table class="cl-tbl"><tbody>${R.map(([t,s,v,col,sub],i)=>`<tr class="${sub?'sub':''}"><td class="n">${sub?'':i+1-R.slice(0,i).filter(r=>r[4]).length}</td><td>${t} ${s?`<small>${s}</small>`:''}</td><td class="v" style="${col?'color:'+col:''}">${fm(v)}</td></tr>`).join('')}</tbody></table>
    ${closeWhHTML(o)}${CLW?`<div class="note" style="margin-top:10px">📍 ده تقفيل <b>${esc(whName(CLW))}</b> بس — الخزينة والمصروفات والتحصيل بتظهر في «الكل».</div>`:''}
-   <div class="cl-net" style="${CLW?'display:none':''}"><div><span>رصيد الخزينة أول اليوم</span><b>${fm(o.open)}</b></div><div class="big"><span>صافي حركة الخزينة اليوم</span><b class="${o.day<0?'neg':''}">${fm(o.day)}</b></div><div><span>رصيد الخزينة آخر اليوم</span><b>${fm(o.close)}</b></div></div>
-   <div class="note" style="margin-top:10px;font-size:12px;line-height:1.8;${CLW?'display:none':''}">صافي الخزينة = المحصل نقداً من المبيعات + التحصيل + الإيداعات − المرتجع نقداً − المدفوع للموردين والمشتريات − المصروفات.</div>
+   ${CLU?`<div class="cl-net"><div class="big"><span>صافي مبيعات ${esc(CLU)} النهارده</span><b>${fm(o.netSales)}</b></div><div class="big"><span>صافي حركة خزنة ${esc(CLU)} النهارده</span><b class="${o.day<0?'neg':''}">${fm(o.day)}</b></div></div>`:''}
+   <div class="cl-net" style="${CLW||CLU?'display:none':''}"><div><span>رصيد الخزينة أول اليوم</span><b>${fm(o.open)}</b></div><div class="big"><span>صافي حركة الخزينة اليوم</span><b class="${o.day<0?'neg':''}">${fm(o.day)}</b></div><div><span>رصيد الخزينة آخر اليوم</span><b>${fm(o.close)}</b></div></div>
+   <div class="note" style="margin-top:10px;font-size:12px;line-height:1.8;${CLW||CLU?'display:none':''}">صافي الخزينة = المحصل نقداً من المبيعات + التحصيل + الإيداعات − المرتجع نقداً − المدفوع للموردين والمشتريات − المصروفات.</div>
    <div class="pos-actions" style="margin-top:12px"><button class="btn pri" onclick="closePrint('${d}',CLW)">🖨️ طباعة التقفيل</button><button class="btn green" onclick="closeWa('${d}',CLW)">💬 إرسال واتساب</button><button class="btn navy" onclick="dayRepSend('${d}')">📊 تقرير لصاحب المحل</button></div></div>`;
   $('#clD').onchange=e=>{if(e.target.value)location.hash='close/'+e.target.value;};$('#clP').onclick=()=>sh(-1);$('#clN').onclick=()=>sh(1);}
 function closeText(d,wh){const o=closeData(d,wh),c=canAct('cost');return`*${S.set.shop}*\n🤑 التقفيل اليومي${wh?' — 📍 '+whName(wh):''} — ${d}\n`+closeRows(o).map(([t,s,v,cl,sub])=>`${sub?'   ':''}${t}: ${f(v)}`).join('\n')+(wh?'':(o.byWh&&o.byWh.length>1?`\n—————\n📍 حسب المكان:\n`+o.byWh.map(w=>`• ${w.name}: مبيعات ${f(w.net)}${c?' | ربح '+f(w.profit):''}${w.pur?' | مشتريات '+f(w.pur):''}`).join('\n'):'')+`\n—————\nرصيد أول اليوم: ${f(o.open)}\nصافي الخزينة اليوم: ${f(o.day)}\nرصيد آخر اليوم: ${f(o.close)}`);}
@@ -4541,7 +4543,7 @@ window.mpDeskBackup=()=>{try{if(MP_VIEW||!BOOTED)return null;return JSON.stringi
 const mpEdP=()=>mpNative()?MP_ED:'web:'+MP_ED;
 // ===== المميزات الحصرية (بتتفعّل لكل عميل من الإدارة) =====
 const MP_FEATS={vip_theme:'👑 الثيم الذهبي'}; // key: 'اسم الميزة' — بتتضاف هنا مع كل ميزة حصرية جديدة
-const mpFeat=k=>!!(MP.lic&&MP.lic.features&&MP.lic.features[k]);const MP_VER='12.00';try{document.addEventListener('DOMContentLoaded',()=>{const e=document.getElementById('mpVerLbl');if(e)e.textContent=MP_VER;});const e0=document.getElementById('mpVerLbl');if(e0)e0.textContent=MP_VER;}catch(e){}
+const mpFeat=k=>!!(MP.lic&&MP.lic.features&&MP.lic.features[k]);const MP_VER='12.01';try{document.addEventListener('DOMContentLoaded',()=>{const e=document.getElementById('mpVerLbl');if(e)e.textContent=MP_VER;});const e0=document.getElementById('mpVerLbl');if(e0)e0.textContent=MP_VER;}catch(e){}
 const MP_PKGS=()=>MP_ED==='pc'?[['💻','نسخة الكمبيوتر',1500,'جهاز كمبيوتر واحد'],['💻📱','كمبيوتر + موبايل',2000,'الكمبيوتر والموبايل على نفس الداتا ومتزامنين']]:[['📱','نسخة الموبايل',1500,'موبايل واحد'],['📱💻','موبايل + كمبيوتر',2000,'الموبايل والكمبيوتر على نفس الداتا ومتزامنين']];
 function mpWaBuy(k){const l=MP.lic||{},pk=MP_PKGS()[k||0];return'https://wa.me/'+MPC.wa+'?text='+encodeURIComponent(`السلام عليكم 👋\nعايز أشتري ⭐ إمباور جولد — ${pk[1]} (${pk[2]} ج)\n🏪 المحل: ${l.shop||S.set.shop||''}\n📧 الإيميل: ${l.email||MP.sess?.email||''}\n📱 الموبايل: ${l.phone||S.set.phone||''}`);}
 function pgGold(){const s=mpState();if(s==='renew')return mpLockPage();
