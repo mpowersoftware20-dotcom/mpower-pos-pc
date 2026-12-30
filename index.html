@@ -4541,7 +4541,7 @@ window.mpDeskBackup=()=>{try{if(MP_VIEW||!BOOTED)return null;return JSON.stringi
 const mpEdP=()=>mpNative()?MP_ED:'web:'+MP_ED;
 // ===== المميزات الحصرية (بتتفعّل لكل عميل من الإدارة) =====
 const MP_FEATS={vip_theme:'👑 الثيم الذهبي'}; // key: 'اسم الميزة' — بتتضاف هنا مع كل ميزة حصرية جديدة
-const mpFeat=k=>!!(MP.lic&&MP.lic.features&&MP.lic.features[k]);const MP_VER='11.9';try{document.addEventListener('DOMContentLoaded',()=>{const e=document.getElementById('mpVerLbl');if(e)e.textContent=MP_VER;});const e0=document.getElementById('mpVerLbl');if(e0)e0.textContent=MP_VER;}catch(e){}
+const mpFeat=k=>!!(MP.lic&&MP.lic.features&&MP.lic.features[k]);const MP_VER='12.00';try{document.addEventListener('DOMContentLoaded',()=>{const e=document.getElementById('mpVerLbl');if(e)e.textContent=MP_VER;});const e0=document.getElementById('mpVerLbl');if(e0)e0.textContent=MP_VER;}catch(e){}
 const MP_PKGS=()=>MP_ED==='pc'?[['💻','نسخة الكمبيوتر',1500,'جهاز كمبيوتر واحد'],['💻📱','كمبيوتر + موبايل',2000,'الكمبيوتر والموبايل على نفس الداتا ومتزامنين']]:[['📱','نسخة الموبايل',1500,'موبايل واحد'],['📱💻','موبايل + كمبيوتر',2000,'الموبايل والكمبيوتر على نفس الداتا ومتزامنين']];
 function mpWaBuy(k){const l=MP.lic||{},pk=MP_PKGS()[k||0];return'https://wa.me/'+MPC.wa+'?text='+encodeURIComponent(`السلام عليكم 👋\nعايز أشتري ⭐ إمباور جولد — ${pk[1]} (${pk[2]} ج)\n🏪 المحل: ${l.shop||S.set.shop||''}\n📧 الإيميل: ${l.email||MP.sess?.email||''}\n📱 الموبايل: ${l.phone||S.set.phone||''}`);}
 function pgGold(){const s=mpState();if(s==='renew')return mpLockPage();
